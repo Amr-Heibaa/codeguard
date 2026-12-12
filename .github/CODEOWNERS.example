@@ -1,0 +1,6 @@
+# Example only; NOT active. Copy to CODEOWNERS only after owner verifies GitHub handles and approves policy.
+# /backend/api/ @verified-backend-owner
+# /backend/analyzer-core/ @verified-core-owner
+# /frontend/ @verified-frontend-owner
+# /docs/ @verified-doc-owner
+# A CODEOWNERS file does not itself enforce reviews; configure branch protection/rulesets.

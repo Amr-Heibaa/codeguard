@@ -1,0 +1,1045 @@
+{
+  "project": "CG",
+  "snapshot": "Planning baseline; 2026-12-13 post-cleanup audit",
+  "timezone": "Africa/Cairo",
+  "sprints": [
+    {
+      "key": "CG-1",
+      "name": "Foundation & Contracts",
+      "dates": "13–14 Dec",
+      "tasks": 4,
+      "points": 13
+    },
+    {
+      "key": "CG-2",
+      "name": "Core Implementation & Chapter 12",
+      "dates": "14–17 Dec",
+      "tasks": 27,
+      "points": 101
+    },
+    {
+      "key": "CG-3",
+      "name": "System Testing, Documentation & Final Submission",
+      "dates": "18–20 Dec",
+      "tasks": 9,
+      "points": 24
+    }
+  ],
+  "tasks": [
+    {
+      "planning_id": "T01",
+      "jira_key": "CG-13",
+      "title": "Initialize Monorepo & CI",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 0,
+      "parent": "CG-1",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-13",
+      "topic_label": "e01",
+      "blocked_by": [],
+      "blocks": [
+        "CG-14"
+      ],
+      "rank": 1,
+      "execution": "Initialize public monorepo per A-PUB; Maven parent and api/core/worker; Java 21, Spring Boot 3.5.x; React/Vite/TS lockfile; wrapper, ignore files, README, CI; verify clean clone and protected main settings.",
+      "deliverables": "Buildable scaffold, locks, CI workflow and real run URL.",
+      "acceptance_and_tests": "Both builds and baseline tests pass; PR review required; no secrets. Demonstrate failed test blocks CI and clean test passes.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T02",
+      "jira_key": "CG-14",
+      "title": "Define Shared Models & API Contracts",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 0,
+      "parent": "CG-1",
+      "story_points": 3,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-13",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-13"
+      ],
+      "blocks": [
+        "CG-15",
+        "CG-16",
+        "CG-23",
+        "CG-27",
+        "CG-39"
+      ],
+      "rank": 2,
+      "execution": "Freeze shared Java records, enums, Rule interface/context, TS types, all 21 stable rule IDs, diagnostics ownership, REST and worker IPC contract. Specify nullable locations, UTF-16 coordinates, statuses and fixtures.",
+      "deliverables": "API_CONTRACT, RULE_CATALOG, DTOs, schemas and JSON fixtures.",
+      "acceptance_and_tests": "Four owners acknowledge v1; serialization round-trip, valid/invalid and partial/failed fixtures; exact schema parity.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T11",
+      "jira_key": "CG-23",
+      "title": "Shared AST Parser & Symbol Resolver",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 0,
+      "parent": "CG-1",
+      "story_points": 5,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-14",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-14"
+      ],
+      "blocks": [
+        "CG-18",
+        "CG-24",
+        "CG-26",
+        "CG-33",
+        "CG-34",
+        "CG-35",
+        "CG-36",
+        "CG-43",
+        "CG-44",
+        "CG-45"
+      ],
+      "rank": 3,
+      "execution": "JavaParser Java 21, one shared parse, tokens and positions; restrict to file+JDK, never application classpath/external download; record parse and resolution limitations.",
+      "deliverables": "AstParser, resolver, fixtures, tests.",
+      "acceptance_and_tests": "Valid/malformed, nested scope and shadowing, JDK type and missing external class; no network.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T15",
+      "jira_key": "CG-27",
+      "title": "Initialize React UI & Routing",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 0,
+      "parent": "CG-1",
+      "story_points": 3,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-14",
+      "topic_label": "e07",
+      "blocked_by": [
+        "CG-14"
+      ],
+      "blocks": [
+        "CG-28",
+        "CG-37",
+        "CG-46",
+        "CG-47"
+      ],
+      "rank": 4,
+      "execution": "Shared Tailwind/shadcn layout; React Router four pages, hooks/context and mock fixtures; local bundled assets.",
+      "deliverables": "UI shell, routes, typed fixtures and component tests.",
+      "acceptance_and_tests": "All four routes render, TS builds, navigation works and no runtime remote service.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T19",
+      "jira_key": "CG-31",
+      "title": "Chapter 12 Contribution — Test Environment & Execution",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-16",
+      "topic_label": "e11",
+      "blocked_by": [],
+      "blocks": [
+        "CG-21"
+      ],
+      "rank": 5,
+      "execution": "Read actual assigned chapter sections; confirm boundaries; original approx. one page plus 4–5 slides, references and notes.",
+      "deliverables": "Editable contribution and slides.",
+      "acceptance_and_tests": "Accurate to chapter, peer source check, accepted by M1 by 16 Dec.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T29",
+      "jira_key": "CG-41",
+      "title": "Chapter 12 Contribution — Estimation & Scheduling",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-16",
+      "topic_label": "e11",
+      "blocked_by": [],
+      "blocks": [
+        "CG-21"
+      ],
+      "rank": 6,
+      "execution": "Read actual chapter and confirm sections; original approx. one page and 4–5 slides with example, accurate references and notes.",
+      "deliverables": "Editable chapter text and slides.",
+      "acceptance_and_tests": "Accurate and accepted by M1 by 16 Dec; peer source check.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T39",
+      "jira_key": "CG-51",
+      "title": "Chapter 12 Contribution — Test Automation & Tools",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-16",
+      "topic_label": "e11",
+      "blocked_by": [],
+      "blocks": [
+        "CG-21"
+      ],
+      "rank": 7,
+      "execution": "Read and confirm actual chapter sections; original approx. one page and 4–5 slides with references and notes.",
+      "deliverables": "Editable summary contribution, slides.",
+      "acceptance_and_tests": "Accurate, source-checked, accepted by M1 by 16 Dec.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T03",
+      "jira_key": "CG-15",
+      "title": "Build Isolated JVM Worker Prototype",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-14",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-14"
+      ],
+      "blocks": [
+        "CG-17"
+      ],
+      "rank": 8,
+      "execution": "Create fixed Java process and bounded JSON IPC; separate stderr, finite heap, controlled arguments, kill on deadline, cleanup; test real parse/analyze slice and OS portability.",
+      "deliverables": "Worker executable/launch helper, isolation tests and run evidence.",
+      "acceptance_and_tests": "10s deadline terminates deliberate test stall, server survives crash/malformed output, no user code execution or persisted source; measure startup.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T04",
+      "jira_key": "CG-16",
+      "title": "Implement Compiler Analyzer & Syntax Rules",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-15",
+      "topic_label": "e03",
+      "blocked_by": [
+        "CG-14"
+      ],
+      "blocks": [
+        "CG-18",
+        "CG-25",
+        "CG-26",
+        "CG-33",
+        "CG-36"
+      ],
+      "rank": 9,
+      "execution": "In-memory JavaFileObject, DiagnosticCollector and JavacTask.parse/analyze; no generate; --release 21, -proc:none, explicit restricted paths; stable syntax diagnostics and raw semantic handoff.",
+      "deliverables": "CompilerAnalyzer, mapping, fixtures.",
+      "acceptance_and_tests": "Missing semicolon/bracket/quote/invalid declaration detected where supported; valid and missing dependency cases; no class output; retain positions.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T27",
+      "jira_key": "CG-39",
+      "title": "Prepare Test Plan, RTM & Test Samples",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-15",
+      "topic_label": "e09",
+      "blocked_by": [
+        "CG-14"
+      ],
+      "blocks": [
+        "CG-40"
+      ],
+      "rank": 10,
+      "execution": "Trace 45 FR/12 NFR/22 official entries; design 50–70 meaningful tests, fixture ownership, environment, entry/exit and evidence.",
+      "deliverables": "Test plan, RTM and samples.",
+      "acceptance_and_tests": "No unmapped requirement; positive/negative cases per rule; no invented results.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T06",
+      "jira_key": "CG-18",
+      "title": "Implement Analysis Engine & Aggregation",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-16",
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-17",
+        "CG-46"
+      ],
+      "rank": 11,
+      "execution": "Compiler and AST independent; shared AST, rule prerequisites/statuses, registry, per-rule errors, stable dedup/sort and summary/limitations.",
+      "deliverables": "Engine, registry, aggregator, summary generator and tests.",
+      "acceptance_and_tests": "One AST per request; deterministic counts; compiler-only partial case, duplicate and failed rule fixtures; no fabricated locations.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T12",
+      "jira_key": "CG-24",
+      "title": "Unused Variable Detection",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e04",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 12,
+      "execution": "Resolve local declarations by identity, distinguish reads/write-only, scopes/shadowing; avoid unsupported claims about public fields/parameters.",
+      "deliverables": "UnusedVariableRule, supported examples/tests.",
+      "acceptance_and_tests": "Unused/read/write-only and shadowing cases; one rule traces both unused entries.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T13",
+      "jira_key": "CG-25",
+      "title": "Map Variable Compiler Diagnostics",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e04",
+      "blocked_by": [
+        "CG-16"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 13,
+      "execution": "Map javac undefined, definite-assignment and incompatible-type diagnostics; distinguish external context and preserve positions; coordinate no duplicate syntax finding.",
+      "deliverables": "Mapping and diagnostic fixtures.",
+      "acceptance_and_tests": "Undefined/uninitialized/incompatible and correct cases; missing external type produces limitation where uncertain.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T22",
+      "jira_key": "CG-34",
+      "title": "Implement Empty Branch Detection",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 2,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e05",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 14,
+      "execution": "Traverse if/else, empty/comment-only blocks and documented no-op policy; attach branch location and suggestion.",
+      "deliverables": "EmptyBranchRule and fixtures.",
+      "acceptance_and_tests": "Empty/comment-only/nested vs nonempty branches.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T14",
+      "jira_key": "CG-26",
+      "title": "Unsafe Type Conversion Rules",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e04",
+      "blocked_by": [
+        "CG-16",
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 15,
+      "execution": "Use compiler warnings + AST casts, supported unchecked/narrowing patterns with justified confidence; resolve types where possible.",
+      "deliverables": "UnsafeConversionRule and tests.",
+      "acceptance_and_tests": "Unchecked/narrowing vs safe widening/checked cast; unknown type handled explicitly.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T21",
+      "jira_key": "CG-33",
+      "title": "Implement Conditional & Dead Code Rules",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e05",
+      "blocked_by": [
+        "CG-16",
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 16,
+      "execution": "Map invalid boolean and unreachable compiler diagnostics; bounded constant-condition/dead-code AST patterns, no duplicate ownership.",
+      "deliverables": "Conditional and DeadCode rules/tests.",
+      "acceptance_and_tests": "Invalid/nonboolean, after return, constant branch, normal nested cases; honest confidence.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T23",
+      "jira_key": "CG-35",
+      "title": "Implement Loop Analysis Rules",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e05",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 17,
+      "execution": "Conservative constant-true/no detectable exit and induction/bound mismatch patterns; account for break/return/throw, unknown control flow.",
+      "deliverables": "Loop rules and supported pattern tests.",
+      "acceptance_and_tests": "Detect supported suspicious patterns, avoid flagging normal termination, explicitly potential when uncertain.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T24",
+      "jira_key": "CG-36",
+      "title": "Implement Missing Return & Division Rules",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e05",
+      "blocked_by": [
+        "CG-16",
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 18,
+      "execution": "Map missing-return diagnostics; bounded integral / or % constant-zero analysis, distinguish floating-point semantics; never evaluate submitted code.",
+      "deliverables": "MissingReturn and Division rules/tests.",
+      "acceptance_and_tests": "Missing/complete return; integral literal/constant zero vs nonzero and float/unknown divisor.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T32",
+      "jira_key": "CG-44",
+      "title": "Implement Naming & Documentation Rules",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e06",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 19,
+      "execution": "PascalCase classes, camelCase methods/variables, appropriate UPPER_SNAKE_CASE constants; documented exemptions; public class/method Javadoc presence, not quality.",
+      "deliverables": "Naming and MissingDocumentation rules/tests.",
+      "acceptance_and_tests": "Good/bad names, constructors/overrides, public/private, Javadoc vs ordinary comments.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T31",
+      "jira_key": "CG-43",
+      "title": "Implement Duplicate Code Detection",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e06",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 20,
+      "execution": "Shared tokens, ignore whitespace/comments, exact contiguous >=30 non-overlapping, bounded hashing and exact verification; collapse redundant matches.",
+      "deliverables": "DuplicateCodeRule and algorithm/test evidence.",
+      "acceptance_and_tests": "29/30/31 tokens, overlapping/spacing/multiple copies, large input; no semantic/renamed clone claims.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T33",
+      "jira_key": "CG-45",
+      "title": "Implement Complexity & Method Rules",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e06",
+      "blocked_by": [
+        "CG-23"
+      ],
+      "blocks": [
+        "CG-19"
+      ],
+      "rank": 21,
+      "execution": "Independent method length, formal param count, nesting depth; deterministic line/count/construct semantics; document switch, else-if, lambda and nested class behavior.",
+      "deliverables": "Three rules, measurement specification and tests.",
+      "acceptance_and_tests": "50/51 lines, 5/6 parameters, depth 3/4; comments and nested constructs; boundary evidence.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T16",
+      "jira_key": "CG-28",
+      "title": "Implement Monaco Editor & Code Input",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-15",
+      "topic_label": "e07",
+      "blocked_by": [
+        "CG-27"
+      ],
+      "blocks": [
+        "CG-29"
+      ],
+      "rank": 22,
+      "execution": "Java highlighting, line numbers, upload/paste/edit/clear/sample; validate UTF-8 bytes, lines, extension and read errors; keep source snapshot.",
+      "deliverables": "Editor, validators and tests.",
+      "acceptance_and_tests": "Valid/invalid input, empty, boundary size/lines, sample/clear/edit, read failure.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T25",
+      "jira_key": "CG-37",
+      "title": "Implement Analysis Dashboard & Filters",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e08",
+      "blocked_by": [
+        "CG-27"
+      ],
+      "blocks": [
+        "CG-38"
+      ],
+      "rank": 23,
+      "execution": "Dashboard from immutable current snapshot; total/category/severity counts, filters, zero/no-result and stale states, accessible UI.",
+      "deliverables": "Dashboard/filter components/tests.",
+      "acceptance_and_tests": "Counts reconcile, combined filters and reset work, stale is not current; mocked then real.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T35",
+      "jira_key": "CG-47",
+      "title": "Implement Report Preview",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e08",
+      "blocked_by": [
+        "CG-27"
+      ],
+      "blocks": [
+        "CG-48"
+      ],
+      "rank": 24,
+      "execution": "Current immutable snapshot; filename, timestamp, duration, status, limitations, summary and findings, nullable location; stale prevention.",
+      "deliverables": "Report page and reusable model/tests.",
+      "acceptance_and_tests": "Complete/partial/failed/zero/missing-location/stale cases reconcile with response.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T05",
+      "jira_key": "CG-17",
+      "title": "Implement REST APIs & Worker Management",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-16",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-15",
+        "CG-18"
+      ],
+      "blocks": [
+        "CG-19",
+        "CG-29"
+      ],
+      "rank": 25,
+      "execution": "Two endpoints, validate UTF-8 size, lines and filename, enforce one analysis and hard worker timeout; bounded IPC, local binding, CORS, safe errors and no source logging.",
+      "deliverables": "Controller/service, worker manager, exception mapping, MockMvc tests.",
+      "acceptance_and_tests": "200 for analysis findings; 400/413/429/500/504 correctly handled, recovery after failure; mock and real integration.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T34",
+      "jira_key": "CG-46",
+      "title": "Implement Rules Catalog",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-14",
+      "due_date": "2026-12-17",
+      "topic_label": "e08",
+      "blocked_by": [
+        "CG-18",
+        "CG-27"
+      ],
+      "blocks": [
+        "CG-49",
+        "CG-52"
+      ],
+      "rank": 26,
+      "execution": "GET /rules metadata, four categories, stable IDs, supported patterns, severity and thresholds, loading/error; mock then real registry.",
+      "deliverables": "Rules page/client and tests.",
+      "acceptance_and_tests": "Matches registered rules and thresholds; no unsupported claims.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T36",
+      "jira_key": "CG-48",
+      "title": "Implement HTML & JSON Export",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-15",
+      "due_date": "2026-12-17",
+      "topic_label": "e08",
+      "blocked_by": [
+        "CG-47"
+      ],
+      "blocks": [
+        "CG-49",
+        "CG-52"
+      ],
+      "rank": 27,
+      "execution": "Serialize same current snapshot; escape untrusted text, no active script, safe filenames, revoke object URLs; disable stale export; no persistence/network.",
+      "deliverables": "Export utilities, sample files and tests.",
+      "acceptance_and_tests": "Valid JSON and standalone HTML, script-like text/quotes/Unicode inert, stale state blocked.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T07",
+      "jira_key": "CG-19",
+      "title": "Integrate All Analyzers",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-16",
+      "due_date": "2026-12-17",
+      "topic_label": "e02",
+      "blocked_by": [
+        "CG-17",
+        "CG-24",
+        "CG-25",
+        "CG-26",
+        "CG-33",
+        "CG-34",
+        "CG-35",
+        "CG-36",
+        "CG-43",
+        "CG-44",
+        "CG-45"
+      ],
+      "blocks": [
+        "CG-20",
+        "CG-30",
+        "CG-40",
+        "CG-49",
+        "CG-52"
+      ],
+      "rank": 28,
+      "execution": "Register production rules, align diagnostics ownership and catalog, real worker+REST smoke across categories and mixed malformed/external dependency cases.",
+      "deliverables": "Integrated PR, coverage evidence and known limitations.",
+      "acceptance_and_tests": "All 21 supported types represented; 22 official entries trace; no duplicate ownership; real E2E result and feature freeze 17 Dec.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T17",
+      "jira_key": "CG-29",
+      "title": "Connect Editor, API & Error Highlighting",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 5,
+      "start_date": "2026-12-15",
+      "due_date": "2026-12-17",
+      "topic_label": "e07",
+      "blocked_by": [
+        "CG-28",
+        "CG-17"
+      ],
+      "blocks": [
+        "CG-30",
+        "CG-38"
+      ],
+      "rank": 29,
+      "execution": "Typed client; pending/error; immutable request snapshot, reject stale/out-of-order results; Monaco markers and click navigation; partial/failed state and recovery.",
+      "deliverables": "API client, hook/context, markers, integration tests.",
+      "acceptance_and_tests": "Mock then real API; edit during request, unknown position, partial/429/504; stale result not current.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T26",
+      "jira_key": "CG-38",
+      "title": "Implement Defect Details & Analysis Status UI",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-16",
+      "due_date": "2026-12-17",
+      "topic_label": "e08",
+      "blocked_by": [
+        "CG-37",
+        "CG-29"
+      ],
+      "blocks": [
+        "CG-40",
+        "CG-49"
+      ],
+      "rank": 30,
+      "execution": "Show title, description, severity, confidence, location and fix; click-to-source; COMPLETE/PARTIAL/FAILED, limitations/skips and unknown location.",
+      "deliverables": "Details and status components/tests.",
+      "acceptance_and_tests": "All statuses, partial findings, potential confidence, stale and navigation cases.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T09",
+      "jira_key": "CG-21",
+      "title": "Chapter 12 Contribution & Consolidation",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 1,
+      "parent": "CG-2",
+      "story_points": 3,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-17",
+      "topic_label": "e11",
+      "blocked_by": [
+        "CG-31",
+        "CG-41",
+        "CG-51"
+      ],
+      "blocks": [
+        "CG-22"
+      ],
+      "rank": 31,
+      "execution": "Read real chapter; confirm assignments; write planning/approach contribution, merge four contributions into four pages, consolidate separate slides and speaker roles.",
+      "deliverables": "Four-page summary + chapter PPT + speaker allocation.",
+      "acceptance_and_tests": "Accurate to book, original writing, verify page count and rehearsal; no invented content.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T18",
+      "jira_key": "CG-30",
+      "title": "Variable & Workspace Integration Testing",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 3,
+      "start_date": "2026-12-16",
+      "due_date": "2026-12-18",
+      "topic_label": "e09",
+      "blocked_by": [
+        "CG-19",
+        "CG-29"
+      ],
+      "blocks": [
+        "CG-32",
+        "CG-40"
+      ],
+      "rank": 32,
+      "execution": "Run real variable/input/editor tests, mixed fixtures, bounds and stale behavior; log failures, fix owned defects and link evidence.",
+      "deliverables": "JUnit/Vitest and real integration evidence.",
+      "acceptance_and_tests": "Supported tests pass or failures escalated; actual evidence linked to RTM.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T40",
+      "jira_key": "CG-52",
+      "title": "Maintainability & Report Integration Tests",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 2,
+      "start_date": "2026-12-16",
+      "due_date": "2026-12-18",
+      "topic_label": "e09",
+      "blocked_by": [
+        "CG-19",
+        "CG-46",
+        "CG-48"
+      ],
+      "blocks": [
+        "CG-40"
+      ],
+      "rank": 33,
+      "execution": "Real maintenance boundary and catalog checks, HTML/JSON parity, escaping, stale result prevention and offline export; log evidence.",
+      "deliverables": "Tests, export fixtures and actual evidence.",
+      "acceptance_and_tests": "29/30, 50/51, 5/6, 3/4; injection, JSON parse, stale; escalate failures.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T28",
+      "jira_key": "CG-40",
+      "title": "Execute End-to-End & System Testing",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 5,
+      "start_date": "2026-12-17",
+      "due_date": "2026-12-19",
+      "topic_label": "e09",
+      "blocked_by": [
+        "CG-19",
+        "CG-30",
+        "CG-38",
+        "CG-39",
+        "CG-52"
+      ],
+      "blocks": [
+        "CG-42"
+      ],
+      "rank": 34,
+      "execution": "Real integrated acceptance: all categories, inputs, filters, export, limits, concurrency, timeout/recovery, missing deps, privacy/no execution; benchmark 1000 lines; log/retest defects.",
+      "deliverables": "Actual execution evidence, bug issues, performance and release verdict.",
+      "acceptance_and_tests": "Required tests pass or failures escalated; zero open critical/high release bugs; OS and measured performance gaps recorded.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T30",
+      "jira_key": "CG-42",
+      "title": "Prepare Test Execution Report",
+      "owner": "M3",
+      "reviewer": "M1",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 2,
+      "start_date": "2026-12-18",
+      "due_date": "2026-12-19",
+      "topic_label": "e09",
+      "blocked_by": [
+        "CG-40"
+      ],
+      "blocks": [
+        "CG-50"
+      ],
+      "rank": 35,
+      "execution": "Record actual IDs/environment, expected/actual results, pass/fail/skipped, defects/retests; update RTM; summarize performance/limits.",
+      "deliverables": "Test execution report and final RTM.",
+      "acceptance_and_tests": "Counts reconcile with logs, no false pass evidence, reviewer confirms recommendation.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T08",
+      "jira_key": "CG-20",
+      "title": "Architecture Documentation & README",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-19",
+      "topic_label": "e10",
+      "blocked_by": [
+        "CG-19"
+      ],
+      "blocks": [
+        "CG-22"
+      ],
+      "rank": 36,
+      "execution": "Draft early; finalize architecture/component/deployment diagrams, trust boundaries, constraints, versioned tools, run/test commands and actual limitations.",
+      "deliverables": "Editable diagrams + exports, README and design section.",
+      "acceptance_and_tests": "Match actual modules/endpoints, no fictional features; peer verifies clean checkout startup.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T20",
+      "jira_key": "CG-32",
+      "title": "Variable Analysis & UI Documentation",
+      "owner": "M2",
+      "reviewer": "M4",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 2,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-19",
+      "topic_label": "e10",
+      "blocked_by": [
+        "CG-30"
+      ],
+      "blocks": [
+        "CG-22"
+      ],
+      "rank": 37,
+      "execution": "Draft supported and excluded variable cases, input validation and stale behavior; use case and UI flow, actual screenshots and evidence.",
+      "deliverables": "Variable/UI docs, editable use case and flow.",
+      "acceptance_and_tests": "Matches release and tested behavior; no invented capability; reviewer checks.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T37",
+      "jira_key": "CG-49",
+      "title": "Prepare User Guide & Design Documentation",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 3,
+      "start_date": "2026-12-13",
+      "due_date": "2026-12-19",
+      "topic_label": "e10",
+      "blocked_by": [
+        "CG-19",
+        "CG-38",
+        "CG-46",
+        "CG-48"
+      ],
+      "blocks": [
+        "CG-50"
+      ],
+      "rank": 38,
+      "execution": "Draft user guide, class/sequence/activity diagrams, actual limitations and screenshots; coordinate Amr/Sayed sections; consolidate from candidate.",
+      "deliverables": "Editable UML/export and detailed user/design docs.",
+      "acceptance_and_tests": "Matches actual system, diagrams and tested workflow; no fictional screens.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T38",
+      "jira_key": "CG-50",
+      "title": "Prepare Project Presentation & Demo Video",
+      "owner": "M4",
+      "reviewer": "M2",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 3,
+      "start_date": "2026-12-18",
+      "due_date": "2026-12-19",
+      "topic_label": "e12",
+      "blocked_by": [
+        "CG-42",
+        "CG-49"
+      ],
+      "blocks": [
+        "CG-22"
+      ],
+      "rank": 39,
+      "execution": "Separate project slides, demo script, actual release recording covering inputs, all four categories, partial, filters, exports, limitations and tests.",
+      "deliverables": "Project PPT, demo script/video, commit reference.",
+      "acceptance_and_tests": "Replay actual video; reconcile claims/test counts with T30, no mock portrayed as real.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    },
+    {
+      "planning_id": "T10",
+      "jira_key": "CG-22",
+      "title": "Final Release & Submission",
+      "owner": "M1",
+      "reviewer": "M3",
+      "sprint": 2,
+      "parent": "CG-3",
+      "story_points": 2,
+      "start_date": "2026-12-19",
+      "due_date": "2026-12-20",
+      "topic_label": "e12",
+      "blocked_by": [
+        "CG-20",
+        "CG-21",
+        "CG-32",
+        "CG-50"
+      ],
+      "blocks": [],
+      "rank": 40,
+      "execution": "Verify RC commit and acceptance report; collect six deliverables, tag release, verify playback/files, authorized Moodle upload, receipt and discussion roles.",
+      "deliverables": "Release tag, submission files and private receipt.",
+      "acceptance_and_tests": "No unresolved release-critical bugs or unapproved omissions; source builds; submit before 20 Dec 23:59; all five attend 21 Dec.",
+      "baseline_status": "To Do (planning snapshot; check live Jira)"
+    }
+  ]
+}
