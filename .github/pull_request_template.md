@@ -12,7 +12,7 @@ What changed and why? Which acceptance criteria and FR/NFR/decisions are address
 
 ## Handoff
 - Blockers or dependent tasks:
-- Reviewer (different human):
+- Reviewer (optional, recommended):
 - Contract/decision changes approved by M1 (if any):
 
 ## Definition of Done
