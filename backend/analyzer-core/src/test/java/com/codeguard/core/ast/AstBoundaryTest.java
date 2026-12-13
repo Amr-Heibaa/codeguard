@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** CG-23 boundaries: JDK-only resolution, no network, honest limitations. */
+/** CG-23 boundaries: JDK-only resolution, no proxy-aware network lookups, honest limitations. */
 class AstBoundaryTest {
 
     private static List<String> codes(ParsedSource p) {
@@ -89,7 +89,7 @@ class AstBoundaryTest {
     }
 
     @Test
-    void parsingAndResolutionMakeNoNetworkRequests() throws IOException {
+    void noProxySelectorLookupsDuringParseAndResolution() throws IOException {
         List<URI> requests = new ArrayList<>();
         ProxySelector original = ProxySelector.getDefault();
         ProxySelector.setDefault(new ProxySelector() {
@@ -108,6 +108,6 @@ class AstBoundaryTest {
         } finally {
             ProxySelector.setDefault(original);
         }
-        assertEquals(List.of(), requests, "every socket/URL connection consults the default ProxySelector");
+        assertEquals(List.of(), requests, "proxy-aware connections (URL, java.net.Socket) consult the default ProxySelector; DNS/UDP/NIO are not observed");
     }
 }

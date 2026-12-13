@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 /**
  * Parses the submitted file once per request (D-009) with Java 21 syntax and attaches a symbol
  * solver that sees only the submitted file and the exported packages of the running JDK (D-029, D-049): no application
- * classpath, no dependency downloads, no network, no class initialization.
+ * classpath, no dependency downloads, no network code path, no class initialization.
  */
 public final class AstParser {
     /** The source could not be fully parsed; AST-based rules skip. Syntax findings come from javac rules. */
