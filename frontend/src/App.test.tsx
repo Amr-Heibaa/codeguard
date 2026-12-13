@@ -4,5 +4,5 @@ import App from './App'
 
 test('renders the CodeGuard heading', () => {
   render(<App />)
-  expect(screen.getByRole('heading', { name: 'CodeGuard' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'CG-13 deliberate failure' })).toBeDefined()
 })
