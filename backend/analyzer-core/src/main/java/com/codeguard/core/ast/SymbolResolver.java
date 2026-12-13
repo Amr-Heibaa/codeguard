@@ -32,7 +32,7 @@ public final class SymbolResolver {
         return attempt(expression::calculateResolvedType);
     }
 
-    private static <T> Optional<T> attempt(Supplier<T> lookup) {
+    static <T> Optional<T> attempt(Supplier<T> lookup) {
         try {
             return Optional.ofNullable(lookup.get());
         } catch (RuntimeException | StackOverflowError e) {
