@@ -12,6 +12,7 @@ Invoke only when the trigger applies; read only the referenced files.
 | Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; never commit book PDFs or copied text |
 | New feature/behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
 | Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
+| AST/symbol work or writing an AST rule | `docs/architecture/AST_INTERFACE.md`; `core.ast` (`AnalysisContext.ast()`, `SymbolResolver`, `SourceLocations`); JDK-only resolution, empty = skip, never re-parse |
 | Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
