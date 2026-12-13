@@ -23,7 +23,7 @@ This is CodeGuard, a local, single-Java-file automated quality checker, not Clea
 
 Run task-specific unit tests, positive/negative cases, relevant boundaries, integration where appropriate, and existing checks. Record commands, exit codes, environment, actual results, skipped tests and reasons. Do not create fake test reports, screenshots, CI status, passing claims or completed Jira records. Update requirement traces and docs. If a failure is due to environment, report exact blocker instead of removing tests. Do not alter other members' work or disable quality checks to pass CI.
 
-Commit focused changes with Jira key; push only the task branch; open PR to main with description, actual test evidence, acceptance criteria and risks. A different human reviewer approves and checks pass before merge. Only an authorized human or explicitly authorized agent may merge after verifying those gates; report if protections unavailable. Update Jira only when authorized and with evidence. A task is Done only after accepted/reviewed/merged where applicable, not just code written.
+Commit focused changes with Jira key; push only the task branch; open PR to main with description, actual test evidence, acceptance criteria and risks. A different human reviewer approves and checks pass before merge (sole exception: the owner, M1, may merge own PRs without approval under A-055a; checks still apply; agents never use it). Only an authorized human or explicitly authorized agent may merge after verifying those gates; report if protections unavailable. Update Jira only when authorized and with evidence. A task is Done only after accepted/reviewed/merged where applicable, not just code written.
 
 ## Public repository hygiene
 
