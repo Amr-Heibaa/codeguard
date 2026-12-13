@@ -19,6 +19,22 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # setup-java's maven cache skips ~/.m2/wrapper, so every job re-downloaded Maven.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+      # Retries only the pinned Maven download (sha256-checked by mvnw), never the build or tests.
+      - name: Install Maven (wrapper download, bounded retries)
+        env:
+          MVNW_VERBOSE: 'true'
+        run: |
+          for attempt in 1 2 3 4; do
+            ./mvnw -B --version && exit 0
+            echo "::warning::Maven download attempt $attempt failed"
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Build and test (Maven wrapper)
         run: ./mvnw -B -ntp verify
 
