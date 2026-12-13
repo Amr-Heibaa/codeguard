@@ -6,8 +6,8 @@ Snapshot: planning baseline after verified Jira cleanup, 13 December 2026 (Cairo
 |---|---|---|
 | Planning, scope, architecture decisions | Approved | D-001–D-060 plus operational amendments |
 | Jira structure | Verified | 3 Workstreams CG-1/2/3, 40 tasks, 70 unique dependency links, 0 cycles/rank violations, 40 assignees/due dates |
-| GitHub | Not verified / not created by this package | Owner requests PUBLIC Amr-Heibaa/codeguard, follow bootstrap prompt |
-| Source structure | Planned placeholders | CG-13 initializes real Maven + React/Vite |
+| GitHub | Verified: PUBLIC `Amr-Heibaa/codeguard` (canonical), default branch `main` | Ruleset `main-protection`: PR + 1 approval; required checks `validate-baseline`, `backend`, `frontend` |
+| Source structure | Scaffold in CG-13 PR (pending review) | Maven api/core/worker + React/Vite with smoke tests; no features |
 | Actual source implementation | Not implemented in this package | Do not infer progress from documentation |
 | API/IPC/rule IDs | Draft baseline, freeze pending | CG-14 team review and fixtures |
 | Rule tests, E2E, performance, security | Not run | CG-13 onward; no claimed pass rate |
