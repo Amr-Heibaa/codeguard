@@ -13,6 +13,7 @@ Invoke only when the trigger applies; read only the referenced files.
 | New feature/behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
 | Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
 | AST/symbol work or writing an AST rule | `docs/architecture/AST_INTERFACE.md`; `core.ast` (`AnalysisContext.ast()`, `SymbolResolver`, `SourceLocations`); JDK-only resolution, empty = skip, never re-parse |
+| Frontend UI/page work (CG-28/37/46/47) | `frontend/README.md` (shell handoff); pages in `src/pages`, shared UI `src/components` (+`ui/` shadcn), state `useAnalysis()` (D-044, no store libs), mocks `src/services/mocks.ts`; no remote fonts/CDN/services |
 | Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
@@ -21,7 +22,7 @@ Invoke only when the trigger applies; read only the referenced files.
 
 Roles: M1 Amr = Team Leader & Core Backend Developer (all M1 tasks retained); M2–M4 per CONTRIBUTING.
 
-Build facts: `JAVA_HOME` must be JDK 21 (enforcer rejects others); Maven wrapper only; Node ≥22.12; CI = `.github/workflows/ci.yml` (`backend`, `frontend`) + `baseline-validation.yml` (`validate-baseline`).
+Build facts: `JAVA_HOME` must be JDK 21 (enforcer rejects others); Maven wrapper only; Node ≥22.22 (react-router 8); CI = `.github/workflows/ci.yml` (`backend`, `frontend`) + `baseline-validation.yml` (`validate-baseline`).
 
 Read and follow [AGENTS.md](AGENTS.md) in full before edits. It is the canonical shared AI policy. Read README.md and PROJECT_STATUS.md, then the decision register, specification, architecture, relevant sprint/task and test plan. Use the exact Jira issue assigned by the human. Ask only for genuinely missing permissions/identity/approval or material conflicts; do not ask the user to repeat documented decisions.
 

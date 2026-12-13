@@ -1,5 +1,39 @@
-# Frontend — CG-13 scaffold / CG-27
+# Frontend — CodeGuard UI shell (CG-27)
 
-React TypeScript Vite project with exact-pinned dependencies and `package-lock.json` (CG-13). Shared layout, Tailwind/shadcn, Monaco and React Router come under the relevant tasks. Four pages `/`, `/dashboard`, `/rules`, `/reports`. Use hooks/context, typed API fixtures, no Redux or server storage. Empty `src/` folders are the planned structure. Install only reviewed pinned dependencies.
+React 19 + TypeScript + Vite, Tailwind CSS v4 + shadcn/ui conventions, React Router. Exact-pinned dependencies, `package-lock.json`. Node ≥ 22.22 (required by react-router 8).
 
-Commands: `npm ci`, `npm run lint`, `npm test` (Vitest + React Testing Library), `npm run build`, `npm run dev`.
+Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/routes.tsx` | The four D-043 pages under one `AppLayout`; unknown paths redirect to `/` |
+| `src/pages/` | `EditorPage` (`/`), `DashboardPage` (`/dashboard`), `RulesPage` (`/rules`), `ReportsPage` (`/reports`) — placeholders |
+| `src/components/` | `AppLayout` (responsive header nav + footer), `PageHeader`, `SeverityBadge`/`StatusBadge` (the only place severity/status colours live) |
+| `src/components/ui/` | shadcn/ui-style `Button`, `Card`, `Badge`; `components.json` lets `npx shadcn add <x>` drop more in |
+| `src/hooks/` | `AnalysisProvider` + `useAnalysis()`: `fileName`, `sourceCode`, `result`. Changing the file name or source clears `result`, so a stale result is never shown as current. `result` is frozen. |
+| `src/services/mocks.ts` | Typed mocks = the frozen v1 fixtures in `docs/architecture/fixtures` (`mockResults.complete/partial/failed`, `mockRuleCatalog`, `mockError`) |
+| `src/types/contract.ts` | Contract v1 types (CG-14, frozen) |
+
+`@/` resolves to `src/`. No remote fonts, CDN or services at runtime: system font stack, assets in `public/`.
+
+## Dependency decisions (D-044 unchanged)
+
+| Library | Decision | Why |
+|---|---|---|
+| react-router 8.5.4 | Added | D-043 |
+| tailwindcss + @tailwindcss/vite 4.3.5, clsx, tailwind-merge | Added | D-005; `cn()` is the shadcn helper. `class-variance-authority`/Radix skipped until a component needs them |
+| Zustand | Rejected | D-044 is hooks + context; one small shared state |
+| TanStack Query | Not now | Two endpoints, one request at a time; a `fetch` in a hook is enough. Revisit only with a D-044 amendment |
+| React Hook Form + Zod | Not now | The only form is file name + source; validation rules already exist in `RequestValidator` and contract constants (`MAX_SOURCE_BYTES`, `MAX_SOURCE_LINES`) |
+| Orval | Rejected | No OpenAPI spec; contract types are hand-written with fixture parity tests (CG-14) |
+
+## Handoff to dependent tasks
+
+- **CG-28 Editor:** replace the "Load mock result" card in `EditorPage`; write input through `setFileName`/`setSourceCode`, store the API result with `setResult`. Monaco must be bundled locally (no CDN loader) — configure `@monaco-editor/react` with the local `monaco-editor` package.
+- **CG-37 Dashboard:** build filters on `useAnalysis().result.defects`; reuse `SeverityBadge`/`StatusBadge`.
+- **CG-46 Rules:** swap `mockRuleCatalog` for `GET /api/v1/rules`.
+- **CG-47 Reports:** export from `useAnalysis().result` only (it is `null` when stale); escape untrusted text.
+
+Tests: `src/routes.test.tsx` (each route renders in the layout, active link, navigation, redirect, mock result flow), `src/hooks/AnalysisProvider.test.tsx` (stale-result invalidation), `src/types/contract.test.ts` (fixture parity).
