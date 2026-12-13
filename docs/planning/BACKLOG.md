@@ -2,7 +2,9 @@
 
 This is a public-safe condensed snapshot of the approved task descriptions and actual Jira structure, not a substitute for live status. All 40 task keys and 70 actual Blocks links were verified after removal of CG-4–CG-12 on 13 December 2026. The team must consult the live CG project for updates, review comments, exact descriptions and current blockers. No Jira account IDs, emails or private project URLs are stored here. The owner supplies access privately. Topic labels e01–e12 refer to the former workstream classification; the only parents are CG-1/2/3. Story points are relative estimates, not hours.
 
-Start immediately on independent chapter contributions CG-31/41/51, and foundation CG-13. Draft/mock work can begin early where documented; completion gates are real Jira Blocks links. Never mark Done on mocks or fabricated tests. Dates are Cairo, 2026. Primary reviewer M1→M3, M2→M4, M3→M1, M4→M2; peer review is recommended; required CI checks gate every merge (A-055a).
+Roles: M1 (Amr) is Team Leader & Core Backend Developer and keeps all ten M1 tasks below; M2–M4 as in CONTRIBUTING. Jira sync 13 Dec 2026: CG-13 and CG-14 Done; all other tasks To Do. Chapter 12 section/page allocation for CG-21/31/41/51 is in [CHAPTER_12_PLAN](../delivery/CHAPTER_12_PLAN.md); task titles are unchanged in Jira and the allocation supersedes them.
+
+Start immediately on independent chapter contributions CG-31/41/51 (and CG-21's own part). Draft/mock work can begin early where documented; completion gates are real Jira Blocks links. Never mark Done on mocks or fabricated tests. Dates are Cairo, 2026. Primary reviewer M1→M3, M2→M4, M3→M1, M4→M2; peer review is recommended; required CI checks gate every merge (A-055a).
 
 | Rank | Jira | Sprint | Owner | SP | Start | Due | Blocked by | Task |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

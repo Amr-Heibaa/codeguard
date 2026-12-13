@@ -23,7 +23,7 @@ Contract gate 13 Dec; parser/UI scaffold handoff 14 Dec. Do not block early chap
 Buildable scaffold, locks, CI workflow and real run URL.
 
 ### Acceptance and test evidence
-Both builds and baseline tests pass; PR review required; no secrets. Demonstrate failed test blocks CI and clean test passes.
+Both builds and baseline tests pass; PR and green required CI checks required; human review optional (A-055a); no secrets. Demonstrate failed test blocks CI and clean test passes.
 
 ### Handoff
 Post PR/artifact links, actual test evidence, limitations and review result in the live issue; honor completion gates. Do not mark Done before accepted and merged where applicable.

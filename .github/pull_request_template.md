@@ -21,5 +21,5 @@ What changed and why? Which acceptance criteria and FR/NFR/decisions are address
 - [ ] Actual relevant tests pass; failures/limitations disclosed
 - [ ] No secrets, personal data, private course files or user source
 - [ ] Docs and RTM updated where applicable
-- [ ] Independent human review and required CI checks pass before merge
-- [ ] Jira evidence/status updated after approval/merge
+- [ ] Required CI checks green and review threads resolved before merge (human review optional, A-055a)
+- [ ] Jira evidence/status updated after merge

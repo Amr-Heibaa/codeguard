@@ -7,14 +7,18 @@ Invoke only when the trigger applies; read only the referenced files.
 | Trigger | Skill / reference |
 |---|---|
 | Any coding task (default) | `ponytail` (smallest complete change) |
-| Start a Jira CG task | Live Jira issue (browser) → AGENTS.md → `docs/planning/SPRINT_*.md` section for the key; verify blockers Done + merged |
+| Start a Jira CG task | Live Jira issue (user's Chrome, read-only) → AGENTS.md → `docs/planning/SPRINT_*.md` section for the key; verify blockers Done + merged |
+| Sync repo with Jira (docs only) | Jira read-only → `docs/planning/{BACKLOG.md,backlog.json,SPRINT_*.md}`, `docs/delivery/CHAPTER_12_PLAN.md`, PROJECT_STATUS; `python scripts/validate_baseline.py`; `docs/cg-<n>-…` branch |
+| Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; never commit book PDFs or copied text |
 | New feature/behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
 | Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
 | Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
-| Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); never merge autonomously |
+| Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); no direct/force push; never merge autonomously |
 | Architecture questions | `graphify` if `graphify-out/` exists, else `docs/architecture/` |
+
+Roles: M1 Amr = Team Leader & Core Backend Developer (all M1 tasks retained); M2–M4 per CONTRIBUTING.
 
 Build facts: `JAVA_HOME` must be JDK 21 (enforcer rejects others); Maven wrapper only; Node ≥22.12; CI = `.github/workflows/ci.yml` (`backend`, `frontend`) + `baseline-validation.yml` (`validate-baseline`).
 
@@ -22,4 +26,4 @@ Read and follow [AGENTS.md](AGENTS.md) in full before edits. It is the canonical
 
 **Initial bootstrap:** CG-13 is the first authorized implementation issue, but only when the user requests it. A package upload/initial PR does not by itself complete CG-13. Do not create app code, make network/browser changes, push, merge or update Jira beyond the authorized task. If you are asked to bootstrap GitHub, follow docs/delivery/BOOTSTRAP_GUIDE.md and the separate operator prompt. Do not touch ClearQuery.
 
-Use actual tooling and tests, not speculative success. Never self-approve or bypass required human review. Follow CONTRIBUTING.md for branch names and PR workflow.
+Use actual tooling and tests, not speculative success. Never self-approve, bypass required CI checks, or push directly/force-push to `main`; human review is optional (A-055a). Follow CONTRIBUTING.md for branch names and PR workflow.

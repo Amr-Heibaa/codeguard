@@ -2,7 +2,7 @@
 
 ## Ownership and assignment
 
-M1 = team leader/backend integration; M2 = AST, variables and frontend workspace; M3 = logic and QA/dashboard; M4 = maintainability and reporting. Each has ten implementation/planning/delivery tasks (35/34/35/34 SP); verify live Jira assignees. M1↔M3 and M2↔M4 are primary reviewer pairs. Real names and GitHub usernames are kept in the team's private coordination channels; do not guess usernames or publish account details.
+M1 (Amr) = Team Leader & Core Backend Developer (backend integration; keeps all ten M1 tasks); M2 = AST, variables and frontend workspace; M3 = logic and QA/dashboard; M4 = maintainability and reporting. Each has ten implementation/planning/delivery tasks (35/34/35/34 SP); verify live Jira assignees. M1↔M3 and M2↔M4 are primary reviewer pairs. Real names and GitHub usernames are kept in the team's private coordination channels; do not guess usernames or publish account details.
 
 ## Git and PR workflow
 
@@ -14,7 +14,7 @@ M1 = team leader/backend integration; M2 = AST, variables and frontend workspace
 
 ## Main protection / repository settings (owner only)
 
-Enable branch protection or ruleset for `main` when supported: require PR before merging (0 required approvals, A-055a), required status checks after real CI check names exist, branches up to date, require conversation resolution, prevent force pushes and deletion, zero bypass actors (current ruleset: `main-ci-and-integrity`). Do not require a not-yet-existing CI check that deadlocks setup. For initial bootstrap, owner creates `main` with GitHub's README seed, creates bootstrap branch with package, opens review PR, and merges only with separate reviewer approval. If a setting is unavailable, report exact limitation; manual policy remains required, no direct pushes. Public repository visibility does not permit arbitrary users to push; only verified collaborators receive write access.
+Enable branch protection or ruleset for `main` when supported: require PR before merging (0 required approvals, A-055a), required status checks after real CI check names exist, branches up to date, require conversation resolution, prevent force pushes and deletion, zero bypass actors (current ruleset: `main-ci-and-integrity`). Do not require a not-yet-existing CI check that deadlocks setup. For initial bootstrap, owner creates `main` with GitHub's README seed, creates bootstrap branch with package, opens a PR, and merges once required checks pass (human approval optional, A-055a). If a setting is unavailable, report exact limitation; manual policy remains required, no direct pushes. Public repository visibility does not permit arbitrary users to push; only verified collaborators receive write access.
 
 ## Rollback
 
