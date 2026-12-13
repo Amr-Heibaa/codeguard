@@ -27,7 +27,12 @@
       "title": "Integral division by zero",
       "description": "Illustrative finding for a zero divisor.",
       "fileName": "Example.java",
-      "location": null,
+      "location": {
+        "startLine": 1,
+        "startColumn": 39,
+        "endLine": 1,
+        "endColumn": 45
+      },
       "suggestedFix": "Use a non-zero divisor."
     }
   ],

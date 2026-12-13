@@ -1,0 +1,50 @@
+[
+  {
+    "case": "missing sourceCode",
+    "request": {
+      "fileName": "Example.java",
+      "sourceCode": null
+    },
+    "expectedCode": "INVALID_REQUEST"
+  },
+  {
+    "case": "blank sourceCode",
+    "request": {
+      "fileName": "Example.java",
+      "sourceCode": "  \n\t"
+    },
+    "expectedCode": "INVALID_REQUEST"
+  },
+  {
+    "case": "path in fileName",
+    "request": {
+      "fileName": "../Example.java",
+      "sourceCode": "class Example {}"
+    },
+    "expectedCode": "INVALID_REQUEST"
+  },
+  {
+    "case": "wrong extension",
+    "request": {
+      "fileName": "Example.txt",
+      "sourceCode": "class Example {}"
+    },
+    "expectedCode": "INVALID_REQUEST"
+  },
+  {
+    "case": "Windows path",
+    "request": {
+      "fileName": "C:\\Example.java",
+      "sourceCode": "class Example {}"
+    },
+    "expectedCode": "INVALID_REQUEST"
+  },
+  {
+    "case": "syntax error is still a valid request",
+    "request": {
+      "fileName": "Example.java",
+      "sourceCode": "class Example { int x = 1 }"
+    },
+    "expectedCode": "VALID"
+  }
+]

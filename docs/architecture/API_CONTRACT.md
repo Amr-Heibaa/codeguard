@@ -1,27 +1,97 @@
-# API & worker contract — DRAFT for CG-14 freeze
+# API & worker contract — v1 (FROZEN, CG-14)
 
-Approved: two endpoints, JSON REST, synchronous analysis, statuses COMPLETE/PARTIAL/FAILED, confidence DEFINITE/POTENTIAL, local worker, client-side HTML/JSON export. The exact field names, nullable ranges, rule status enum, IPC format, HTTP error envelope, validation semantics and ID mapping below are proposed starting points; freeze and version them with all owners in CG-14 before downstream acceptance. Do not code a divergent contract or treat examples as observed results.
+Status: **v1 frozen** when the CG-14 PR merges to `main`. Owner acknowledgment (M1–M4) is recorded in Jira CG-14. Any change after freeze needs a [decision change](../templates/DECISION_CHANGE.md) and a v2 path (`/api/v2`, worker `protocolVersion: 2`); do not edit v1 shapes in place.
+
+Sources of truth, which tests keep identical:
+
+- Java: `backend/analyzer-core/src/main/java/com/codeguard/core/contract/` (records, enums, `AnalysisRule`, `AnalysisContext`, `RuleCatalog`, `RequestValidator`).
+- TypeScript: `frontend/src/types/contract.ts`.
+- Fixtures: [fixtures/](fixtures/) — both test suites read the same files (`ContractV1Test`, `contract.test.ts`).
+
+## Conventions
+
+- JSON, UTF-8, camelCase fields. Every field is always present; optional values are `null`, never omitted. Unknown request fields are rejected (400).
+- Enums are upper-case strings: see [fixtures/enums.json](fixtures/enums.json).
+- `SourceLocation`: `startLine`, `startColumn`, `endLine`, `endColumn`; 1-based lines and columns; columns count **UTF-16 code units** (Monaco); **end is exclusive**. An unknown position is `location: null`; coordinates are never invented.
+- `analyzedAt`: UTC ISO-8601 instant. `durationMs`: non-negative integer. `analysisId`: UUID.
 
 ## POST /api/v1/analyses
 
-Request: JSON with `fileName` (safe basename, `.java`) and `sourceCode` (one Java file). UTF-8 128 KiB, 5,000 lines, no empty/invalid input, one concurrent analysis. Client tracks exact input snapshot; do not persist raw source. JSON body overhead is not the source size, so align server body limit with escaped data and enforce decoded UTF-8 bytes. Decide LF/CRLF/trailing-newline counting consistently with tests. Do not use uploaded path as filesystem path.
+Request `AnalysisRequest`: `fileName`, `sourceCode` (both required).
 
-Example request/response fixtures in [fixtures](fixtures/). They are illustrative, not actual analyzer output. Fields proposed: `analysisId` UUID, `fileName`, `status`, `analyzedAt` UTC ISO instant, `durationMs` nonnegative, `defects`, `summary`, `limitations`, `ruleStatuses`. Defect: `id`, `ruleId`, `category` (SYNTAX/VARIABLE/LOGIC/QUALITY working values), `severity` (CRITICAL/HIGH/MEDIUM/LOW), `confidence`, `title`, `description`, `fileName`, nullable `location`, `suggestedFix`. Location uses 1-based lines and columns, proposed UTF-16 code units for Monaco; specify exclusive end coordinates and unknown values in freeze. No fabricated positions. `summary.totalDefects` and per-severity/category totals reconcile with unique defects. `limitations` explicitly describes skipped/unsupported or failed analysis, not proof of correctness. `ruleStatuses` proposed EXECUTED/SKIPPED/FAILED with reasons.
+Validation (`RequestValidator`, the API runs it before starting a worker):
 
-Analysis status COMPLETE means all planned stages/rules completed within scope, not no defects. PARTIAL means some meaningful findings but incomplete coverage (skipped/failed rule/stage); FAILED means no valid useful analysis result. Distinguish result-status from transport errors. Draft HTTP policy: 200 for completed analysis result including PARTIAL and an explicitly represented FAILED outcome when the operation produced a valid envelope; 400 invalid request, 413 too large, 429 busy, 500 internal failure, 504 timeout. CG-14 must pin exact FAILED/timeout behavior and error envelope. Never treat syntax errors as automatically HTTP 400.
+| Check | Failure |
+|---|---|
+| `fileName` matches `[A-Za-z_$][A-Za-z0-9_$]{0,99}\.java` (no path, used only as a label) | 400 `INVALID_REQUEST` |
+| `sourceCode` present and not blank | 400 `INVALID_REQUEST` |
+| `sourceCode` ≤ 131,072 UTF-8 bytes (decoded source, not JSON body) | 413 `SOURCE_TOO_LARGE` |
+| ≤ 5,000 lines: split on CRLF, CR or LF; one trailing terminator does not add a line | 413 `SOURCE_TOO_LARGE` |
+
+Code that does not compile is a **valid request**: syntax errors are findings, never HTTP 400.
+
+### HTTP status vs analysis status
+
+| HTTP | Body | When |
+|---|---|---|
+| 200 | `AnalysisResult` | The worker returned a valid result: `COMPLETE`, `PARTIAL` or `FAILED` |
+| 400 | `ErrorResponse` `INVALID_REQUEST` | Malformed JSON, unknown fields, failed validation |
+| 413 | `ErrorResponse` `SOURCE_TOO_LARGE` | Size or line limit exceeded |
+| 429 | `ErrorResponse` `ANALYZER_BUSY` | Another analysis is running (one at a time); client may retry |
+| 500 | `ErrorResponse` `INTERNAL_ERROR` | Worker crashed, non-zero exit, malformed/oversized output, protocol version mismatch |
+| 504 | `ErrorResponse` `ANALYSIS_TIMEOUT` | Worker exceeded 10 s and was killed; no partial result is returned |
+
+`ErrorResponse`: `code`, `message`. Messages never contain submitted source.
+
+### AnalysisResult
+
+`analysisId`, `fileName`, `status`, `analyzedAt`, `durationMs`, `summary`, `defects`, `limitations`, `ruleStatuses`.
+
+- `status` is derived from `ruleStatuses` (`AnalysisStatus.from`): all `EXECUTED` → `COMPLETE`; some → `PARTIAL`; none → `FAILED`. `COMPLETE` says nothing about defect count and is not a proof of correctness.
+- `ruleStatuses`: exactly one per rule, in catalog order. `status` `EXECUTED`/`SKIPPED`/`FAILED`; `reason` is `null` iff `EXECUTED`.
+- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; new codes may be added without a version bump (clients display `message`).
+- `summary`: `totalDefects`, `critical`, `high`, `medium`, `low`, `byCategory` (all four categories, zero-filled). Must equal `Summary.of(defects)`.
+- `Defect`: `id`, `ruleId`, `category`, `severity`, `confidence`, `title`, `description`, `fileName`, `location` (nullable), `suggestedFix` (nullable when no safe rule-based fix). Severity is set per finding; the catalog's default is typical, not fixed (spec "Severity and confidence").
+- Ordering is deterministic: defects sorted by `startLine`, `startColumn` (null locations last), then `ruleId`; `id` is `defect-<n>` in that order.
 
 ## GET /api/v1/rules
 
-Catalog of stable IDs, category, name, description, supported detection pattern, default severity/confidence where applicable, thresholds, limitations. Real catalog must reflect production registry. No live rule-edit endpoint or DB. Proposed list envelope and fixture shapes need freeze.
+`200` with `RuleCatalogResponse { rules: RuleInfo[] }`, equal to `RuleCatalog.V1` ([fixtures/rules.example.json](fixtures/rules.example.json)). `RuleInfo`: `id`, `category`, `requirementId`, `name`, `scope`, `defaultSeverity`, `defaultConfidence`, `checklistEntries`, `threshold` (nullable), `limitations`. Read-only; no rule-edit endpoint.
 
-## Internal interfaces / IPC
+## Rule SPI (analyzer-core)
 
-Proposed `AnalysisRule`: `getId()`, `getCategory()`, `analyze(AnalysisContext)` returning `List<Defect>`; independently testable. Core owns DTOs and analysis context shared AST/tokens/diagnostics and available prerequisites. Stage errors and unknown symbols produce limitations/skips. Registry maps diagnostic ownership to avoid duplicate findings. Worker stdin/stdout JSON with explicit version/framing, capped bytes, stderr separate, process lifetime controlled by API, kill after 10s, no raw-source logging. Exact schema, max output and memory settings require early worker prototype validation (CG-15). No user-controlled command line or shell. Do not expose worker via HTTP.
+```java
+public interface AnalysisRule {
+    String id();                 // stable ID from RuleCatalog
+    Category category();
+    List<Defect> analyze(AnalysisContext context);
+}
+```
 
-## Freeze checklist CG-14
+- Return findings (empty list when none). Throw `RuleSkippedException(reason)` when a prerequisite is missing → `SKIPPED`. Any other exception → `FAILED` with a generic reason; other rules still run.
+- `AnalysisContext` is read-only and shared per request: `fileName()`, `sourceCode()`, `diagnostics()` (javac, captured once). CG-23 adds the single shared AST accessor to this interface; rules never re-parse.
+- Rules are independent: no rule reads another rule's output.
 
-- Stable 21 rule IDs mapped to 22 checklist entries; taxonomy and severity/confidence semantics; diagnostics ownership.
-- Immutable Java records / TS types; versioned schema, fixtures, validation, nullability and coordinate units.
-- Transport vs business statuses; partial and failure cases; one concurrency gate; timeout semantics.
-- Worker input/output framing and limits; rule prerequisites and dedup keys; deterministic output ordering.
-- Team acknowledgment, serialization round-trip and matching TS fixtures. Update this file to FROZEN v1 only after independent review/approval and publish via PR.
+### Diagnostics ownership and dedup
+
+- Each javac diagnostic code (`CompilerDiagnostic.code`, e.g. `compiler.err.expected`) is owned by **at most one** rule. The code→rule table lives with the compiler analyzer (CG-16) and is tested there. Initial ownership: missing separators/braces → SYN-01; unclosed delimiters/literals → SYN-02; invalid declarations → SYN-03; `cant.resolve*` variables → VAR-02; `var.might.not.have.been.initialized` → VAR-03; `prob.found.req` incompatible types → VAR-04; `unreachable.stmt` → LOG-02; `missing.ret.stmt` → LOG-05.
+- An error diagnostic no rule owns becomes limitation `UNMAPPED_COMPILER_DIAGNOSTIC`, never a guessed rule.
+- AST rules must not report what a compiler-owned code already covers. Dedup key within a rule: `ruleId` + `location`.
+
+## Worker IPC (API ↔ analyzer-worker)
+
+- Process started by the API with fixed arguments (no shell, no user-controlled arguments), one at a time.
+- stdin: one UTF-8 JSON `WorkerRequest {protocolVersion: 1, analysisId, fileName, sourceCode}`, then stdin is closed.
+- stdout: exactly one UTF-8 JSON `WorkerResponse {protocolVersion: 1, result: AnalysisResult}`, then exit code 0. Proposed stdout cap 4 MiB (validated in CG-15).
+- stderr: operational messages only, never source; capped and not persisted.
+- API kills the worker at 10 s → 504. Non-zero exit, malformed or oversized stdout, or `protocolVersion` ≠ 1 → 500. Fixtures: [worker-request](fixtures/worker-request.example.json), [worker-response](fixtures/worker-response.example.json).
+
+## Mocking without a worker
+
+Front-end and API work can stub both endpoints with the fixtures as-is: they are valid v1 bodies for every status and the error envelope.
+
+## Open items (not blocking v1)
+
+- Worker stdout cap and JVM memory flags: measure in CG-15.
+- Final javac code→rule table: CG-16.
+- AST accessor on `AnalysisContext`: CG-23 (additive).

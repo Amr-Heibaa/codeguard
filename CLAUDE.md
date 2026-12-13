@@ -2,20 +2,21 @@
 
 ## Skills Mapping
 
-Invoke only when the trigger applies; keep context small.
+Invoke only when the trigger applies; read only the referenced files.
 
 | Trigger | Skill / reference |
 |---|---|
-| Any coding task (default) | `ponytail`: smallest complete change |
-| Starting a Jira CG task | Read the issue in live Jira (browser), then AGENTS.md + docs/planning/SPRINT_*.md for that key |
-| New feature or behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
-| Implementing logic or a bug fix | `superpowers:test-driven-development`; bugs: `superpowers:systematic-debugging` |
-| Before claiming done, commit or PR | `superpowers:verification-before-completion` (run `backend/./mvnw -B verify` and `frontend/npm run lint && npm test && npm run build`) |
-| Reviewing a change or PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits): `security-review` |
-| Branch ready for PR | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md (never merge or self-approve) |
-| Codebase/architecture questions | `graphify` if `graphify-out/` exists, else docs/architecture/ |
+| Any coding task (default) | `ponytail` (smallest complete change) |
+| Start a Jira CG task | Live Jira issue (browser) → AGENTS.md → `docs/planning/SPRINT_*.md` section for the key; verify blockers Done + merged |
+| New feature/behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
+| Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
+| Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
+| Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
+| Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
+| Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); never merge autonomously |
+| Architecture questions | `graphify` if `graphify-out/` exists, else `docs/architecture/` |
 
-Build facts: JDK 21 must be `JAVA_HOME` (enforcer rejects others); Maven via wrapper only; Node ≥22.12; CI = `.github/workflows/ci.yml` (jobs `backend`, `frontend`) + `baseline-validation.yml`.
+Build facts: `JAVA_HOME` must be JDK 21 (enforcer rejects others); Maven wrapper only; Node ≥22.12; CI = `.github/workflows/ci.yml` (`backend`, `frontend`) + `baseline-validation.yml` (`validate-baseline`).
 
 Read and follow [AGENTS.md](AGENTS.md) in full before edits. It is the canonical shared AI policy. Read README.md and PROJECT_STATUS.md, then the decision register, specification, architecture, relevant sprint/task and test plan. Use the exact Jira issue assigned by the human. Ask only for genuinely missing permissions/identity/approval or material conflicts; do not ask the user to repeat documented decisions.
 

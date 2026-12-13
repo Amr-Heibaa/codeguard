@@ -1,0 +1,6 @@
+{
+  "protocolVersion": 1,
+  "analysisId": "00000000-0000-4000-8000-000000000001",
+  "fileName": "Example.java",
+  "sourceCode": "class Example { int divide() { return 10 / 0; } }"
+}
