@@ -1,3 +1,5 @@
-# Frontend placeholder — CG-13 / CG-27
+# Frontend — CG-13 scaffold / CG-27
 
-Create actual React TypeScript Vite project and lockfile under CG-13; shared layout, Tailwind/shadcn, Monaco and React Router under relevant tasks. Four pages `/`, `/dashboard`, `/rules`, `/reports`. Use hooks/context, typed API fixtures, no Redux or server storage. `src/` is planned directory structure, not implemented code. Install only reviewed pinned dependencies. Do not claim npm build/test commands work until real package exists.
+React TypeScript Vite project with exact-pinned dependencies and `package-lock.json` (CG-13). Shared layout, Tailwind/shadcn, Monaco and React Router come under the relevant tasks. Four pages `/`, `/dashboard`, `/rules`, `/reports`. Use hooks/context, typed API fixtures, no Redux or server storage. Empty `src/` folders are the planned structure. Install only reviewed pinned dependencies.
+
+Commands: `npm ci`, `npm run lint`, `npm test` (Vitest + React Testing Library), `npm run build`, `npm run dev`.

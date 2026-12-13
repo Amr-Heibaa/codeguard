@@ -35,7 +35,17 @@ codeguard/
   .github/               PR template, AI instructions, docs validation
 ```
 
-The application directory tree is a placeholder for CG-13 and downstream tasks. No fake `pom.xml`/`package.json` or fake runnable code is included. CG-13 creates and pins real Maven/Node scaffolding and adds real build/test CI; update this README with verified setup/start/test commands then. Java 21 LTS, Maven wrapper, Spring Boot 3.5.x, React/TS/Vite and a compatible supported Node LTS must be verified and pinned; do not silently change D-001–D-060.
+## Build and test (CG-13 scaffold)
+
+Prerequisites: JDK 21 (`JAVA_HOME` must point to it; the build enforces `[21,22)`) and Node `^20.19.0 || >=22.12.0` (CI uses 22, see `frontend/.nvmrc`). Maven is not required; use the wrapper (Maven 3.10.3).
+
+```bash
+cd backend && ./mvnw -B verify          # Windows: mvnw.cmd -B verify
+cd frontend && npm ci && npm run lint && npm test && npm run build
+cd frontend && npm run dev              # local dev server
+```
+
+Stack pinned by CG-13: Spring Boot 3.5.16, React 19.3.1, Vite 8.4.2, TypeScript 7.0.2, Vitest 5.1.2 (exact versions in `package.json` and `package-lock.json`). CI (`.github/workflows/ci.yml`) runs both builds on every PR to `main`. The scaffold has no analysis features yet; contracts are frozen in CG-14 and features follow in later tasks.
 
 ## Milestones (Cairo, 2026)
 
