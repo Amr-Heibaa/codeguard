@@ -1,0 +1,58 @@
+{
+  "severity": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+  ],
+  "confidence": [
+    "DEFINITE",
+    "POTENTIAL"
+  ],
+  "category": [
+    "SYNTAX",
+    "VARIABLE",
+    "LOGIC",
+    "QUALITY"
+  ],
+  "analysisStatus": [
+    "COMPLETE",
+    "PARTIAL",
+    "FAILED"
+  ],
+  "ruleExecutionStatus": [
+    "EXECUTED",
+    "SKIPPED",
+    "FAILED"
+  ],
+  "errorCode": [
+    "INVALID_REQUEST",
+    "SOURCE_TOO_LARGE",
+    "ANALYZER_BUSY",
+    "INTERNAL_ERROR",
+    "ANALYSIS_TIMEOUT"
+  ],
+  "ruleId": [
+    "SYN-01",
+    "SYN-02",
+    "SYN-03",
+    "VAR-01",
+    "VAR-02",
+    "VAR-03",
+    "VAR-04",
+    "VAR-05",
+    "LOG-01",
+    "LOG-02",
+    "LOG-03",
+    "LOG-04",
+    "LOG-05",
+    "LOG-06",
+    "LOG-07",
+    "QUAL-01",
+    "QUAL-02",
+    "QUAL-03",
+    "QUAL-04",
+    "QUAL-05",
+    "QUAL-06"
+  ]
+}
