@@ -1,7 +1,13 @@
 {
   "project": "CG",
-  "snapshot": "Planning baseline; 2026-12-13 post-cleanup audit",
+  "snapshot": "Planning baseline; 2026-12-13 post-cleanup audit; synchronized with live Jira 2026-12-13 (Chapter 12 allocation, CG-13/CG-14 Done)",
   "timezone": "Africa/Cairo",
+  "roles": {
+    "M1": "Team Leader & Core Backend Developer (Amr); retains all ten M1 tasks",
+    "M2": "AST, variables and frontend workspace",
+    "M3": "Logic and QA/dashboard",
+    "M4": "Maintainability and reporting"
+  },
   "sprints": [
     {
       "key": "CG-1",
@@ -45,8 +51,8 @@
       "rank": 1,
       "execution": "Initialize public monorepo per A-PUB; Maven parent and api/core/worker; Java 21, Spring Boot 3.5.x; React/Vite/TS lockfile; wrapper, ignore files, README, CI; verify clean clone and protected main settings.",
       "deliverables": "Buildable scaffold, locks, CI workflow and real run URL.",
-      "acceptance_and_tests": "Both builds and baseline tests pass; PR review required; no secrets. Demonstrate failed test blocks CI and clean test passes.",
-      "baseline_status": "To Do (planning snapshot; check live Jira)"
+      "acceptance_and_tests": "Both builds and baseline tests pass; PR and green required CI checks required; human review optional (A-055a); no secrets. Demonstrate failed test blocks CI and clean test passes.",
+      "baseline_status": "Done (verified in live Jira 2026-12-13)"
     },
     {
       "planning_id": "T02",
@@ -74,7 +80,7 @@
       "execution": "Freeze shared Java records, enums, Rule interface/context, TS types, all 21 stable rule IDs, diagnostics ownership, REST and worker IPC contract. Specify nullable locations, UTF-16 coordinates, statuses and fixtures.",
       "deliverables": "API_CONTRACT, RULE_CATALOG, DTOs, schemas and JSON fixtures.",
       "acceptance_and_tests": "Four owners acknowledge v1; serialization round-trip, valid/invalid and partial/failed fixtures; exact schema parity.",
-      "baseline_status": "To Do (planning snapshot; check live Jira)"
+      "baseline_status": "Done (verified in live Jira 2026-12-13)"
     },
     {
       "planning_id": "T11",
@@ -153,8 +159,8 @@
         "CG-21"
       ],
       "rank": 5,
-      "execution": "Read actual assigned chapter sections; confirm boundaries; original approx. one page plus 4–5 slides, references and notes.",
-      "deliverables": "Editable contribution and slides.",
+      "execution": "Approved allocation (Jira, 13 Dec 2026): Part B — Test Execution & Test Cycles; sections 12.7.3–12.7.6; printed pages 366–377. Cover preparing the first test cycle, defect lifecycle, entry criteria, selecting final-cycle tests, red/yellow/green/white bins, prioritization and the three test cycles; section 12.6 (test environment) belongs to CG-21; these boundaries supersede the broader task title. Read only the legally redeemed copy privately; write original text.",
+      "deliverables": "One original English summary page (~1 page), 4–5 slides, references and speaker notes by 16 Dec.",
       "acceptance_and_tests": "Accurate to chapter, peer source check, accepted by M1 by 16 Dec.",
       "baseline_status": "To Do (planning snapshot; check live Jira)"
     },
@@ -175,8 +181,8 @@
         "CG-21"
       ],
       "rank": 6,
-      "execution": "Read actual chapter and confirm sections; original approx. one page and 4–5 slides with example, accurate references and notes.",
-      "deliverables": "Editable chapter text and slides.",
+      "execution": "Approved allocation (Jira, 13 Dec 2026): Part C — Test Effort Estimation & Scheduling; sections 12.8–12.9 (incl. 12.8.1–12.8.3); printed pages 377–391. Cover estimated test case counts, function points, test creation and execution effort, scheduling and milestones (Figure 12.2). Read only the legally redeemed copy privately; write original text.",
+      "deliverables": "One original English summary page (~1 page), 4–5 slides, references and speaker notes by 16 Dec.",
       "acceptance_and_tests": "Accurate and accepted by M1 by 16 Dec; peer source check.",
       "baseline_status": "To Do (planning snapshot; check live Jira)"
     },
@@ -197,8 +203,8 @@
         "CG-21"
       ],
       "rank": 7,
-      "execution": "Read and confirm actual chapter sections; original approx. one page and 4–5 slides with references and notes.",
-      "deliverables": "Editable summary contribution, slides.",
+      "execution": "Approved allocation (Jira, 13 Dec 2026): Part D — System Test Automation; sections 12.10–12.16; printed pages 391–403. Cover automation benefits and prerequisites, tool evaluation and selection, test selection guidelines, automated test case characteristics and structure, infrastructure and chapter summary; literature review, references and exercises after 12.16 are shared preparation only. Read only the legally redeemed copy privately; write original text.",
+      "deliverables": "One original English summary page (~1 page), 4–5 slides, references and speaker notes by 16 Dec.",
       "acceptance_and_tests": "Accurate, source-checked, accepted by M1 by 16 Dec.",
       "baseline_status": "To Do (planning snapshot; check live Jira)"
     },
@@ -807,8 +813,8 @@
         "CG-22"
       ],
       "rank": 31,
-      "execution": "Read real chapter; confirm assignments; write planning/approach contribution, merge four contributions into four pages, consolidate separate slides and speaker roles.",
-      "deliverables": "Four-page summary + chapter PPT + speaker allocation.",
+      "execution": "Approved allocation (Jira, 13 Dec 2026): Part A — System Test Planning & Strategy; sections 12.1–12.7.2; printed pages 355–366. Cover test plan structure, introduction and feature description, assumptions, test approach, test suite structure, test environment, execution strategy introduction, multicycle strategy and test-cycle characterization (Figure 12.1). Own part by 16 Dec; then consolidate the four contributions into the four-page summary, chapter deck and speaker allocation by 17 Dec.",
+      "deliverables": "One original English summary page (~1 page), 4–5 slides, references and speaker notes by 16 Dec (own part); consolidated four-page summary + chapter PPT + speaker allocation by 17 Dec.",
       "acceptance_and_tests": "Accurate to book, original writing, verify page count and rehearsal; no invented content.",
       "baseline_status": "To Do (planning snapshot; check live Jira)"
     },

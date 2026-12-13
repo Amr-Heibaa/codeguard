@@ -10,7 +10,7 @@ CodeGuard analyzes one Java source file using static analysis, not execution. It
 
 1. Read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 2. Read [approved decisions](docs/decisions/DECISIONS.md), [specification](docs/SPECIFICATION.md), [assignment obligations](docs/requirements/ASSIGNMENT.md).
-3. Read [architecture](docs/architecture/ARCHITECTURE.md), [draft API contract](docs/architecture/API_CONTRACT.md), [rule catalog](docs/architecture/RULE_CATALOG.md). The exact interface contract and IDs need CG-14 approval.
+3. Read [architecture](docs/architecture/ARCHITECTURE.md), [API contract v1](docs/architecture/API_CONTRACT.md), [rule catalog](docs/architecture/RULE_CATALOG.md). Contract v1 and rule IDs are frozen (CG-14); changes need a decision change.
 4. Find your Jira issue in [Backlog](docs/planning/BACKLOG.md), [Sprint 0](docs/planning/SPRINT_0.md), [Sprint 1](docs/planning/SPRINT_1.md) or [Sprint 2](docs/planning/SPRINT_2.md). Verify live Jira status, owner and dependencies privately. Do not work on another member's task uninvited.
 5. Read [CONTRIBUTING.md](CONTRIBUTING.md), [security](SECURITY.md), [test plan](docs/testing/TEST_PLAN.md) and [traceability](docs/testing/RTM.csv). Use a task branch; PR only to main after CI passes (approval recommended, not required).
 

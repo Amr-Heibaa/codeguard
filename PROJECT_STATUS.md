@@ -9,12 +9,12 @@ Snapshot: planning baseline after verified Jira cleanup, 13 December 2026 (Cairo
 | GitHub | Verified: PUBLIC `Amr-Heibaa/codeguard` (canonical), default branch `main` | Ruleset `main-ci-and-integrity` (A-055a): PR required, 0 approvals, threads resolved, no bypass; required checks `validate-baseline`, `backend`, `frontend` |
 | Source structure | Scaffold merged (CG-13, PRs #2/#3) | Maven api/core/worker + React/Vite with smoke tests; no features |
 | Actual source implementation | Not implemented in this package | Do not infer progress from documentation |
-| API/IPC/rule IDs | Contract v1 in CG-14 PR (frozen on merge) | Java records + TS types + shared fixtures with parity tests; owner acknowledgment in Jira CG-14 |
+| API/IPC/rule IDs | Contract v1 frozen (CG-14, PR #4 merged; Jira Done) | Java records + TS types + shared fixtures with parity tests; owner acknowledgment in Jira CG-14 |
 | Rule tests, E2E, performance, security | Not run | CG-13 onward; no claimed pass rate |
-| Chapter 12 | Assignment planned | Four contributions, verify actual redeemed text privately |
+| Chapter 12 | Allocation approved (13 Dec, matches Jira) | A 12.1–12.7.2 (CG-21), B 12.7.3–12.7.6 (CG-31), C 12.8–12.9 (CG-41), D 12.10–12.16 (CG-51); parts due 16 Dec, consolidation 17 Dec; see CHAPTER_12_PLAN |
 | Release/submission | Not performed | RC 19 Dec, Moodle deadline 20 Dec 23:59 Cairo |
 
-Ready without predecessor links: CG-13 (M1), CG-31 (M2), CG-41 (M3), CG-51 (M4), subject to actual access/materials and current Jira. The remaining task owners may prepare drafts/mocks where allowed. Four active members, one registered fifth member without assigned implementation; all must attend/participate in university discussion.
+Roles: M1 (Amr) is Team Leader & Core Backend Developer and keeps all ten M1 tasks. Jira (13 Dec): CG-13 and CG-14 Done, 38 To Do. Ready without predecessor links: CG-31 (M2), CG-41 (M3), CG-51 (M4); CG-15/16/23/27/39 are unblocked by CG-14, subject to actual access/materials and current Jira. The remaining task owners may prepare drafts/mocks where allowed. Four active members, one registered fifth member without assigned implementation; all must attend/participate in university discussion.
 
 ## Updating this file
 

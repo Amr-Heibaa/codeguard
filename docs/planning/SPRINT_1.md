@@ -11,10 +11,11 @@ Freeze features and chapter artifacts by 17 Dec; implement in parallel against f
 **Blocked by:** None  
 **Blocks:** CG-21
 
+Approved allocation (Jira, 13 Dec 2026): Part B — Test Execution & Test Cycles; sections 12.7.3–12.7.6; printed pages 366–377. Cover preparing the first test cycle, defect lifecycle, entry criteria, selecting final-cycle tests, red/yellow/green/white bins, prioritization and the three test cycles; section 12.6 (test environment) belongs to CG-21; these boundaries supersede the broader task title.
+
 ### Execution steps
-1. Read actual assigned chapter sections.
-2. confirm boundaries.
-3. original approx. one page plus 4–5 slides, references and notes.
+1. Read the allocated sections privately.
+2. Write an original one-page English summary, 4–5 slides, references and speaker notes by 16 Dec.
 
 ### Deliverables
 Editable contribution and slides.
@@ -32,9 +33,11 @@ Post PR/artifact links, actual test evidence, limitations and review result in t
 **Blocked by:** None  
 **Blocks:** CG-21
 
+Approved allocation (Jira, 13 Dec 2026): Part C — Test Effort Estimation & Scheduling; sections 12.8–12.9 (incl. 12.8.1–12.8.3); printed pages 377–391. Cover estimated test case counts, function points, test creation and execution effort, scheduling and milestones (Figure 12.2).
+
 ### Execution steps
-1. Read actual chapter and confirm sections.
-2. original approx. one page and 4–5 slides with example, accurate references and notes.
+1. Read the allocated sections privately.
+2. Write an original one-page English summary, 4–5 slides with example, references and speaker notes by 16 Dec.
 
 ### Deliverables
 Editable chapter text and slides.
@@ -52,9 +55,11 @@ Post PR/artifact links, actual test evidence, limitations and review result in t
 **Blocked by:** None  
 **Blocks:** CG-21
 
+Approved allocation (Jira, 13 Dec 2026): Part D — System Test Automation; sections 12.10–12.16; printed pages 391–403. Cover automation benefits and prerequisites, tool evaluation and selection, test selection guidelines, automated test case characteristics and structure, infrastructure and chapter summary; literature review, references and exercises after 12.16 are shared preparation only.
+
 ### Execution steps
-1. Read and confirm actual chapter sections.
-2. original approx. one page and 4–5 slides with references and notes.
+1. Read the allocated sections privately.
+2. Write an original one-page English summary, 4–5 slides, references and speaker notes by 16 Dec.
 
 ### Deliverables
 Editable summary contribution, slides.
@@ -546,13 +551,15 @@ Post PR/artifact links, actual test evidence, limitations and review result in t
 **Blocked by:** CG-31, CG-41, CG-51  
 **Blocks:** CG-22
 
+Approved allocation (Jira, 13 Dec 2026): Part A — System Test Planning & Strategy; sections 12.1–12.7.2; printed pages 355–366. Cover test plan structure, introduction and feature description, assumptions, test approach, test suite structure, test environment, execution strategy introduction, multicycle strategy and test-cycle characterization (Figure 12.1). Own drafting starts immediately; CG-31/41/51 gate consolidation only.
+
 ### Execution steps
-1. Read real chapter.
-2. confirm assignments.
-3. write planning/approach contribution, merge four contributions into four pages, consolidate separate slides and speaker roles.
+1. Read the allocated sections privately.
+2. Write own one-page English summary, 4–5 slides, references and speaker notes by 16 Dec.
+3. Consolidate the four contributions into the four-page summary, chapter deck and speaker allocation by 17 Dec.
 
 ### Deliverables
-Four-page summary + chapter PPT + speaker allocation.
+Own contribution (16 Dec); four-page summary + chapter PPT + speaker allocation (17 Dec).
 
 ### Acceptance and test evidence
 Accurate to book, original writing, verify page count and rehearsal; no invented content.
