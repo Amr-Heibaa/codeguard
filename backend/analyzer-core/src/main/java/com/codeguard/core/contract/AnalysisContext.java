@@ -1,5 +1,6 @@
 package com.codeguard.core.contract;
 
+import com.codeguard.core.ast.ParsedSource;
 import java.util.List;
 
 /**
@@ -13,4 +14,7 @@ public interface AnalysisContext {
 
     /** All javac diagnostics; each code is owned by at most one rule (see API_CONTRACT.md). */
     List<CompilerDiagnostic> diagnostics();
+
+    /** The single shared AST and its limitations (CG-23, additive to v1). Never re-parse. */
+    ParsedSource ast();
 }

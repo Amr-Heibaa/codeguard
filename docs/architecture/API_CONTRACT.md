@@ -49,7 +49,7 @@ Code that does not compile is a **valid request**: syntax errors are findings, n
 
 - `status` is derived from `ruleStatuses` (`AnalysisStatus.from`): all `EXECUTED` → `COMPLETE`; some → `PARTIAL`; none → `FAILED`. `COMPLETE` says nothing about defect count and is not a proof of correctness.
 - `ruleStatuses`: exactly one per rule, in catalog order. `status` `EXECUTED`/`SKIPPED`/`FAILED`; `reason` is `null` iff `EXECUTED`.
-- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; new codes may be added without a version bump (clients display `message`).
+- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; CG-23 adds `AST_UNAVAILABLE`; new codes may be added without a version bump (clients display `message`).
 - `summary`: `totalDefects`, `critical`, `high`, `medium`, `low`, `byCategory` (all four categories, zero-filled). Must equal `Summary.of(defects)`.
 - `Defect`: `id`, `ruleId`, `category`, `severity`, `confidence`, `title`, `description`, `fileName`, `location` (nullable), `suggestedFix` (nullable when no safe rule-based fix). Severity is set per finding; the catalog's default is typical, not fixed (spec "Severity and confidence").
 - Ordering is deterministic: defects sorted by `startLine`, `startColumn` (null locations last), then `ruleId`; `id` is `defect-<n>` in that order.
@@ -69,7 +69,7 @@ public interface AnalysisRule {
 ```
 
 - Return findings (empty list when none). Throw `RuleSkippedException(reason)` when a prerequisite is missing → `SKIPPED`. Any other exception → `FAILED` with a generic reason; other rules still run.
-- `AnalysisContext` is read-only and shared per request: `fileName()`, `sourceCode()`, `diagnostics()` (javac, captured once). CG-23 adds the single shared AST accessor to this interface; rules never re-parse.
+- `AnalysisContext` is read-only and shared per request: `fileName()`, `sourceCode()`, `diagnostics()` (javac, captured once), `ast()` (single shared JavaParser AST, added by CG-23; see [AST_INTERFACE.md](AST_INTERFACE.md)); rules never re-parse.
 - Rules are independent: no rule reads another rule's output.
 
 ### Diagnostics ownership and dedup
@@ -94,4 +94,4 @@ Front-end and API work can stub both endpoints with the fixtures as-is: they are
 
 - Worker stdout cap and JVM memory flags: measure in CG-15.
 - Final javac code→rule table: CG-16.
-- AST accessor on `AnalysisContext`: CG-23 (additive).
+- ~~AST accessor on `AnalysisContext`: CG-23 (additive).~~ Done: [AST_INTERFACE.md](AST_INTERFACE.md).
