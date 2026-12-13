@@ -1,0 +1,34 @@
+# Build artifacts and local development
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+**/.vite/
+**/.idea/
+**/.vscode/
+*.iml
+*.class
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.secret
+credentials.json
+secrets/
+private/
+local-private/
+**/user-uploads/
+**/tmp/
+**/test-results-local/
+**/moodle-receipts/
+**/course-materials/
+*.zip
+# Do not treat .gitignore as a complete security filter; review staged changes.

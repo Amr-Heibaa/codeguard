@@ -1,0 +1,142 @@
+{
+  "analysisId": "00000000-0000-4000-8000-000000000001",
+  "fileName": "Example.java",
+  "status": "COMPLETE",
+  "analyzedAt": "2026-12-13T00:00:00Z",
+  "durationMs": 450,
+  "summary": {
+    "totalDefects": 1,
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "byCategory": {
+      "SYNTAX": 0,
+      "VARIABLE": 0,
+      "LOGIC": 1,
+      "QUALITY": 0
+    }
+  },
+  "defects": [
+    {
+      "id": "defect-1",
+      "ruleId": "LOG-07",
+      "category": "LOGIC",
+      "severity": "HIGH",
+      "confidence": "DEFINITE",
+      "title": "Integral division by zero",
+      "description": "Illustrative finding for a zero divisor.",
+      "fileName": "Example.java",
+      "location": null,
+      "suggestedFix": "Use a non-zero divisor."
+    }
+  ],
+  "limitations": [],
+  "ruleStatuses": [
+    {
+      "ruleId": "SYN-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "SYN-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "SYN-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-06",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-07",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-06",
+      "status": "EXECUTED",
+      "reason": null
+    }
+  ]
+}

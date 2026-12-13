@@ -1,0 +1,4 @@
+{
+  "fileName": "Example.java",
+  "sourceCode": "class Example { int divide() { return 10 / 0; } }"
+}
