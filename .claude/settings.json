@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "AI assistance: Claude Code was used for this change. The commit author reviewed it and is responsible for it.",
+    "pr": "AI assistance: Claude Code was used for this pull request. The author reviewed it and is responsible for it."
+  }
+}

@@ -20,6 +20,8 @@ Invoke only when the trigger applies; read only the referenced files.
 | Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); no direct/force push; never merge autonomously |
 | Architecture questions | `graphify` if `graphify-out/` exists, else `docs/architecture/` |
 
+Attribution: commits/PRs use the plain-text AI-assistance line set in `.claude/settings.json` (`attribution`), not an AI `Co-Authored-By` trailer; author = the human member's own GitHub-linked identity; keep genuine human co-author trailers; never rewrite history. See CONTRIBUTING.md "Commit authorship and AI-use disclosure".
+
 Roles: M1 Amr = Team Leader & Core Backend Developer (all M1 tasks retained); M2–M4 per CONTRIBUTING.
 
 Build facts: `JAVA_HOME` must be JDK 21 (enforcer rejects others); Maven wrapper only; Node ≥22.22 (react-router 8); CI = `.github/workflows/ci.yml` (`backend`, `frontend`) + `baseline-validation.yml` (`validate-baseline`).
