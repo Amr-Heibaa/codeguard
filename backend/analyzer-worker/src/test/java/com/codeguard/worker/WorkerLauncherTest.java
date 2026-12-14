@@ -90,8 +90,12 @@ class WorkerLauncherTest {
         Outcome outcome = run(StubWorkers.Stall.class, "x".repeat(120 * 1024));
         long ms = (System.nanoTime() - start) / 1_000_000;
 
+        System.out.println("DEADLINE " + outcome.detail() + "; run() returned at " + ms + " ms");
         assertEquals(Kind.TIMEOUT, outcome.kind());
-        assertTrue(ms >= 10_000 && ms < 15_000, "took " + ms + " ms");
+        assertTrue(outcome.detail().contains("terminated"), outcome.detail());
+        assertFalse(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive), "worker alive after run() returned");
+        // 1 s covers detection, kill, reaping and cleanup on slow CI runners; measured ~70 ms.
+        assertTrue(ms >= 10_000 && ms < 11_000, "took " + ms + " ms");
     }
 
     @Test

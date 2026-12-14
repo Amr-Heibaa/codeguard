@@ -7,10 +7,12 @@ import java.nio.charset.StandardCharsets;
 final class StubWorkers {
     private StubWorkers() {}
 
-    /** Ignores stdin and never answers: the 10 s deadline must kill it. */
+    /** Runaway "analysis": ignores stdin and spins the CPU forever; the 10 s deadline must kill it. */
     static final class Stall {
-        public static void main(String[] args) throws InterruptedException {
-            Thread.sleep(Long.MAX_VALUE);
+        static volatile long sink;
+
+        public static void main(String[] args) {
+            while (true) sink++;
         }
     }
 

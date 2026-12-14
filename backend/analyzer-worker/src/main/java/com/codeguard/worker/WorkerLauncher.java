@@ -59,7 +59,8 @@ public final class WorkerLauncher {
 
     public Outcome run(WorkerRequest request) {
         // The deadline covers everything from here: temp dir, process creation, JVM startup, IPC and analysis.
-        long deadline = System.nanoTime() + DEADLINE.toNanos();
+        long start = System.nanoTime();
+        long deadline = start + DEADLINE.toNanos();
         Path workDir = null;
         Process process = null;
         ExecutorService io = Executors.newVirtualThreadPerTaskExecutor();
@@ -90,8 +91,11 @@ public final class WorkerLauncher {
             Future<String> stderr = io.submit(() -> readCapped(p.getErrorStream(), MAX_STDERR_BYTES));
 
             if (!p.waitFor(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)) {
+                long detectedMs = (System.nanoTime() - start) / 1_000_000;
                 kill(p);
-                return new Outcome(Kind.TIMEOUT, null, -1, await(stderr, ""), "Killed at the " + DEADLINE.toSeconds() + " s deadline");
+                long goneMs = (System.nanoTime() - start) / 1_000_000;
+                return new Outcome(Kind.TIMEOUT, null, -1, await(stderr, ""), "Deadline: detected at " + detectedMs
+                        + " ms, process " + (p.isAlive() ? "STILL ALIVE" : "terminated") + " at " + goneMs + " ms");
             }
             byte[] out = await(stdout, new byte[0]);
             String err = await(stderr, "");

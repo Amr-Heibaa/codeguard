@@ -29,6 +29,21 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 - **Packaging:** the worker needs a plain class path. Spring Boot's executable fat jar keeps dependencies as nested jars (`BOOT-INF/lib/*.jar`), which `java -cp` cannot read, so `System.getProperty("java.class.path")` of the packaged API is **not** usable. CG-17 must ship analyzer-worker, analyzer-core, JavaParser and Jackson as plain jars (e.g. `maven-dependency-plugin:copy-dependencies` into a `worker/lib` directory next to the API jar, passed as `worker/lib/*`), or run the API from an exploded layout. In tests and `mvn spring-boot:run`, `java.class.path` works as is.
 - Java executable is `java.home` of the API's JVM, so the worker runs on the same JDK 21.
 
+## Deadline: what "10 s" means
+
+Three phases, all measured from `run()` entry by `stallIsKilledAtTenSecondDeadline` (a stub that ignores stdin and spins the CPU, with a blocked 120 KiB stdin write). The `TIMEOUT` outcome's `detail` carries the first two numbers.
+
+1. **Detection:** `Process.waitFor` returns false once the remaining time hits 0. The worker has been running the whole time; no result is accepted after this point. A result counts only if the process exited *before* detection.
+2. **Termination:** `destroyForcibly` on the worker and any descendants (SIGKILL on Linux, `TerminateProcess` on Windows), then reaped (`waitFor`, up to 5 s). Analysis CPU stops here; the gap after detection is OS kill latency.
+3. **Return/cleanup:** collect capped stderr, close pipe threads, delete the temp dir; then `run()` returns `TIMEOUT` (504 in CG-17).
+
+| Environment | Detected | Terminated | `run()` returned |
+|---|---|---|---|
+| Windows 11 local | 10,013 ms | 10,036 ms | 10,069 ms |
+| Linux CI | see below | | |
+
+Limits: the worker may use CPU for the OS kill latency past 10 s (tens of ms measured), and the response is sent after that, so "10 s" is the kill point, not the worst-case response time. If the OS failed to kill the process within 5 s, `detail` says `STILL ALIVE` (never observed); the result would still be discarded. The test bound is 10–11 s and asserts no child process is alive when `run()` returns.
+
 ## Isolation limits (be honest)
 
 Process separation is **not a security sandbox** (SECURITY.md, D-039). The worker runs as the same OS user as the API with the same file-system and network permissions. There is no seccomp, container, job object, cgroup, chroot or Java SecurityManager (deprecated for removal, JEP 411). Protection relies on the worker never executing submitted code; the limits above bound resource use and blast radius, not a malicious worker binary. CPU is bounded only by the 10 s wall-clock deadline.
