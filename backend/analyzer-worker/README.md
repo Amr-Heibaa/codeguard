@@ -45,7 +45,8 @@ Benchmark (`benchmarkStartupAndAnalysis`, 5 launches each, wall clock = launch t
 |---|---|---|---|---|
 | Windows 11, Temurin 21.0.13, local | 634 ms (623–642) | 188 ms | 1,000 ms (966–1,007) | 513 ms |
 | Linux, GitHub Actions `ubuntu-latest` (image ubuntu-26.04), CI run 49404495482 | 587 ms (583–600) | 176 ms | 1,005 ms (991–1,030) | 581 ms |
+| Same, CI run 49405225260 (after deadline/flood test changes) | 391 ms (372–400) | 119 ms | 641 ms (636–649) | 365 ms |
 
-Startup overhead (~450 ms per JVM) is well inside the 10 s budget; JIT warm-up dominates the analysis time of a fresh JVM. Rule execution (CG-18) will add to it; re-measure then.
+Hosted runners vary run to run (~35% here). Startup overhead (roughly 250–450 ms per JVM) is well inside the 10 s budget; JIT warm-up dominates the analysis time of a fresh JVM. Rule execution (CG-18) will add to it; re-measure then.
 
 Run: `./mvnw -B -pl analyzer-worker -am verify` (JDK 21).
