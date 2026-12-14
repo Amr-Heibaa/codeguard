@@ -9,7 +9,10 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 | Path | What |
 |---|---|
 | `src/routes.tsx` | The four D-043 pages under one `AppLayout`; unknown paths redirect to `/` |
-| `src/pages/` | `EditorPage` (`/`), `DashboardPage` (`/dashboard`), `RulesPage` (`/rules`), `ReportsPage` (`/reports`) — placeholders |
+| `src/pages/` | `EditorPage` (`/`, CG-28: file name, upload, sample, clear, Monaco, live size/line counter), `DashboardPage` (`/dashboard`), `RulesPage` (`/rules`), `ReportsPage` (`/reports`) |
+| `src/components/CodeEditor.tsx` | Monaco editor, bundled locally from `monaco-editor` (editor core + Java tokenizer + editor worker; no CDN loader). Replaced by a textarea stub in tests (`src/test/setup.ts`) |
+| `src/lib/source-input.ts` | Client-side input checks mirroring `RequestValidator`: file-name pattern, non-empty, 128 KiB UTF-8, 5,000 lines (same line counting), and `readJavaFile` (.java only, size checked before reading, strict UTF-8, BOM dropped, read failures reported) |
+| `src/services/sample.ts` | Synthetic sample file (FR-007) |
 | `src/components/` | `AppLayout` (responsive header nav + footer), `PageHeader`, `SeverityBadge`/`StatusBadge` (the only place severity/status colours live) |
 | `src/components/ui/` | shadcn/ui-style `Button`, `Card`, `Badge`; `components.json` lets `npx shadcn add <x>` drop more in |
 | `src/hooks/` | `AnalysisProvider` + `useAnalysis()`: `fileName`, `sourceCode`, `result`. Changing the file name or source clears `result`, so a stale result is never shown as current. `result` is frozen. |
@@ -27,11 +30,13 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 | Zustand | Rejected | D-044 is hooks + context; one small shared state |
 | TanStack Query | Not now | Two endpoints, one request at a time; a `fetch` in a hook is enough. Revisit only with a D-044 amendment |
 | React Hook Form + Zod | Not now | The only form is file name + source; validation rules already exist in `RequestValidator` and contract constants (`MAX_SOURCE_BYTES`, `MAX_SOURCE_LINES`) |
+| monaco-editor 0.58.0, @monaco-editor/react 4.7.0 | Added (CG-28) | D-005 Monaco; `loader.config({ monaco })` uses the local package, so nothing is fetched at runtime |
 | Orval | Rejected | No OpenAPI spec; contract types are hand-written with fixture parity tests (CG-14) |
 
 ## Handoff to dependent tasks
 
-- **CG-28 Editor:** replace the "Load mock result" card in `EditorPage`; write input through `setFileName`/`setSourceCode`, store the API result with `setResult`. Monaco must be bundled locally (no CDN loader) — configure `@monaco-editor/react` with the local `monaco-editor` package.
+- **CG-28 Editor (done):** input goes through `setFileName`/`setSourceCode`, so editing invalidates the result.
+- **CG-29 API wiring:** replace the "Load mock result" card in `EditorPage` with Analyze; send only when `validateFileName` and `validateSource` pass, store the response with `setResult`, map `location` to Monaco markers.
 - **CG-37 Dashboard:** build filters on `useAnalysis().result.defects`; reuse `SeverityBadge`/`StatusBadge`.
 - **CG-46 Rules:** swap `mockRuleCatalog` for `GET /api/v1/rules`.
 - **CG-47 Reports:** export from `useAnalysis().result` only (it is `null` when stale); escape untrusted text.
