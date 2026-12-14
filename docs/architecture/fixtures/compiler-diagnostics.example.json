@@ -1,0 +1,166 @@
+{
+  "_comment": "Real CompilerAnalyzer output on JDK 21 (CG-16), verified by CompilerFixtureTest. Messages are omitted: they are javac/locale text. ruleId is the DiagnosticOwnership owner (null = none).",
+  "cases": [
+    {
+      "name": "valid",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    int twice(int x) {\n        return x * 2;\n    }\n}\n",
+      "diagnostics": [],
+      "limitations": []
+    },
+    {
+      "name": "missing-semicolon",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    void m() {\n        int x = 1\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.expected",
+          "kind": "ERROR",
+          "ruleId": "SYN-01",
+          "location": {
+            "startLine": 3,
+            "startColumn": 18,
+            "endLine": 3,
+            "endColumn": 18
+          }
+        }
+      ],
+      "limitations": [
+        "SEMANTIC_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "missing-brace",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    void m() {\n        int x = 1;\n    }\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.premature.eof",
+          "kind": "ERROR",
+          "ruleId": "SYN-02",
+          "location": {
+            "startLine": 4,
+            "startColumn": 6,
+            "endLine": 4,
+            "endColumn": 6
+          }
+        }
+      ],
+      "limitations": [
+        "SEMANTIC_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "unclosed-string",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    String s = \"abc;\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.unclosed.str.lit",
+          "kind": "ERROR",
+          "ruleId": "SYN-02",
+          "location": {
+            "startLine": 2,
+            "startColumn": 16,
+            "endLine": 2,
+            "endColumn": 16
+          }
+        }
+      ],
+      "limitations": [
+        "SEMANTIC_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "invalid-declaration",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    m() {\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.invalid.meth.decl.ret.type.req",
+          "kind": "ERROR",
+          "ruleId": "SYN-03",
+          "location": {
+            "startLine": 2,
+            "startColumn": 5,
+            "endLine": 2,
+            "endColumn": 5
+          }
+        }
+      ],
+      "limitations": [
+        "SEMANTIC_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "duplicate-variable",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    void m() {\n        int x = 1;\n        int x = 2;\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.already.defined",
+          "kind": "ERROR",
+          "ruleId": "SYN-03",
+          "location": {
+            "startLine": 4,
+            "startColumn": 9,
+            "endLine": 4,
+            "endColumn": 19
+          }
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "name": "missing-dependency",
+      "fileName": "Sample.java",
+      "sourceCode": "import org.example.Missing;\n\nclass Sample {\n    Missing m;\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.doesnt.exist",
+          "kind": "ERROR",
+          "ruleId": null,
+          "location": {
+            "startLine": 1,
+            "startColumn": 8,
+            "endLine": 1,
+            "endColumn": 27
+          }
+        },
+        {
+          "code": "compiler.err.cant.resolve.location",
+          "kind": "ERROR",
+          "ruleId": "VAR-02",
+          "location": {
+            "startLine": 4,
+            "startColumn": 5,
+            "endLine": 4,
+            "endColumn": 12
+          }
+        }
+      ],
+      "limitations": [
+        "UNRESOLVED_CONTEXT"
+      ]
+    },
+    {
+      "name": "semantic-handoff",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    int f() {\n        return y;\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.cant.resolve.location",
+          "kind": "ERROR",
+          "ruleId": "VAR-02",
+          "location": {
+            "startLine": 3,
+            "startColumn": 16,
+            "endLine": 3,
+            "endColumn": 17
+          }
+        }
+      ],
+      "limitations": []
+    }
+  ]
+}

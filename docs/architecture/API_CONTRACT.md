@@ -49,7 +49,7 @@ Code that does not compile is a **valid request**: syntax errors are findings, n
 
 - `status` is derived from `ruleStatuses` (`AnalysisStatus.from`): all `EXECUTED` → `COMPLETE`; some → `PARTIAL`; none → `FAILED`. `COMPLETE` says nothing about defect count and is not a proof of correctness.
 - `ruleStatuses`: exactly one per rule, in catalog order. `status` `EXECUTED`/`SKIPPED`/`FAILED`; `reason` is `null` iff `EXECUTED`.
-- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; CG-23 adds `AST_UNAVAILABLE`; new codes may be added without a version bump (clients display `message`).
+- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; CG-23 adds `AST_UNAVAILABLE`; CG-16 adds `SEMANTIC_ANALYSIS_SKIPPED`; new codes may be added without a version bump (clients display `message`).
 - `summary`: `totalDefects`, `critical`, `high`, `medium`, `low`, `byCategory` (all four categories, zero-filled). Must equal `Summary.of(defects)`.
 - `Defect`: `id`, `ruleId`, `category`, `severity`, `confidence`, `title`, `description`, `fileName`, `location` (nullable), `suggestedFix` (nullable when no safe rule-based fix). Severity is set per finding; the catalog's default is typical, not fixed (spec "Severity and confidence").
 - Ordering is deterministic: defects sorted by `startLine`, `startColumn` (null locations last), then `ruleId`; `id` is `defect-<n>` in that order.
@@ -74,7 +74,7 @@ public interface AnalysisRule {
 
 ### Diagnostics ownership and dedup
 
-- Each javac diagnostic code (`CompilerDiagnostic.code`, e.g. `compiler.err.expected`) is owned by **at most one** rule. The code→rule table lives with the compiler analyzer (CG-16) and is tested there. Initial ownership: missing separators/braces → SYN-01; unclosed delimiters/literals → SYN-02; invalid declarations → SYN-03; `cant.resolve*` variables → VAR-02; `var.might.not.have.been.initialized` → VAR-03; `prob.found.req` incompatible types → VAR-04; `unreachable.stmt` → LOG-02; `missing.ret.stmt` → LOG-05.
+- Each javac diagnostic code (`CompilerDiagnostic.code`, e.g. `compiler.err.expected`) is owned by **at most one** rule. The code→rule table lives with the compiler analyzer (CG-16, [COMPILER_ANALYZER.md](COMPILER_ANALYZER.md)) and is tested there. Initial ownership: missing separators/braces → SYN-01; unclosed delimiters/literals → SYN-02; invalid declarations → SYN-03; `cant.resolve*` variables → VAR-02; `var.might.not.have.been.initialized` → VAR-03; `prob.found.req` incompatible types → VAR-04; `unreachable.stmt` → LOG-02; `missing.ret.stmt` → LOG-05.
 - An error diagnostic no rule owns becomes limitation `UNMAPPED_COMPILER_DIAGNOSTIC`, never a guessed rule.
 - AST rules must not report what a compiler-owned code already covers. Dedup key within a rule: `ruleId` + `location`.
 
@@ -93,5 +93,5 @@ Front-end and API work can stub both endpoints with the fixtures as-is: they are
 ## Open items (not blocking v1)
 
 - Worker stdout cap and JVM memory flags: measured in CG-15 (4 MiB cap kept); see [analyzer-worker/README.md](../../backend/analyzer-worker/README.md).
-- Final javac code→rule table: CG-16.
+- ~~Final javac code→rule table: CG-16.~~ Done: [COMPILER_ANALYZER.md](COMPILER_ANALYZER.md).
 - ~~AST accessor on `AnalysisContext`: CG-23 (additive).~~ Done: [AST_INTERFACE.md](AST_INTERFACE.md).

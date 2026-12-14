@@ -16,3 +16,4 @@ Both languages test against these same files, so a field or enum change must upd
 | `rules.example.json` | `GET /api/v1/rules` body, equal to `RuleCatalog.V1` |
 | `worker-request/response.example.json` | worker IPC messages |
 | `enums.json` | every enum value and rule ID, in order |
+| `compiler-diagnostics.example.json` | **real** CG-16 compiler output (codes, owners, locations, limitations); checked by `CompilerFixtureTest` |

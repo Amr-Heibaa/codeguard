@@ -1,0 +1,54 @@
+# Compiler analyzer and syntax rules (CG-16)
+
+Code: `backend/analyzer-core/.../core/compiler`. Fixture: [compiler-diagnostics.example.json](fixtures/compiler-diagnostics.example.json) (real JDK 21 output, checked by `CompilerFixtureTest`).
+
+## Use (engine, CG-18)
+
+```java
+CompilerAnalyzer.Output out = CompilerAnalyzer.analyze(fileName, sourceCode); // fileName already validated
+AnalysisContext ctx = SharedAnalysisContext.of(fileName, sourceCode, out.diagnostics());
+// run SyntaxRules.all() and the other rules on ctx; add out.limitations() to the result
+```
+
+- Called once per request, inside the worker. Needs a JDK (`ToolProvider.getSystemJavaCompiler()`); throws `IllegalStateException` on a JRE.
+- javac runs in memory: `JavacTask.parse()`, then `analyze()` only if parsing had no errors. `generate()` is never called and the file manager refuses all output, so no bytecode is produced or executed (D-018).
+- Options: `--release 21 -proc:none -implicit:none -Xlint:none`. Class, source and annotation-processor paths are empty, so submitted code sees only the Java 21 platform, never the worker's classpath.
+- `CompilerDiagnostic.code` is javac's key (e.g. `compiler.err.expected`); `message` is javac's English text (`Locale.ROOT`), may span lines. Identical diagnostics are dropped.
+- Locations come from javac char offsets: 1-based, UTF-16 columns (no tab expansion), `\n`, `\r`, `\r\n` each end a line. Parser errors are usually zero-width (start = end). No position → `null`.
+
+## Limitations returned
+
+| Code | When |
+|---|---|
+| `SEMANTIC_ANALYSIS_SKIPPED` | Parse errors: semantic checks (VAR-02..04, LOG-02, LOG-05) did not run |
+| `UNRESOLVED_CONTEXT` | `compiler.err.doesnt.exist` / `cant.access`: missing external package or type |
+| `UNMAPPED_COMPILER_DIAGNOSTIC` | An error code no rule owns; message lists the codes |
+
+## Code → rule table
+
+`DiagnosticOwnership.TABLE` is the single source (tested in `SyntaxRulesTest`). Ownership is per code, not per argument: `compiler.err.expected` covers every "X expected", including `<identifier> expected` on a bad name.
+
+| Rule | javac codes |
+|---|---|
+| SYN-01 | `expected`, `expected2`, `expected3`, `expected4` |
+| SYN-02 | `premature.eof` (missing closing brace), `unclosed.str.lit`, `unclosed.char.lit`, `unclosed.text.block`, `unclosed.comment` |
+| SYN-03 | `invalid.meth.decl.ret.type.req`, `already.defined`, `repeated.modifier`, `illegal.combination.of.modifiers`, `restricted.type.not.allowed.here`, `varargs.must.be.last` |
+| VAR-02 | `cant.resolve`, `cant.resolve.location` |
+| VAR-03 | `var.might.not.have.been.initialized` |
+| VAR-04 | `prob.found.req` |
+| LOG-02 | `unreachable.stmt` |
+| LOG-05 | `missing.ret.stmt` |
+
+(All codes are prefixed `compiler.err.`.) Adding a code: add it to the table and a test case; keep one owner per code.
+
+## Downstream handoff
+
+- **Compiler-owned rules (CG-25, CG-26, CG-33, CG-36):** reuse `new CompilerDiagnosticRule("VAR-03", fix)`. It reports owned ERROR codes, one defect per location (dedup `ruleId + location`), with catalog severity/confidence/title and javac's message.
+- **VAR-02 (CG-25):** `cant.resolve.location` also fires for an unknown *class* and for `Missing.call()` after a failed import (javac says `kindname.variable`). With `UNRESOLVED_CONTEXT` present, names from unresolved imports must not become VAR-02 defects; `message` contains `symbol:   variable x` vs `class X`.
+- **Flow codes:** javac reports flow errors (`unreachable.stmt`, `missing.ret.stmt`, `var.might.not.have.been.initialized`) only when attribution had no errors; a file with a type error may hide them.
+- **AST rules:** must not report what a compiler-owned code covers (API_CONTRACT dedup).
+
+## Limits
+
+- Detects only what javac reports; no speculative repair or guessed rule. Error recovery may report one mistake as several codes or omit later ones (javac stops at 100 errors).
+- Messages are JDK-version text; tests and clients key on `code`, never on `message`.
