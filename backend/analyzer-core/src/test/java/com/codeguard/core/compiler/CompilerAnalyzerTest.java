@@ -62,6 +62,13 @@ class CompilerAnalyzerTest {
     }
 
     @Test
+    void leadingByteOrderMarkIsNotASyntaxErrorAndKeepsColumns() {
+        var out = CompilerAnalyzer.analyze("A.java", "﻿class A { int x = 1 }\n");
+        assertEquals(List.of("compiler.err.expected"), codes(out));
+        assertEquals(21, out.diagnostics().get(0).location().startColumn());
+    }
+
+    @Test
     void crlfLineEndingsCountOnce() {
         var d = CompilerAnalyzer.analyze("A.java", "class A {\r\n void m() {\r\n int x = 1\r\n }\r\n}\r\n")
                 .diagnostics().get(0);

@@ -140,7 +140,8 @@ public final class CompilerAnalyzer {
 
         Source(String fileName, String code) {
             super(URI.create("string:///" + fileName), Kind.SOURCE);
-            this.code = code;
+            // javac rejects a leading BOM as an illegal char; a same-length space keeps every offset.
+            this.code = code.startsWith("﻿") ? " " + code.substring(1) : code;
         }
 
         @Override

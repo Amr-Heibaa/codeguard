@@ -144,6 +144,49 @@
       ]
     },
     {
+      "name": "missing-dependency-wildcard",
+      "fileName": "Sample.java",
+      "sourceCode": "import org.example.*;\n\nclass Sample {\n    Missing m = new Missing();\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.cant.resolve.location",
+          "kind": "ERROR",
+          "ruleId": "VAR-02",
+          "location": {
+            "startLine": 4,
+            "startColumn": 5,
+            "endLine": 4,
+            "endColumn": 12
+          }
+        },
+        {
+          "code": "compiler.err.doesnt.exist",
+          "kind": "ERROR",
+          "ruleId": null,
+          "location": {
+            "startLine": 1,
+            "startColumn": 8,
+            "endLine": 1,
+            "endColumn": 19
+          }
+        },
+        {
+          "code": "compiler.err.cant.resolve.location",
+          "kind": "ERROR",
+          "ruleId": "VAR-02",
+          "location": {
+            "startLine": 4,
+            "startColumn": 21,
+            "endLine": 4,
+            "endColumn": 28
+          }
+        }
+      ],
+      "limitations": [
+        "UNRESOLVED_CONTEXT"
+      ]
+    },
+    {
       "name": "semantic-handoff",
       "fileName": "Sample.java",
       "sourceCode": "class Sample {\n    int f() {\n        return y;\n    }\n}\n",
