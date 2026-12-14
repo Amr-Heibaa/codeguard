@@ -10,7 +10,7 @@ FR-008,Functional,Clear editor content,CG-28;CG-30,TC-043,PLANNED,
 FR-009,Functional,Detect missing semicolons and brackets,CG-16;CG-19;CG-40,TC-001;TC-002,PLANNED,
 FR-010,Functional,"Detect unclosed parentheses, brackets and quotes",CG-16;CG-19;CG-40,TC-003;TC-004,PLANNED,
 FR-011,Functional,Detect invalid variable and method declarations,CG-16;CG-19;CG-40,TC-005;TC-006,PLANNED,
-FR-012,Functional,Detect unused variables,CG-24;CG-30,TC-007;TC-008;TC-061,PLANNED,
+FR-012,Functional,Detect unused variables,CG-24;CG-30,TC-007;TC-008;TC-061,UNIT-TESTED,"CG-24: UnusedVariableRule (VAR-01) with UnusedVariableRuleTest, 9 unit tests: unused, write-only, shadowing, fields/parameters not claimed, malformed source skipped. System cases TC-007/008/061 run in CG-30/CG-40."
 FR-013,Functional,Detect undefined variables,CG-25;CG-30,TC-009;TC-010;TC-048,PLANNED,
 FR-014,Functional,Detect uninitialized variables where detectable,CG-25;CG-30,TC-011;TC-012,PLANNED,
 FR-015,Functional,Detect incorrect variable types,CG-25;CG-30,TC-013;TC-014,PLANNED,
