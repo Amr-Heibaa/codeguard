@@ -92,6 +92,6 @@ Front-end and API work can stub both endpoints with the fixtures as-is: they are
 
 ## Open items (not blocking v1)
 
-- Worker stdout cap and JVM memory flags: measure in CG-15.
+- Worker stdout cap and JVM memory flags: measured in CG-15 (4 MiB cap kept); see [analyzer-worker/README.md](../../backend/analyzer-worker/README.md).
 - Final javac code→rule table: CG-16.
 - ~~AST accessor on `AnalysisContext`: CG-23 (additive).~~ Done: [AST_INTERFACE.md](AST_INTERFACE.md).

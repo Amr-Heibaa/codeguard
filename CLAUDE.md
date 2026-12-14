@@ -14,6 +14,7 @@ Invoke only when the trigger applies; read only the referenced files.
 | Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
 | AST/symbol work or writing an AST rule | `docs/architecture/AST_INTERFACE.md`; `core.ast` (`AnalysisContext.ast()`, `SymbolResolver`, `SourceLocations`); JDK-only resolution, empty = skip, never re-parse |
 | Frontend UI/page work (CG-28/37/46/47) | `frontend/README.md` (shell handoff); pages in `src/pages`, shared UI `src/components` (+`ui/` shadcn), state `useAnalysis()` (D-044, no store libs), mocks `src/services/mocks.ts`; no remote fonts/CDN/services |
+| Worker/IPC/limits (CG-15, CG-17) | `backend/analyzer-worker/README.md` (launcher, flags, isolation limits, benchmark); `WorkerLauncher.run` → `Outcome`; tests start real JVMs, stubs in test sources only; never execute submitted code (D-018); `security-review` |
 | Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |

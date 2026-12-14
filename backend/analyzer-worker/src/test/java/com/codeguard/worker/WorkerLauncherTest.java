@@ -1,0 +1,156 @@
+package com.codeguard.worker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.codeguard.core.contract.AnalysisStatus;
+import com.codeguard.core.contract.RuleCatalog;
+import com.codeguard.core.contract.RuleExecutionStatus;
+import com.codeguard.core.contract.WorkerRequest;
+import com.codeguard.worker.WorkerLauncher.Kind;
+import com.codeguard.worker.WorkerLauncher.Outcome;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Every test starts a real JVM process; nothing runs in-process. */
+class WorkerLauncherTest {
+    private static final String CP = System.getProperty("java.class.path");
+    private static final String VALID = "public class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"hi\");\n    }\n}\n";
+
+    @TempDir Path tempBase;
+
+    private Outcome run(Class<?> main, String source) {
+        return new WorkerLauncher(CP, main.getName(), tempBase).run(request(source));
+    }
+
+    private static WorkerRequest request(String source) {
+        return new WorkerRequest(WorkerRequest.PROTOCOL_VERSION, UUID.randomUUID(), "Hello.java", source);
+    }
+
+    @AfterEach
+    void noWorkerLeftBehind() throws IOException {
+        assertFalse(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive), "worker process still alive");
+        try (Stream<Path> left = Files.list(tempBase)) {
+            assertEquals(0, left.count(), "worker temp directory not cleaned up");
+        }
+    }
+
+    @Test
+    void realWorkerParsesAndReturnsContractResult() {
+        WorkerRequest request = request(VALID);
+        Outcome outcome = new WorkerLauncher(CP, WorkerMain.class.getName(), tempBase).run(request);
+
+        assertEquals(Kind.OK, outcome.kind(), outcome.detail());
+        assertTrue(outcome.workerTerminated());
+        assertEquals(request.analysisId(), outcome.result().analysisId());
+        assertEquals("Hello.java", outcome.result().fileName());
+        // Prototype: rules are wired in CG-18, so every rule is SKIPPED and the status is FAILED with a limitation.
+        assertEquals(AnalysisStatus.FAILED, outcome.result().status());
+        assertEquals(RuleCatalog.V1.size(), outcome.result().ruleStatuses().size());
+        assertTrue(outcome.result().ruleStatuses().stream().allMatch(s -> s.status() == RuleExecutionStatus.SKIPPED));
+        assertFalse(outcome.result().limitations().isEmpty());
+    }
+
+    @Test
+    void syntaxErrorStillParsedWithAstLimitation() {
+        Outcome outcome = run(WorkerMain.class, "public class Broken { void m( { }");
+        assertEquals(Kind.OK, outcome.kind(), outcome.detail());
+        assertTrue(outcome.result().limitations().stream().anyMatch(l -> l.code().equals("AST_UNAVAILABLE")));
+    }
+
+    @Test
+    void submittedCodeIsNeverExecuted() {
+        // If the worker ran this class, the process would exit 42 instead of answering.
+        Outcome outcome = run(WorkerMain.class, "class Evil { static { System.exit(42); } public static void main(String[] a) { System.exit(42); } }");
+        assertEquals(Kind.OK, outcome.kind(), outcome.detail());
+        assertEquals(0, outcome.exitCode());
+    }
+
+    @Test
+    void workerRejectsRequestOverLimits() {
+        Outcome outcome = run(WorkerMain.class, "x".repeat(128 * 1024 + 1));
+        assertEquals(Kind.EXIT_NONZERO, outcome.kind());
+        assertEquals(WorkerMain.EXIT_BAD_REQUEST, outcome.exitCode());
+        assertNull(outcome.result());
+    }
+
+    @Test
+    void stallIsKilledAtTenSecondDeadline() {
+        // 120 KiB never read by the stub: more than an OS pipe buffer, so the stdin write blocks until the kill.
+        long start = System.nanoTime();
+        Outcome outcome = run(StubWorkers.Stall.class, "x".repeat(120 * 1024));
+        long ms = (System.nanoTime() - start) / 1_000_000;
+
+        System.out.println("DEADLINE " + outcome.detail() + "; run() returned at " + ms + " ms");
+        assertEquals(Kind.TIMEOUT, outcome.kind());
+        assertTrue(outcome.workerTerminated(), outcome.detail());
+        assertNull(outcome.survivor());
+        assertFalse(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive), "worker alive after run() returned");
+        // 1 s covers detection, kill, reaping and cleanup on slow CI runners; measured ~70 ms.
+        assertTrue(ms >= 10_000 && ms < 11_000, "took " + ms + " ms");
+    }
+
+    @Test
+    void crashIsReportedAndLauncherKeepsWorking() {
+        Outcome crash = run(StubWorkers.Crash.class, VALID);
+        assertEquals(Kind.EXIT_NONZERO, crash.kind());
+        assertEquals(3, crash.exitCode());
+        assertTrue(crash.workerTerminated());
+        assertTrue(crash.stderr().contains("stub crash"));
+
+        assertEquals(Kind.OK, run(WorkerMain.class, VALID).kind());
+    }
+
+    @Test
+    void malformedOutputIsRejected() {
+        assertEquals(Kind.MALFORMED_OUTPUT, run(StubWorkers.Garbage.class, VALID).kind());
+    }
+
+    @Test
+    void wrongProtocolVersionIsRejected() {
+        assertEquals(Kind.MALFORMED_OUTPUT, run(StubWorkers.WrongVersion.class, VALID).kind());
+    }
+
+    @Test
+    void oversizedOutputIsRejected() {
+        long start = System.nanoTime();
+        Outcome outcome = run(StubWorkers.Flood.class, VALID);
+        long ms = (System.nanoTime() - start) / 1_000_000;
+
+        assertEquals(Kind.OUTPUT_TOO_LARGE, outcome.kind());
+        assertTrue(outcome.workerTerminated());
+        assertTrue(ms < 10_000, "cap must kill before the deadline, took " + ms + " ms");
+        assertTrue(outcome.stderr().length() <= WorkerLauncher.MAX_STDERR_BYTES);
+    }
+
+    /** Evidence for docs, not a gate: prints wall-clock per launch and in-worker analysis time. */
+    @Test
+    void benchmarkStartupAndAnalysis() throws IOException {
+        String large = Files.readString(Path.of("src/test/resources/Benchmark.java"));
+        for (String[] c : new String[][] {{"small", VALID}, {"large", large}}) {
+            long[] wall = new long[5];
+            long[] analysis = new long[5];
+            for (int i = 0; i < wall.length; i++) {
+                long start = System.nanoTime();
+                Outcome outcome = run(WorkerMain.class, c[1]);
+                wall[i] = (System.nanoTime() - start) / 1_000_000;
+                assertNotNull(outcome.result(), outcome.detail());
+                analysis[i] = outcome.result().durationMs();
+            }
+            Arrays.sort(wall);
+            Arrays.sort(analysis);
+            System.out.printf("BENCHMARK %s (%d lines): wall ms min=%d median=%d max=%d; in-worker analysis ms median=%d%n",
+                    c[0], c[1].lines().count(), wall[0], wall[2], wall[4], analysis[2]);
+        }
+    }
+}
