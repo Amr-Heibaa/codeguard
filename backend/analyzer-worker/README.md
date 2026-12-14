@@ -7,6 +7,8 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 | `WorkerMain` | Worker entry point. Reads one `WorkerRequest` from stdin (capped), re-validates it with `RequestValidator`, parses with `AstParser` (JDK-only symbol resolution), writes one `WorkerResponse` to stdout, exits 0. Exit 2 = rejected request, 1 = internal error. |
 | `WorkerLauncher` | Supervisor used by the API (CG-17). `run(WorkerRequest)` returns an `Outcome` (`OK`, `TIMEOUT`, `EXIT_NONZERO`, `MALFORMED_OUTPUT`, `OUTPUT_TOO_LARGE`, `LAUNCH_FAILED`) and never throws for worker failures. |
 
+**Transport vs analysis status:** `Outcome.kind == OK` only means a valid v1 `WorkerResponse` arrived. The analysis inside it has its own `status` (`COMPLETE`/`PARTIAL`/`FAILED`); an `OK` outcome with `FAILED` analysis is still HTTP 200 (API_CONTRACT.md). Only non-`OK` kinds become 500/504.
+
 **Prototype scope:** the worker only parses. Rules are not run yet (CG-18), so every rule is `SKIPPED`, `status` is `FAILED` and a limitation says so.
 
 ## What the launcher enforces
@@ -16,26 +18,33 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 - Environment cleared (only `SystemRoot` kept on Windows), so `JAVA_TOOL_OPTIONS`, `CLASSPATH` and secrets are not inherited.
 - Working directory: a fresh empty temp dir, deleted on every path. The worker writes no files; source is never persisted.
 - Pipes serviced on virtual threads: stdin write, stdout capped at 4 MiB (worker killed when exceeded), stderr capped at 64 KiB and returned in the `Outcome` only (operational text, never source; do not persist).
-- Hard deadline 10 s from start (`DEADLINE`): the process and any descendants are `destroyForcibly`-ed, then reaped.
+- Hard deadline 10 s (`DEADLINE`), measured from `run()` entry, so it covers temp-dir creation, process creation, JVM startup, IPC and analysis. On expiry the process and any descendants are `destroyForcibly`-ed, then reaped; a blocked stdin write or stdout read ends when the pipe closes.
 - Response checks: valid JSON `WorkerResponse`, `protocolVersion` 1, `analysisId` equal to the request's; otherwise `MALFORMED_OUTPUT`.
 - No user code execution (D-018): nothing is compiled to bytecode, loaded or run. A test submits `static { System.exit(42); }` and gets a normal result.
 
-Not done here (CG-17): one-at-a-time concurrency, `Outcome` → HTTP mapping (`TIMEOUT` → 504 `ANALYSIS_TIMEOUT`, everything else non-OK → 500 `INTERNAL_ERROR`), and building the worker classpath from the packaged API. A Spring Boot fat jar's nested jars cannot be passed to `-cp`; CG-17 must ship the worker and its dependencies as plain jars (or an exploded directory).
+## Handoff to CG-17
+
+- Call `WorkerLauncher.forWorkerMain(classPath).run(request)` after `RequestValidator` passes, holding the one-analysis permit (D-046) for the whole call. The launcher itself does not limit concurrency.
+- Map `Outcome`: `OK` → 200 with `result`; `TIMEOUT` → 504 `ANALYSIS_TIMEOUT`; every other kind → 500 `INTERNAL_ERROR`. Do not return or persist `stderr`/`detail` (log at most the kind and exit code).
+- **Packaging:** the worker needs a plain class path. Spring Boot's executable fat jar keeps dependencies as nested jars (`BOOT-INF/lib/*.jar`), which `java -cp` cannot read, so `System.getProperty("java.class.path")` of the packaged API is **not** usable. CG-17 must ship analyzer-worker, analyzer-core, JavaParser and Jackson as plain jars (e.g. `maven-dependency-plugin:copy-dependencies` into a `worker/lib` directory next to the API jar, passed as `worker/lib/*`), or run the API from an exploded layout. In tests and `mvn spring-boot:run`, `java.class.path` works as is.
+- Java executable is `java.home` of the API's JVM, so the worker runs on the same JDK 21.
 
 ## Isolation limits (be honest)
 
-Process separation is **not a security sandbox** (SECURITY.md, D-039). The worker runs as the same OS user as the API with the same file-system and network permissions. There is no seccomp, container, job object, cgroup, chroot or Java SecurityManager (deprecated for removal, JEP 411). Protection relies on the worker never executing submitted code; the limits above bound resource use and blast radius, not a malicious worker binary. CPU is bounded only by the 10 s wall-clock deadline; total memory is bounded by `-Xmx` plus JVM native overhead, not by the OS.
+Process separation is **not a security sandbox** (SECURITY.md, D-039). The worker runs as the same OS user as the API with the same file-system and network permissions. There is no seccomp, container, job object, cgroup, chroot or Java SecurityManager (deprecated for removal, JEP 411). Protection relies on the worker never executing submitted code; the limits above bound resource use and blast radius, not a malicious worker binary. CPU is bounded only by the 10 s wall-clock deadline.
+
+**Memory:** `-Xmx256m` caps the Java heap only. It is **not** a limit on total process memory: metaspace, code cache, thread stacks (`-Xss2m` per thread), GC structures and direct buffers come on top, and no OS limit (cgroup, job object, `ulimit`) is applied. A heap exhaustion ends the worker (`ExitOnOutOfMemoryError` → `EXIT_NONZERO`); native growth is bounded only by the deadline.
 
 ## Tests and evidence
 
-`WorkerLauncherTest` starts a real JVM in every test: normal result, syntax error (AST limitation), submitted code not executed, request over limits, deliberate stall killed at 10 s, crash then a normal run with the same launcher, malformed output, wrong protocol version, 5 MiB stdout flood. After each test it asserts no child process is alive and the temp base is empty. Stub workers live in test sources only.
+`WorkerLauncherTest` starts a real JVM in every test: normal result, syntax error (AST limitation), submitted code not executed, request over limits, deliberate stall killed at 10 s while the launcher's 120 KiB stdin write is blocked (more than an OS pipe buffer), crash then a normal run with the same launcher, malformed output, wrong protocol version, and a flood (5 MiB stderr, then endless stdout) killed by the 4 MiB cap well before the deadline with stderr kept at 64 KiB. After each test it asserts no child process is alive and the temp base is empty. Stub workers live in test sources only.
 
 Benchmark (`benchmarkStartupAndAnalysis`, 5 launches each, wall clock = launch to parsed result; "analysis" = `durationMs` inside the worker; input `src/test/resources/Benchmark.java`, synthetic, 4,903 lines / 86 KiB):
 
 | Environment | Small (5 lines) wall median | analysis | Large (4,903 lines) wall median | analysis |
 |---|---|---|---|---|
 | Windows 11, Temurin 21.0.13, local | 634 ms (623–642) | 188 ms | 1,000 ms (966–1,007) | 513 ms |
-| Linux, GitHub Actions `ubuntu-latest` | see PR CI log (`BENCHMARK` lines) | | | |
+| Linux, GitHub Actions `ubuntu-latest` (image ubuntu-26.04), CI run 49404495482 | 587 ms (583–600) | 176 ms | 1,005 ms (991–1,030) | 581 ms |
 
 Startup overhead (~450 ms per JVM) is well inside the 10 s budget; JIT warm-up dominates the analysis time of a fresh JVM. Rule execution (CG-18) will add to it; re-measure then.
 

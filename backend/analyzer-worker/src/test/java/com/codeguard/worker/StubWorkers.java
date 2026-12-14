@@ -27,13 +27,15 @@ final class StubWorkers {
         }
     }
 
-    /** Writes 5 MiB of stdout, past the 4 MiB cap. */
+    /** Writes 5 MiB to stderr (drained, kept 64 KiB), then never stops writing stdout: the 4 MiB cap must kill it. */
     static final class Flood {
         public static void main(String[] args) {
+            PrintStream err = new PrintStream(System.err, false, StandardCharsets.UTF_8);
             PrintStream out = new PrintStream(System.out, false, StandardCharsets.UTF_8);
             String chunk = "x".repeat(1024);
-            for (int i = 0; i < 5 * 1024; i++) out.print(chunk);
-            out.flush();
+            for (int i = 0; i < 5 * 1024; i++) err.print(chunk);
+            err.flush();
+            while (true) out.print(chunk);
         }
     }
 

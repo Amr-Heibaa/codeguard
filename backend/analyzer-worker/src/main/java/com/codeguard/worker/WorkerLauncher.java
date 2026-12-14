@@ -23,7 +23,8 @@ import java.util.stream.Stream;
 /**
  * Starts one worker JVM per analysis and supervises it (D-039, D-046): fixed command line without a shell, minimal
  * environment, empty private working directory, finite heap, capped stdout/stderr, hard kill at the 10 s deadline and
- * cleanup on every path. Never throws for worker failures: the caller (CG-17) maps {@link Outcome} to HTTP.
+ * cleanup on every path.
+ * Transport only: {@link Kind#OK} means a valid response arrived; the analysis itself may still be FAILED or PARTIAL. Never throws for worker failures: the caller (CG-17) maps {@link Outcome} to HTTP.
  * Process separation is not a security sandbox; see analyzer-worker/README.md.
  */
 public final class WorkerLauncher {
@@ -57,6 +58,8 @@ public final class WorkerLauncher {
     }
 
     public Outcome run(WorkerRequest request) {
+        // The deadline covers everything from here: temp dir, process creation, JVM startup, IPC and analysis.
+        long deadline = System.nanoTime() + DEADLINE.toNanos();
         Path workDir = null;
         Process process = null;
         ExecutorService io = Executors.newVirtualThreadPerTaskExecutor();
@@ -86,7 +89,7 @@ public final class WorkerLauncher {
             });
             Future<String> stderr = io.submit(() -> readCapped(p.getErrorStream(), MAX_STDERR_BYTES));
 
-            if (!p.waitFor(DEADLINE.toMillis(), TimeUnit.MILLISECONDS)) {
+            if (!p.waitFor(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)) {
                 kill(p);
                 return new Outcome(Kind.TIMEOUT, null, -1, await(stderr, ""), "Killed at the " + DEADLINE.toSeconds() + " s deadline");
             }

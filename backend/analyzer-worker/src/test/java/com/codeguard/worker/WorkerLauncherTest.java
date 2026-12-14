@@ -85,8 +85,9 @@ class WorkerLauncherTest {
 
     @Test
     void stallIsKilledAtTenSecondDeadline() {
+        // 120 KiB never read by the stub: more than an OS pipe buffer, so the stdin write blocks until the kill.
         long start = System.nanoTime();
-        Outcome outcome = run(StubWorkers.Stall.class, VALID);
+        Outcome outcome = run(StubWorkers.Stall.class, "x".repeat(120 * 1024));
         long ms = (System.nanoTime() - start) / 1_000_000;
 
         assertEquals(Kind.TIMEOUT, outcome.kind());
@@ -115,7 +116,13 @@ class WorkerLauncherTest {
 
     @Test
     void oversizedOutputIsRejected() {
-        assertEquals(Kind.OUTPUT_TOO_LARGE, run(StubWorkers.Flood.class, VALID).kind());
+        long start = System.nanoTime();
+        Outcome outcome = run(StubWorkers.Flood.class, VALID);
+        long ms = (System.nanoTime() - start) / 1_000_000;
+
+        assertEquals(Kind.OUTPUT_TOO_LARGE, outcome.kind());
+        assertTrue(ms < 10_000, "cap must kill before the deadline, took " + ms + " ms");
+        assertTrue(outcome.stderr().length() <= WorkerLauncher.MAX_STDERR_BYTES);
     }
 
     /** Evidence for docs, not a gate: prints wall-clock per launch and in-worker analysis time. */
