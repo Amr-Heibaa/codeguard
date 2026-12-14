@@ -25,6 +25,7 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 ## Handoff to CG-17
 
 - Call `WorkerLauncher.forWorkerMain(classPath).run(request)` after `RequestValidator` passes, holding the one-analysis permit (D-046) for the whole call. The launcher itself does not limit concurrency.
+- **Mandatory fail-closed rule:** release the one-analysis permit only when `outcome.workerTerminated()` is true. If it is false, `outcome.survivor()` is the still-running worker `ProcessHandle`: keep the permit held, answer new analyses with 429 `ANALYZER_BUSY` (existing v1 code, no contract change), call `survivor.destroyForcibly()` again and release the permit only from `survivor.onExit()` (or once `survivor.isAlive()` is false). Never start a second worker while a previous one may be alive. Log the kind and that termination was unconfirmed; never the source or stderr.
 - Map `Outcome`: `OK` → 200 with `result`; `TIMEOUT` → 504 `ANALYSIS_TIMEOUT`; every other kind → 500 `INTERNAL_ERROR`. Do not return or persist `stderr`/`detail` (log at most the kind and exit code).
 - **Packaging:** the worker needs a plain class path. Spring Boot's executable fat jar keeps dependencies as nested jars (`BOOT-INF/lib/*.jar`), which `java -cp` cannot read, so `System.getProperty("java.class.path")` of the packaged API is **not** usable. CG-17 must ship analyzer-worker, analyzer-core, JavaParser and Jackson as plain jars (e.g. `maven-dependency-plugin:copy-dependencies` into a `worker/lib` directory next to the API jar, passed as `worker/lib/*`), or run the API from an exploded layout. In tests and `mvn spring-boot:run`, `java.class.path` works as is.
 - Java executable is `java.home` of the API's JVM, so the worker runs on the same JDK 21.
@@ -43,7 +44,7 @@ Three phases, all measured from `run()` entry by `stallIsKilledAtTenSecondDeadli
 | Windows 11 local, run 2 (full `verify`) | 10,000 ms | 10,022 ms | 10,051 ms |
 | Linux CI (ubuntu-26.04), run 49406503651 | 10,000 ms | 10,007 ms | 10,019 ms |
 
-Limits: the worker may use CPU for the OS kill latency past 10 s (tens of ms measured), and the response is sent after that, so "10 s" is the kill point, not the worst-case response time. If the OS failed to kill the process within 5 s, `detail` says `STILL ALIVE` (never observed); the result would still be discarded. The test bound is 10–11 s and asserts no child process is alive when `run()` returns.
+Limits: the worker may use CPU for the OS kill latency past 10 s (tens of ms measured), and the response is sent after that, so "10 s" is the kill point, not the worst-case response time. If the OS fails to kill the process within 5 s, `run()` still returns (it does not wait on the survivor's pipes) with `Outcome.workerTerminated() == false` and `survivor()` set, so the caller can fail closed (see the CG-17 handoff); `detail` also says `STILL ALIVE`. The result is discarded either way. Never observed, and not covered by a test because no portable process resists `destroyForcibly`. `survivor` tracks the worker JVM only: the worker never starts child processes, and orphans of an already exited process cannot be enumerated. The test bound is 10–11 s and asserts no child process is alive when `run()` returns.
 
 ## Isolation limits (be honest)
 

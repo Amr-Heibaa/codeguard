@@ -51,6 +51,7 @@ class WorkerLauncherTest {
         Outcome outcome = new WorkerLauncher(CP, WorkerMain.class.getName(), tempBase).run(request);
 
         assertEquals(Kind.OK, outcome.kind(), outcome.detail());
+        assertTrue(outcome.workerTerminated());
         assertEquals(request.analysisId(), outcome.result().analysisId());
         assertEquals("Hello.java", outcome.result().fileName());
         // Prototype: rules are wired in CG-18, so every rule is SKIPPED and the status is FAILED with a limitation.
@@ -92,7 +93,8 @@ class WorkerLauncherTest {
 
         System.out.println("DEADLINE " + outcome.detail() + "; run() returned at " + ms + " ms");
         assertEquals(Kind.TIMEOUT, outcome.kind());
-        assertTrue(outcome.detail().contains("terminated"), outcome.detail());
+        assertTrue(outcome.workerTerminated(), outcome.detail());
+        assertNull(outcome.survivor());
         assertFalse(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive), "worker alive after run() returned");
         // 1 s covers detection, kill, reaping and cleanup on slow CI runners; measured ~70 ms.
         assertTrue(ms >= 10_000 && ms < 11_000, "took " + ms + " ms");
@@ -103,6 +105,7 @@ class WorkerLauncherTest {
         Outcome crash = run(StubWorkers.Crash.class, VALID);
         assertEquals(Kind.EXIT_NONZERO, crash.kind());
         assertEquals(3, crash.exitCode());
+        assertTrue(crash.workerTerminated());
         assertTrue(crash.stderr().contains("stub crash"));
 
         assertEquals(Kind.OK, run(WorkerMain.class, VALID).kind());
@@ -125,6 +128,7 @@ class WorkerLauncherTest {
         long ms = (System.nanoTime() - start) / 1_000_000;
 
         assertEquals(Kind.OUTPUT_TOO_LARGE, outcome.kind());
+        assertTrue(outcome.workerTerminated());
         assertTrue(ms < 10_000, "cap must kill before the deadline, took " + ms + " ms");
         assertTrue(outcome.stderr().length() <= WorkerLauncher.MAX_STDERR_BYTES);
     }

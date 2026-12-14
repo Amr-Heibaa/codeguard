@@ -38,8 +38,20 @@ public final class WorkerLauncher {
 
     public enum Kind { OK, TIMEOUT, EXIT_NONZERO, MALFORMED_OUTPUT, OUTPUT_TOO_LARGE, LAUNCH_FAILED }
 
-    /** {@code result} is non-null only for OK. {@code stderr} is capped, operational only and must not be persisted. */
-    public record Outcome(Kind kind, AnalysisResult result, int exitCode, String stderr, String detail) {}
+    /**
+     * {@code result} is non-null only for OK. {@code stderr} is capped, operational only and must not be persisted.
+     * {@code survivor} is null when the worker process was confirmed dead before {@code run()} returned; otherwise it is
+     * the still-running worker and the caller must fail closed until {@code survivor.isAlive()} is false (README, CG-17).
+     */
+    public record Outcome(Kind kind, AnalysisResult result, int exitCode, String stderr, String detail, ProcessHandle survivor) {
+        Outcome(Kind kind, AnalysisResult result, int exitCode, String stderr, String detail) {
+            this(kind, result, exitCode, stderr, detail, null);
+        }
+
+        public boolean workerTerminated() {
+            return survivor == null;
+        }
+    }
 
     private final String classPath;
     private final String mainClass;
@@ -58,6 +70,14 @@ public final class WorkerLauncher {
     }
 
     public Outcome run(WorkerRequest request) {
+        Process[] started = new Process[1];
+        Outcome o = supervise(request, started);
+        // Checked after supervise()'s finally block has killed and reaped: this is the state the caller inherits.
+        ProcessHandle survivor = started[0] != null && started[0].isAlive() ? started[0].toHandle() : null;
+        return new Outcome(o.kind(), o.result(), o.exitCode(), o.stderr(), o.detail(), survivor);
+    }
+
+    private Outcome supervise(WorkerRequest request, Process[] started) {
         // The deadline covers everything from here: temp dir, process creation, JVM startup, IPC and analysis.
         long start = System.nanoTime();
         long deadline = start + DEADLINE.toNanos();
@@ -74,7 +94,7 @@ public final class WorkerLauncher {
             command.addAll(List.of("-cp", classPath, mainClass));
             ProcessBuilder builder = new ProcessBuilder(command).directory(workDir.toFile());
             minimalEnvironment(builder.environment());
-            Process p = process = builder.start();
+            Process p = process = started[0] = builder.start();
 
             // Pipes are serviced concurrently so a worker that never reads stdin or floods stdout cannot block the deadline.
             io.submit(() -> {
@@ -111,7 +131,9 @@ public final class WorkerLauncher {
         } finally {
             // Kill before closing the executor: close() waits for the pipe readers, which end only when the process is gone.
             if (process != null) kill(process);
-            io.close();
+            // A survivor keeps its pipes open, so close() would block forever; let the readers end when it dies.
+            if (process != null && process.isAlive()) io.shutdown();
+            else io.close();
             deleteQuietly(workDir);
         }
     }
