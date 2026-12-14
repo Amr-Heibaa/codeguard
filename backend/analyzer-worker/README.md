@@ -39,8 +39,9 @@ Three phases, all measured from `run()` entry by `stallIsKilledAtTenSecondDeadli
 
 | Environment | Detected | Terminated | `run()` returned |
 |---|---|---|---|
-| Windows 11 local | 10,013 ms | 10,036 ms | 10,069 ms |
-| Linux CI | see below | | |
+| Windows 11 local, run 1 | 10,013 ms | 10,036 ms | 10,069 ms |
+| Windows 11 local, run 2 (full `verify`) | 10,000 ms | 10,022 ms | 10,051 ms |
+| Linux CI (ubuntu-26.04), run 49406503651 | 10,000 ms | 10,007 ms | 10,019 ms |
 
 Limits: the worker may use CPU for the OS kill latency past 10 s (tens of ms measured), and the response is sent after that, so "10 s" is the kill point, not the worst-case response time. If the OS failed to kill the process within 5 s, `detail` says `STILL ALIVE` (never observed); the result would still be discarded. The test bound is 10–11 s and asserts no child process is alive when `run()` returns.
 
