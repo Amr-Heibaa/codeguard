@@ -23,8 +23,8 @@ FR-021,Functional,Detect missing return statements,CG-36;CG-40,TC-025;TC-026,PLA
 FR-022,Functional,Detect suspicious loop conditions,CG-35;CG-40,TC-027;TC-028,PLANNED,
 FR-023,Functional,Detect possible division by zero,CG-36;CG-40,TC-029;TC-030;TC-062,PLANNED,
 FR-024,Functional,Detect duplicate code blocks,CG-43;CG-52,TC-031;TC-032;TC-057,PLANNED,
-FR-025,Functional,Detect missing documentation,CG-44;CG-52,TC-033;TC-034,PLANNED,
-FR-026,Functional,Detect poor naming conventions,CG-44;CG-52,TC-035;TC-036,PLANNED,
+FR-025,Functional,Detect missing documentation,CG-44;CG-52,TC-033;TC-034,UNIT-TESTED,"CG-44: MissingDocumentationRule (QUAL-02) unit tests cover public/private declarations, attached Javadoc, ordinary comments, the public-class boundary, locations, malformed input and determinism. System cases TC-033/034 remain for CG-52."
+FR-026,Functional,Detect poor naming conventions,CG-44;CG-52,TC-035;TC-036,UNIT-TESTED,"CG-44: NamingConventionRule (QUAL-03) unit tests cover valid/invalid class, method, local and constant names; constructor/override/unsupported exemptions; locations; malformed input and determinism. System cases TC-035/036 remain for CG-52."
 FR-027,Functional,Detect excessive nesting,CG-45;CG-52,TC-037;TC-038;TC-060,PLANNED,
 FR-028,Functional,Detect excessively long methods,CG-45;CG-52,TC-039;TC-040;TC-058,PLANNED,
 FR-029,Functional,Detect excessive method parameters,CG-45;CG-52,TC-041;TC-042;TC-059,PLANNED,
@@ -73,8 +73,8 @@ CHK-14,Official checklist,Missing return statements,CG-36;CG-40,TC-025;TC-026,PL
 CHK-15,Official checklist,Incorrect loop conditions,CG-35;CG-40,TC-027;TC-028,PLANNED,
 CHK-16,Official checklist,Possible division by zero,CG-36;CG-40,TC-029;TC-030,PLANNED,
 CHK-17,Official checklist,Duplicate code blocks,CG-43;CG-52,TC-031;TC-032,PLANNED,
-CHK-18,Official checklist,Missing or insufficient comments/documentation,CG-44;CG-52,TC-033;TC-034,PLANNED,
-CHK-19,Official checklist,Poor naming conventions,CG-44;CG-52,TC-035;TC-036,PLANNED,
+CHK-18,Official checklist,Missing or insufficient comments/documentation,CG-44;CG-52,TC-033;TC-034,UNIT-TESTED,"CG-44 QUAL-02 independent unit coverage; presence only, not documentation quality."
+CHK-19,Official checklist,Poor naming conventions,CG-44;CG-52,TC-035;TC-036,UNIT-TESTED,"CG-44 QUAL-03 independent unit coverage with documented supported boundaries."
 CHK-20,Official checklist,Excessive nested conditions,CG-45;CG-52,TC-037;TC-038,PLANNED,
 CHK-21,Official checklist,Functions that are too long,CG-45;CG-52,TC-039;TC-040,PLANNED,
 CHK-22,Official checklist,Too many function parameters,CG-45;CG-52,TC-041;TC-042,PLANNED,
