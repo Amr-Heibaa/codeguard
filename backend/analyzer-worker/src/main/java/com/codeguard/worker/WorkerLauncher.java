@@ -174,11 +174,14 @@ public final class WorkerLauncher {
     private static void kill(Process p) {
         p.descendants().forEach(ProcessHandle::destroyForcibly);
         p.destroyForcibly();
+        // An interrupted caller must still wait for the process to die: waitFor throws at once while the flag is set.
+        boolean interrupted = Thread.interrupted();
         try {
             p.waitFor(5, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            interrupted = true;
         }
+        if (interrupted) Thread.currentThread().interrupt();
     }
 
     private static <T> T await(Future<T> future, T fallback) {
