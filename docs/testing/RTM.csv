@@ -33,12 +33,12 @@ FR-031,Functional,Display defects by severity,CG-37;CG-40,TC-052,PLANNED,
 FR-032,Functional,Display defects by category,CG-37;CG-40,TC-052,PLANNED,
 FR-033,Functional,Filter defects by severity,CG-37;CG-40,TC-052,PLANNED,
 FR-034,Functional,Filter defects by category,CG-37;CG-40,TC-052,PLANNED,
-FR-035,Functional,Navigate to defective code line,CG-29;CG-38;CG-40,TC-053,PLANNED,
-FR-036,Functional,Highlight defects inside editor,CG-29;CG-40,TC-053;TC-054,PLANNED,
+FR-035,Functional,Navigate to defective code line,CG-29;CG-38;CG-40,TC-053,UNIT-TESTED,"CG-29: EditorPage finding list reveals and selects the location in Monaco (EditorPage.test: click navigates; unknown position listed, not placed). Manually checked in the browser against the real API."
+FR-036,Functional,Highlight defects inside editor,CG-29;CG-40,TC-053;TC-054,UNIT-TESTED,"CG-29: toMarkers maps defects to Monaco markers by severity; zero-width javac positions widened one column (markers.test, EditorPage.test). Manually checked in the browser: VAR-01 and SYN-01 markers on the real API."
 FR-037,Functional,Display defect description,CG-38;CG-40,TC-053,PLANNED,
 FR-038,Functional,Display suggested solution,CG-38;CG-40,TC-053,PLANNED,
 FR-039,Functional,Display analysis status and limitations,CG-18;CG-38;CG-46;CG-40,TC-047;TC-048;TC-049;TC-050;TC-053,PLANNED,
-FR-040,Functional,Re-analyze modified source code,CG-29;CG-30;CG-40,TC-054,PLANNED,
+FR-040,Functional,Re-analyze modified source code,CG-29;CG-30;CG-40,TC-054,UNIT-TESTED,"CG-29: editing clears the result and cancels an in-flight request; superseded or out-of-order responses are dropped; retry after 429/504/network error (AnalysisProvider.test, EditorPage.test)."
 FR-041,Functional,Generate detailed analysis report,CG-47;CG-52,TC-054;TC-055,PLANNED,
 FR-042,Functional,Export report as HTML,CG-48;CG-52,TC-054;TC-055;TC-056,PLANNED,
 FR-043,Functional,Export report as JSON,CG-48;CG-52,TC-054;TC-055,PLANNED,

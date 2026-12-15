@@ -12,10 +12,12 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 | `src/pages/` | `EditorPage` (`/`, CG-28: file name, upload, sample, clear, Monaco, live size/line counter), `DashboardPage` (`/dashboard`), `RulesPage` (`/rules`), `ReportsPage` (`/reports`) |
 | `src/components/CodeEditor.tsx` | Monaco editor, bundled locally from `monaco-editor` (editor core + Java tokenizer + editor worker; no CDN loader). Replaced by a textarea stub in tests (`src/test/setup.ts`) |
 | `src/lib/source-input.ts` | Client-side input checks mirroring `RequestValidator`: file-name pattern, non-empty, 128 KiB UTF-8, 5,000 lines (same line counting), and `readJavaFile` (.java only, size checked before reading, strict UTF-8, BOM dropped, read failures reported) |
+| `src/services/api.ts` | Typed client for `POST /api/v1/analyses` at `http://127.0.0.1:8080/api/v1` (CG-29). Never throws: HTTP 400/413/429/500/504, a non-contract body, a network failure or an abort become a `ClientError` with a readable message and `retryable` |
+| `src/lib/markers.ts` | Defects → editor markers (CRITICAL/HIGH error, MEDIUM warning, LOW info); zero-width javac positions widened one column; defects without a location are not placed |
 | `src/services/sample.ts` | Synthetic sample file (FR-007) |
 | `src/components/` | `AppLayout` (responsive header nav + footer), `PageHeader`, `SeverityBadge`/`StatusBadge` (the only place severity/status colours live) |
 | `src/components/ui/` | shadcn/ui-style `Button`, `Card`, `Badge`; `components.json` lets `npx shadcn add <x>` drop more in |
-| `src/hooks/` | `AnalysisProvider` + `useAnalysis()`: `fileName`, `sourceCode`, `result`. Changing the file name or source clears `result`, so a stale result is never shown as current. `result` is frozen. |
+| `src/hooks/` | `AnalysisProvider` + `useAnalysis()`: `fileName`, `sourceCode`, `result`, `pending`, `error`, `analyze()`. `analyze()` sends a frozen snapshot; editing during a request aborts it and says so; a superseded or out-of-order response is dropped. Changing the file name or source clears `result`, so a stale result is never shown as current. `result` is frozen. |
 | `src/services/mocks.ts` | Typed mocks = the frozen v1 fixtures in `docs/architecture/fixtures` (`mockResults.complete/partial/failed`, `mockRuleCatalog`, `mockError`) |
 | `src/types/contract.ts` | Contract v1 types (CG-14, frozen) |
 
@@ -36,7 +38,7 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 ## Handoff to dependent tasks
 
 - **CG-28 Editor (done):** input goes through `setFileName`/`setSourceCode`, so editing invalidates the result.
-- **CG-29 API wiring:** replace the "Load mock result" card in `EditorPage` with Analyze; send only when `validateFileName` and `validateSource` pass, store the response with `setResult`, map `location` to Monaco markers.
+- **CG-29 API wiring (done):** Analyze is enabled only when the input is valid; the result panel shows status, limitations (when not COMPLETE) and findings; clicking a finding's position reveals it in Monaco. Run it: start the API (`backend/api/README.md`), then `npm run dev` on port 5173 (CORS allows only 5173).
 - **CG-37 Dashboard:** build filters on `useAnalysis().result.defects`; reuse `SeverityBadge`/`StatusBadge`.
 - **CG-46 Rules:** swap `mockRuleCatalog` for `GET /api/v1/rules`.
 - **CG-47 Reports:** export from `useAnalysis().result` only (it is `null` when stale); escape untrusted text.
