@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.codeguard.core.ast.AstParser;
 import com.codeguard.core.compiler.CompilerAnalyzer;
+import com.codeguard.core.compiler.CompilerDiagnosticRule;
 import com.codeguard.core.compiler.SyntaxRules;
 import com.codeguard.core.contract.AnalysisResult;
 import com.codeguard.core.contract.AnalysisRule;
@@ -181,6 +182,38 @@ class AnalysisEngineTest {
         assertEquals(Set.of("SYN-01", "SYN-02", "SYN-03"), withStatus(r, RuleExecutionStatus.EXECUTED));
         assertEquals(List.of("SYN-01"), r.defects().stream().map(Defect::ruleId).toList());
         assertEquals(List.of("SEMANTIC_ANALYSIS_SKIPPED", "AST_UNAVAILABLE", "RULES_SKIPPED"), codes(r));
+    }
+
+    private static final String MISSING_RETURN = "int r() { }";
+
+    /** Flow-owned rules on real javac diagnostics, every other rule stubbed. */
+    private static AnalysisResult runFlowRules(String source) {
+        return run(allRules(new CompilerDiagnosticRule("VAR-03", "fix"), new CompilerDiagnosticRule("LOG-02", "fix"),
+                new CompilerDiagnosticRule("LOG-05", "fix")), source);
+    }
+
+    @Test
+    void typeErrorHidesFlowChecksSoTheirRulesAreSkipped() {
+        for (String error : List.of("int t = \"s\";", "int t = missing;", "Unknown t;")) {
+            AnalysisResult r = runFlowRules("class A { " + MISSING_RETURN + " " + error + " }");
+            assertEquals(Set.of("VAR-03", "LOG-02", "LOG-05"), withStatus(r, RuleExecutionStatus.SKIPPED), error);
+            assertEquals(AnalysisStatus.PARTIAL, r.status());
+            assertTrue(codes(r).contains("FLOW_ANALYSIS_SKIPPED"), error);
+        }
+    }
+
+    @Test
+    void flowErrorsAloneMeanFlowChecksRan() {
+        AnalysisResult r = runFlowRules("class A { " + MISSING_RETURN + " void m() { throw new Exception(); } }");
+        assertEquals(List.of("LOG-05"), r.defects().stream().map(Defect::ruleId).toList());
+        assertTrue(withStatus(r, RuleExecutionStatus.SKIPPED).isEmpty());
+    }
+
+    @Test
+    void flowErrorInOneClassHidesTheNextButItsFindingIsKept() {
+        AnalysisResult r = runFlowRules("class A { " + MISSING_RETURN + " } class B { void m() { int x; x++; } }");
+        assertEquals(List.of("LOG-05"), r.defects().stream().map(Defect::ruleId).toList());
+        assertEquals(Set.of("VAR-03", "LOG-02"), withStatus(r, RuleExecutionStatus.SKIPPED));
     }
 
     @Test

@@ -27,6 +27,7 @@ The compiler and AST stages fail independently. Each rule gets exactly one `rule
 | Not in the registry | that rule | `SKIPPED` "not implemented yet" |
 | Compiler stage threw | all owners in `DiagnosticOwnership.TABLE` | `SKIPPED` |
 | Syntax errors (`SEMANTIC_ANALYSIS_SKIPPED`) | VAR-02..04, LOG-02, LOG-05; SYN-* still run | `SKIPPED` |
+| Type or name error (`FLOW_ANALYSIS_SKIPPED`): javac never starts its flow pass, or stops it after the first top-level class with a flow error | VAR-03, LOG-02, LOG-05, unless the rule has a diagnostic to report | `SKIPPED` |
 | No AST (parse error or parser threw) | every rule not in the table | `SKIPPED` |
 | Rule threw `RuleSkippedException` | that rule | `SKIPPED` with its message |
 | Rule threw anything else, overflowed the stack, returned `null`, or reported another rule's ID | that rule; its findings are dropped | `FAILED` |
@@ -51,13 +52,33 @@ Compiler limitations come first, then AST, then these. The same code can appear 
 
 ## Handoff
 
-- **Rule owners (CG-26, CG-33..36, CG-43..45):** implement `AnalysisRule`, then add it to `RuleRegistry.standard()`. Nothing else in the engine changes. Until then the rule shows as `SKIPPED`. The finding's `id` is provisional; use any value.
-- **LOG-02 owner:** LOG-02 owns a javac code, so it runs without an AST check. If it also walks the AST, handle an empty `compilationUnit()` itself.
+- **Rule owners (CG-26, CG-33..36, CG-43..45):** see [Registering a rule](#registering-a-rule).
+- **LOG-02 owner:** LOG-02 owns a javac code, so it runs without an AST check, and it is skipped whenever the flow pass was. If it also walks the AST, handle an empty `compilationUnit()` itself.
 - **CG-17 (REST API):** the worker already runs this engine; map `WorkerLauncher.Outcome` as described in the [worker README](../../backend/analyzer-worker/README.md). Serve `RuleRegistry.catalog()` for `GET /api/v1/rules`. A `FAILED` analysis is still HTTP 200.
 - **CG-46 (rules catalog UI):** catalog shape is unchanged ([rules.example.json](fixtures/rules.example.json)). It lists all 21 rules, implemented or not; per-analysis availability is in `ruleStatuses`.
 - **Results UI (CG-37/38):** use `cases[].result` of the sample for a real mixed result and a compiler-only one; use `complete.example.json` for `COMPLETE`.
 
+## Registering a rule
+
+A merged rule class does nothing until it is registered; its ID stays `SKIPPED` "not implemented yet".
+
+1. Merge `main` (with CG-18) into the rule branch.
+2. Add the instance to the last list in `RuleRegistry.standard()`, with its import. Keep the entries already there.
+3. Add the rule ID to `RuleRegistryTest.standardRegistryHoldsEveryMergedRule`.
+4. Run `./mvnw -B verify`. Do not edit the engine, `RuleCatalog` or `engine-results.example.json` (its rule set is fixed).
+
+The finding's `id` is provisional; any value works. Throw `RuleSkippedException` for a missing prerequisite the engine does not know about.
+
+Open PRs when this was written (15 Dec 2026):
+
+| PR | Branch | Add to the list |
+|---|---|---|
+| #17 (CG-26, VAR-05) | `feature/cg-26-unsafe-conversion` | `new UnsafeConversionRule()` |
+| #18 (CG-44, QUAL-02, QUAL-03) | `feature/cg-44-naming-documentation` | `new MissingDocumentationRule(), new NamingConventionRule()` |
+
+#17 also conflicts with `main` in `docs/testing/RTM.csv`, independently of CG-18: keep `main`'s FR-013..015 rows and the branch's FR-016 row. Whichever PR merges second will touch the same list line; keep both entries.
+
 ## Limits
 
-- javac reports flow errors (VAR-03, LOG-02, LOG-05) only when there are no type errors. Those rules then show `EXECUTED` with no finding; fixing the type error may reveal more.
+- `DiagnosticOwnership.FLOW_CODES` lists the codes known to come only from the flow pass. A flow error not listed there is treated as a type error, so a flow rule may be reported `SKIPPED` although it ran, never the reverse.
 - Very deep nesting (for example 20,000 parentheses) overflows both javac and JavaParser and returns `FAILED` with no findings, not a worker crash.

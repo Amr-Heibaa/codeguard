@@ -104,7 +104,7 @@ public final class AnalysisEngine {
         }
     }
 
-    /** Rules owning a javac code need the compiler stage (all but SYN-* also its semantic pass); the rest need the AST. */
+    /** Rules owning a javac code need the compiler stage (all but SYN-* also its semantic pass, flow rules also its flow pass); the rest need the AST. */
     private static Optional<String> missingPrerequisite(RuleInfo info, CompilerAnalyzer.Output compiled, AnalysisContext context) {
         if (!DiagnosticOwnership.TABLE.containsValue(info.id())) {
             return context.ast().isComplete() ? Optional.empty() : Optional.of("The source could not be parsed.");
@@ -112,10 +112,18 @@ public final class AnalysisEngine {
         if (compiled == null) {
             return Optional.of("Compiler analysis failed.");
         }
-        boolean semanticSkipped = compiled.limitations().stream()
-                .anyMatch(l -> l.code().equals(CompilerAnalyzer.SEMANTIC_ANALYSIS_SKIPPED));
-        return semanticSkipped && info.category() != Category.SYNTAX
-                ? Optional.of("Syntax errors stopped the compiler's semantic checks.")
-                : Optional.empty();
+        if (disclosed(compiled, CompilerAnalyzer.SEMANTIC_ANALYSIS_SKIPPED) && info.category() != Category.SYNTAX) {
+            return Optional.of("Syntax errors stopped the compiler's semantic checks.");
+        }
+        // Flow may have run for some classes only: a rule with a diagnostic still reports it.
+        if (disclosed(compiled, CompilerAnalyzer.FLOW_ANALYSIS_SKIPPED) && DiagnosticOwnership.isFlowRule(info.id())
+                && compiled.diagnostics().stream().noneMatch(d -> info.id().equals(DiagnosticOwnership.TABLE.get(d.code())))) {
+            return Optional.of("Other compiler errors stopped the data-flow checks.");
+        }
+        return Optional.empty();
+    }
+
+    private static boolean disclosed(CompilerAnalyzer.Output compiled, String code) {
+        return compiled.limitations().stream().anyMatch(l -> l.code().equals(code));
     }
 }

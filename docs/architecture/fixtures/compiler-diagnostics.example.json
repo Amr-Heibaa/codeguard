@@ -109,7 +109,9 @@
           }
         }
       ],
-      "limitations": []
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
     },
     {
       "name": "missing-dependency",
@@ -140,6 +142,7 @@
         }
       ],
       "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
         "UNRESOLVED_CONTEXT"
       ]
     },
@@ -183,6 +186,7 @@
         }
       ],
       "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
         "UNRESOLVED_CONTEXT"
       ]
     },
@@ -203,7 +207,9 @@
           }
         }
       ],
-      "limitations": []
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
     },
     {
       "name": "uninitialized-variable",
@@ -241,7 +247,9 @@
           }
         }
       ],
-      "limitations": []
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
     },
     {
       "name": "missing-dependency-qualifier",
@@ -272,6 +280,7 @@
         }
       ],
       "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
         "UNRESOLVED_CONTEXT"
       ]
     }

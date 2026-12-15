@@ -88,7 +88,7 @@ class VariableRulesTest {
     void missingExternalTypeIsALimitationNotADefect() {
         Run r = run("import org.example.Missing;\n\nclass A {\n    Missing m = new Missing();\n}\n");
         assertEquals(List.of(), r.defects());
-        assertEquals(List.of("UNRESOLVED_CONTEXT"), r.limitations());
+        assertEquals(List.of("FLOW_ANALYSIS_SKIPPED", "UNRESOLVED_CONTEXT"), r.limitations());
     }
 
     @Test

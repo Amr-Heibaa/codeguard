@@ -3,6 +3,7 @@ package com.codeguard.core.compiler;
 import com.codeguard.core.contract.CompilerDiagnostic;
 import com.codeguard.core.contract.Limitation;
 import com.codeguard.core.contract.SourceLocation;
+import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.util.JavacTask;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -37,6 +38,8 @@ import javax.tools.ToolProvider;
 public final class CompilerAnalyzer {
     /** Limitation code: parse errors, so the semantic pass did not run. */
     public static final String SEMANTIC_ANALYSIS_SKIPPED = "SEMANTIC_ANALYSIS_SKIPPED";
+    /** Limitation code: the flow pass did not run, or did not reach every class. */
+    public static final String FLOW_ANALYSIS_SKIPPED = "FLOW_ANALYSIS_SKIPPED";
     static final List<String> OPTIONS = List.of("--release", "21", "-proc:none", "-implicit:none", "-Xlint:none");
 
     /** Diagnostics in javac order (duplicates removed) and the limitations they imply. */
@@ -57,13 +60,16 @@ public final class CompilerAnalyzer {
         }
         var collector = new DiagnosticCollector<JavaFileObject>();
         boolean parseFailed;
+        int topLevelTypes = 0;
         try (StandardJavaFileManager std = javac.getStandardFileManager(collector, Locale.ROOT, StandardCharsets.UTF_8)) {
             std.setLocation(StandardLocation.CLASS_PATH, List.of());
             std.setLocation(StandardLocation.SOURCE_PATH, List.of());
             std.setLocation(StandardLocation.ANNOTATION_PROCESSOR_PATH, List.of());
             var task = (JavacTask) javac.getTask(null, new NoOutput(std), collector, OPTIONS, null,
                     List.of(new Source(fileName, sourceCode)));
-            task.parse();
+            for (CompilationUnitTree unit : task.parse()) {
+                topLevelTypes += unit.getTypeDecls().size();
+            }
             parseFailed = hasError(collector.getDiagnostics());
             if (!parseFailed) {
                 task.analyze();
@@ -76,18 +82,21 @@ public final class CompilerAnalyzer {
                 .map(d -> new CompilerDiagnostic(d.getCode(), d.getKind(), d.getMessage(Locale.ROOT), location(d, sourceCode)))
                 .distinct()
                 .toList();
-        return new Output(diagnostics, limitations(diagnostics, parseFailed));
+        return new Output(diagnostics, limitations(diagnostics, parseFailed, topLevelTypes));
     }
 
     private static boolean hasError(List<? extends Diagnostic<?>> diagnostics) {
         return diagnostics.stream().anyMatch(d -> d.getKind() == Diagnostic.Kind.ERROR);
     }
 
-    private static List<Limitation> limitations(List<CompilerDiagnostic> diagnostics, boolean parseFailed) {
+    private static List<Limitation> limitations(List<CompilerDiagnostic> diagnostics, boolean parseFailed, int topLevelTypes) {
         List<Limitation> out = new ArrayList<>();
         if (parseFailed) {
             out.add(new Limitation(SEMANTIC_ANALYSIS_SKIPPED,
                     "Syntax errors stopped compiler semantic checks; variable and logic compiler checks did not run."));
+        } else if (flowIncomplete(diagnostics, topLevelTypes)) {
+            out.add(new Limitation(FLOW_ANALYSIS_SKIPPED,
+                    "Compiler errors stopped the data-flow checks (uninitialized variables, unreachable code, missing return); fix them and analyze again."));
         }
         Set<String> unmapped = new TreeSet<>();
         boolean unresolved = false;
@@ -108,6 +117,12 @@ public final class CompilerAnalyzer {
                     "Compiler errors not covered by a rule: " + String.join(", ", unmapped)));
         }
         return out;
+    }
+
+    /** javac skips flow after any attribution error, and stops it after the first top-level class with a flow error. */
+    private static boolean flowIncomplete(List<CompilerDiagnostic> diagnostics, int topLevelTypes) {
+        return diagnostics.stream().filter(d -> d.kind() == Diagnostic.Kind.ERROR)
+                .anyMatch(d -> topLevelTypes > 1 || !DiagnosticOwnership.FLOW_CODES.contains(d.code()));
     }
 
     /** Contract location from javac char offsets (UTF-16 units, so no tab expansion); null when unknown. */
