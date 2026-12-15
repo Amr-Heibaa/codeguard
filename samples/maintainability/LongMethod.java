@@ -1,0 +1,55 @@
+class LongMethod {
+    int sum(int[] values) {
+        int total = 0;
+        total += values[0];
+        total += values[1];
+        total += values[2];
+        total += values[3];
+        total += values[4];
+        total += values[5];
+        total += values[6];
+        total += values[7];
+        total += values[8];
+        total += values[9];
+        total += values[10];
+        total += values[11];
+        total += values[12];
+        total += values[13];
+        total += values[14];
+        total += values[15];
+        total += values[16];
+        total += values[17];
+        total += values[18];
+        total += values[19];
+        total += values[20];
+        total += values[21];
+        total += values[22];
+        total += values[23];
+        total += values[24];
+        total += values[25];
+        total += values[26];
+        total += values[27];
+        total += values[28];
+        total += values[29];
+        total += values[30];
+        total += values[31];
+        total += values[32];
+        total += values[33];
+        total += values[34];
+        total += values[35];
+        total += values[36];
+        total += values[37];
+        total += values[38];
+        total += values[39];
+        total += values[40];
+        total += values[41];
+        total += values[42];
+        total += values[43];
+        total += values[44];
+        total += values[45];
+        total += values[46];
+        total += values[47];
+        total += values[48];
+        return total;
+    }
+}

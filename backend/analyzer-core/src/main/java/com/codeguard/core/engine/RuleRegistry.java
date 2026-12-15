@@ -7,6 +7,9 @@ import com.codeguard.core.contract.RuleCatalog;
 import com.codeguard.core.contract.RuleCatalogResponse;
 import com.codeguard.core.contract.RuleInfo;
 import com.codeguard.core.rules.DuplicateCodeRule;
+import com.codeguard.core.rules.MethodLengthRule;
+import com.codeguard.core.rules.NestingDepthRule;
+import com.codeguard.core.rules.ParameterCountRule;
 import com.codeguard.core.rules.UnsafeConversionRule;
 import com.codeguard.core.rules.UnusedVariableRule;
 import java.util.HashMap;
@@ -38,7 +41,8 @@ public final class RuleRegistry {
                         SyntaxRules.all(),
                         VariableRules.all(),
                         List.<AnalysisRule>of(new UnusedVariableRule(), new UnsafeConversionRule(),
-                                new DuplicateCodeRule()))
+                                new DuplicateCodeRule(), new NestingDepthRule(), new MethodLengthRule(),
+                                new ParameterCountRule()))
                 .flatMap(List::stream).toList());
     }
 
