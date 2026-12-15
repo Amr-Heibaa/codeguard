@@ -4,6 +4,8 @@ Code: `backend/analyzer-core/.../core/compiler`. Fixture: [compiler-diagnostics.
 
 ## Use (engine, CG-18)
 
+Done by `AnalysisEngine` ([ANALYSIS_ENGINE.md](ANALYSIS_ENGINE.md)); rules and the API never call this directly.
+
 ```java
 CompilerAnalyzer.Output out = CompilerAnalyzer.analyze(fileName, sourceCode); // fileName already validated
 AnalysisContext ctx = SharedAnalysisContext.of(fileName, sourceCode, out.diagnostics());

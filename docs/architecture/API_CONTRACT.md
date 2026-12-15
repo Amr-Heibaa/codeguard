@@ -49,7 +49,7 @@ Code that does not compile is a **valid request**: syntax errors are findings, n
 
 - `status` is derived from `ruleStatuses` (`AnalysisStatus.from`): all `EXECUTED` → `COMPLETE`; some → `PARTIAL`; none → `FAILED`. `COMPLETE` says nothing about defect count and is not a proof of correctness.
 - `ruleStatuses`: exactly one per rule, in catalog order. `status` `EXECUTED`/`SKIPPED`/`FAILED`; `reason` is `null` iff `EXECUTED`.
-- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; CG-23 adds `AST_UNAVAILABLE`; CG-16 adds `SEMANTIC_ANALYSIS_SKIPPED`; new codes may be added without a version bump (clients display `message`).
+- `limitations`: `{code, message}`; required (non-empty) when status is not `COMPLETE`. Initial codes: `UNRESOLVED_CONTEXT`, `ANALYSIS_FAILURE`, `UNMAPPED_COMPILER_DIAGNOSTIC`; CG-23 adds `AST_UNAVAILABLE`; CG-16 adds `SEMANTIC_ANALYSIS_SKIPPED`; CG-18 adds `RULES_SKIPPED` ([ANALYSIS_ENGINE.md](ANALYSIS_ENGINE.md)); new codes may be added without a version bump (clients display `message`).
 - `summary`: `totalDefects`, `critical`, `high`, `medium`, `low`, `byCategory` (all four categories, zero-filled). Must equal `Summary.of(defects)`.
 - `Defect`: `id`, `ruleId`, `category`, `severity`, `confidence`, `title`, `description`, `fileName`, `location` (nullable), `suggestedFix` (nullable when no safe rule-based fix). Severity is set per finding; the catalog's default is typical, not fixed (spec "Severity and confidence").
 - Ordering is deterministic: defects sorted by `startLine`, `startColumn` (null locations last), then `ruleId`; `id` is `defect-<n>` in that order.

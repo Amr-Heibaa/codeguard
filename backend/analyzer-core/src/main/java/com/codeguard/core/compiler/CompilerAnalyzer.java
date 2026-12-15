@@ -35,6 +35,8 @@ import javax.tools.ToolProvider;
  * analysis is skipped (its diagnostics would be cascades) and disclosed as a limitation.
  */
 public final class CompilerAnalyzer {
+    /** Limitation code: parse errors, so the semantic pass did not run. */
+    public static final String SEMANTIC_ANALYSIS_SKIPPED = "SEMANTIC_ANALYSIS_SKIPPED";
     static final List<String> OPTIONS = List.of("--release", "21", "-proc:none", "-implicit:none", "-Xlint:none");
 
     /** Diagnostics in javac order (duplicates removed) and the limitations they imply. */
@@ -84,7 +86,7 @@ public final class CompilerAnalyzer {
     private static List<Limitation> limitations(List<CompilerDiagnostic> diagnostics, boolean parseFailed) {
         List<Limitation> out = new ArrayList<>();
         if (parseFailed) {
-            out.add(new Limitation("SEMANTIC_ANALYSIS_SKIPPED",
+            out.add(new Limitation(SEMANTIC_ANALYSIS_SKIPPED,
                     "Syntax errors stopped compiler semantic checks; variable and logic compiler checks did not run."));
         }
         Set<String> unmapped = new TreeSet<>();
