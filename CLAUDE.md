@@ -9,7 +9,10 @@ Invoke only when the trigger applies; read only the referenced files.
 | Any coding task (default) | `ponytail` (smallest complete change) |
 | Start a Jira CG task | Live Jira issue (user's Chrome, read-only) → AGENTS.md → `docs/planning/SPRINT_*.md` section for the key; verify blockers Done + merged |
 | Sync repo with Jira (docs only) | Jira read-only → `docs/planning/{BACKLOG.md,backlog.json,SPRINT_*.md}`, `docs/delivery/CHAPTER_12_PLAN.md`, PROJECT_STATUS; `python scripts/validate_baseline.py`; `docs/cg-<n>-…` branch |
-| Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; never commit book PDFs or copied text |
+| Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; output `presentations/chapter-12/cg-<n>/` (one-page DOCX, 4–5 slide PPTX with notes, `HANDOFF.md`), match merged parts' style; never commit book PDFs, page images or copied text |
+| Read the private book PDF | `anthropic-skills:pdf`; text layer is only a watermark, so render assigned pages outside the repo and read them as images |
+| Build or edit a DOCX / PPTX deliverable | `anthropic-skills:docx` / `anthropic-skills:pptx`; run its `validate.py`, render in Office, inspect every page |
+| Polish report, slide or speaker-note prose | `humanizer` (embedded mode); then recheck facts, numbers and page citations against the source |
 | New feature/behavior | `superpowers:brainstorming` → `superpowers:writing-plans` |
 | Logic or bug fix | `superpowers:test-driven-development`; bugs `superpowers:systematic-debugging` |
 | AST/symbol work or writing an AST rule | `docs/architecture/AST_INTERFACE.md`; `core.ast` (`AnalysisContext.ast()`, `SymbolResolver`, `SourceLocations`); JDK-only resolution, empty = skip, never re-parse |
