@@ -30,7 +30,7 @@ class RuleRegistryTest {
 
     @Test
     void standardRegistryHoldsEveryMergedRule() {
-        for (String id : List.of("SYN-01", "SYN-02", "SYN-03", "VAR-01", "VAR-02", "VAR-03", "VAR-04", "VAR-05")) {
+        for (String id : List.of("SYN-01", "SYN-02", "SYN-03", "VAR-01", "VAR-02", "VAR-03", "VAR-04", "VAR-05", "QUAL-01")) {
             assertTrue(RuleRegistry.standard().find(id).isPresent(), id);
         }
     }
