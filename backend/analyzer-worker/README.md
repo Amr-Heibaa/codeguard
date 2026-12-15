@@ -24,6 +24,8 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 
 ## Handoff to CG-17
 
+Implemented in [api](../api/README.md); the rules below still bind any change there.
+
 - Call `WorkerLauncher.forWorkerMain(classPath).run(request)` after `RequestValidator` passes, holding the one-analysis permit (D-046) for the whole call. The launcher itself does not limit concurrency.
 - **Mandatory fail-closed rule:** release the one-analysis permit only when `outcome.workerTerminated()` is true. If it is false, `outcome.survivor()` is the still-running worker `ProcessHandle`: keep the permit held, answer new analyses with 429 `ANALYZER_BUSY` (existing v1 code, no contract change), call `survivor.destroyForcibly()` again and release the permit only from `survivor.onExit()` (or once `survivor.isAlive()` is false). Never start a second worker while a previous one may be alive. Log the kind and that termination was unconfirmed; never the source or stderr.
 - Map `Outcome`: `OK` → 200 with `result`; `TIMEOUT` → 504 `ANALYSIS_TIMEOUT`; every other kind → 500 `INTERNAL_ERROR`. Do not return or persist `stderr`/`detail` (log at most the kind and exit code).

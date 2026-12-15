@@ -123,7 +123,7 @@ public final class WorkerLauncher {
             if (out.length > MAX_STDOUT_BYTES) return new Outcome(Kind.OUTPUT_TOO_LARGE, null, exit, err, "stdout over " + MAX_STDOUT_BYTES + " bytes");
             if (exit != 0) return new Outcome(Kind.EXIT_NONZERO, null, exit, err, "Worker exited with " + exit);
             return parse(out, request, err);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             return new Outcome(Kind.LAUNCH_FAILED, null, -1, "", e.getClass().getSimpleName());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

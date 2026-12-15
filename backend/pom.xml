@@ -36,6 +36,11 @@
         <artifactId>analyzer-core</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>com.codeguard</groupId>
+        <artifactId>analyzer-worker</artifactId>
+        <version>${project.version}</version>
+      </dependency>
       <!-- D-009: JavaParser + Symbol Solver (CG-23). -->
       <dependency>
         <groupId>com.github.javaparser</groupId>

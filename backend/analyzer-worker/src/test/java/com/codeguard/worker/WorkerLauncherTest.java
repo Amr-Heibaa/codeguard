@@ -128,6 +128,14 @@ class WorkerLauncherTest {
     }
 
     @Test
+    void unexpectedLaunchExceptionIsAnOutcomeNotAThrow() {
+        // A null class path makes the launcher itself throw; callers must still learn that no worker is alive.
+        Outcome outcome = new WorkerLauncher(null, WorkerMain.class.getName(), tempBase).run(request(VALID));
+        assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+        assertTrue(outcome.workerTerminated());
+    }
+
+    @Test
     void malformedOutputIsRejected() {
         assertEquals(Kind.MALFORMED_OUTPUT, run(StubWorkers.Garbage.class, VALID).kind());
     }

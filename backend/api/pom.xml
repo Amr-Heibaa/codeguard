@@ -15,6 +15,14 @@
 
   <dependencies>
     <dependency>
+      <groupId>com.codeguard</groupId>
+      <artifactId>analyzer-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.codeguard</groupId>
+      <artifactId>analyzer-worker</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
@@ -30,6 +38,38 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <!-- The worker JVM cannot read jars nested in the Spring Boot jar, so they ship next to it in worker/lib. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>worker-lib</id>
+            <phase>package</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/worker/lib</outputDirectory>
+              <resources>
+                <resource><directory>../analyzer-worker/target/lib</directory></resource>
+                <resource>
+                  <directory>../analyzer-worker/target</directory>
+                  <includes><include>analyzer-worker-${project.version}.jar</include></includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- *IT: runs the packaged jar with a real worker JVM (goals bound by spring-boot-starter-parent). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <api.jar>${project.build.directory}/${project.build.finalName}.jar</api.jar>
+          </systemPropertyVariables>
+        </configuration>
       </plugin>
     </plugins>
   </build>
