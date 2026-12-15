@@ -1,31 +1,22 @@
 package com.codeguard.worker;
 
-import com.codeguard.core.ast.AstParser;
-import com.codeguard.core.ast.ParsedSource;
 import com.codeguard.core.contract.AnalysisRequest;
 import com.codeguard.core.contract.AnalysisResult;
-import com.codeguard.core.contract.AnalysisStatus;
-import com.codeguard.core.contract.Limitation;
 import com.codeguard.core.contract.RequestValidator;
-import com.codeguard.core.contract.RuleCatalog;
-import com.codeguard.core.contract.RuleExecutionStatus;
-import com.codeguard.core.contract.RuleStatus;
-import com.codeguard.core.contract.Summary;
 import com.codeguard.core.contract.WorkerRequest;
 import com.codeguard.core.contract.WorkerResponse;
+import com.codeguard.core.engine.AnalysisEngine;
+import com.codeguard.core.engine.RuleRegistry;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Worker JVM entry point (API_CONTRACT.md "Worker IPC"): one WorkerRequest on stdin, one WorkerResponse on stdout, exit 0.
- * Only parses the source as text (D-018): nothing is compiled to bytecode, loaded or executed, and nothing is written to disk.
+ * Runs the {@link AnalysisEngine} on the source as text (D-018): nothing is compiled to bytecode, loaded or executed, and nothing is written to disk.
  */
 public final class WorkerMain {
     public static final int EXIT_BAD_REQUEST = 2;
@@ -60,7 +51,9 @@ public final class WorkerMain {
             return;
         }
         try {
-            JSON.writeValue(stdout, new WorkerResponse(WorkerRequest.PROTOCOL_VERSION, analyze(request)));
+            AnalysisResult result = new AnalysisEngine(RuleRegistry.standard())
+                    .analyze(request.analysisId(), request.fileName(), request.sourceCode());
+            JSON.writeValue(stdout, new WorkerResponse(WorkerRequest.PROTOCOL_VERSION, result));
             stdout.flush();
         } catch (Exception e) {
             // Class name only: exception messages may quote source.
@@ -73,19 +66,5 @@ public final class WorkerMain {
     static byte[] readBounded(InputStream in, int max) throws java.io.IOException {
         byte[] bytes = in.readNBytes(max + 1);
         return bytes.length > max ? null : bytes;
-    }
-
-    // shortcut: parse slice only; the rule engine and aggregation replace this in CG-18.
-    static AnalysisResult analyze(WorkerRequest request) {
-        long start = System.nanoTime();
-        ParsedSource parsed = AstParser.parse(request.sourceCode());
-        List<Limitation> limitations = new ArrayList<>(parsed.limitations());
-        limitations.add(new Limitation("ANALYSIS_FAILURE",
-                "Rules are not run by the worker prototype yet; only parsing and JDK symbol resolution were performed."));
-        List<RuleStatus> statuses = RuleCatalog.V1.stream()
-                .map(r -> new RuleStatus(r.id(), RuleExecutionStatus.SKIPPED, "Not run by the worker prototype."))
-                .toList();
-        return new AnalysisResult(request.analysisId(), request.fileName(), AnalysisStatus.from(statuses), Instant.now(),
-                (System.nanoTime() - start) / 1_000_000, Summary.of(List.of()), List.of(), limitations, statuses);
     }
 }
