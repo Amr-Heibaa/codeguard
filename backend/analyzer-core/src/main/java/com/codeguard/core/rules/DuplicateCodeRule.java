@@ -5,7 +5,6 @@ import com.codeguard.core.contract.AnalysisRule;
 import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.Confidence;
 import com.codeguard.core.contract.Defect;
-import com.codeguard.core.contract.RequestValidator;
 import com.codeguard.core.contract.RuleSkippedException;
 import com.codeguard.core.contract.Severity;
 import com.codeguard.core.contract.SourceLocation;
@@ -15,6 +14,7 @@ import com.github.javaparser.TokenRange;
 import com.github.javaparser.ast.CompilationUnit;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,11 +30,6 @@ import java.util.Map;
 public final class DuplicateCodeRule implements AnalysisRule {
     public static final String ID = "QUAL-01";
     static final int MIN_TOKENS = 30;
-
-    // shortcut: bounds the copies compared per window. No accepted source holds more separate copies than this; only
-    // a window overlapping itself (a run like 0,0,0,...) can exceed it, and then one block may be reported in parts.
-    // Use a suffix automaton if that ever matters.
-    private static final int MAX_CANDIDATES = RequestValidator.MAX_SOURCE_BYTES / MIN_TOKENS;
 
     @Override
     public String id() {
@@ -71,7 +66,9 @@ public final class DuplicateCodeRule implements AnalysisRule {
                     if (tokens[candidate + length] != tokens[start + length]) {
                         continue; // Cannot beat the current best.
                     }
-                    int matched = matchLength(tokens, candidate, start, limit);
+                    int mismatch = Arrays.mismatch(
+                            tokens, candidate, candidate + limit, tokens, start, start + limit);
+                    int matched = mismatch < 0 ? limit : mismatch;
                     if (matched > length) {
                         original = candidate;
                         length = matched;
@@ -83,9 +80,7 @@ public final class DuplicateCodeRule implements AnalysisRule {
                     resumeAt = start + length;
                 }
             }
-            if (earlier.size() < MAX_CANDIDATES) {
-                earlier.add(start);
-            }
+            earlier.add(start);
         }
         return List.copyOf(defects);
     }
@@ -102,14 +97,6 @@ public final class DuplicateCodeRule implements AnalysisRule {
             ranges.add(token.getRange().get());
         }
         return tokens.stream().mapToInt(Integer::intValue).toArray();
-    }
-
-    private static int matchLength(int[] tokens, int earlier, int later, int limit) {
-        int length = 0;
-        while (length < limit && tokens[earlier + length] == tokens[later + length]) {
-            length++;
-        }
-        return length;
     }
 
     /** JavaParser ranges have an inclusive end; contract locations have an exclusive one. */

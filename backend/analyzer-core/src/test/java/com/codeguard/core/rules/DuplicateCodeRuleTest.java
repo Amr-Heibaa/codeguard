@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 class DuplicateCodeRuleTest {
     private static final Duration RULE_BUDGET = Duration.ofSeconds(2);
+    private static final Duration WORST_CASE_BUDGET = Duration.ofSeconds(5); // half the worker limit
     private final DuplicateCodeRule rule = new DuplicateCodeRule();
 
     private List<Defect> analyze(String source) {
@@ -133,6 +134,16 @@ class DuplicateCodeRuleTest {
     }
 
     @Test
+    void maximalBlockIsReportedOnceAfterALongSelfOverlappingRun() {
+        String longBlock = "1,".repeat(15) + numbers(1000, 25);
+        List<Defect> defects = analyze(source("1,".repeat(20_000), "900+", longBlock, "901/", longBlock, "902"));
+        List<Defect> last = defects.stream().filter(d -> d.location().startLine() == 6).toList();
+        assertEquals(1, last.size());
+        assertTrue(last.get(0).description().contains("80 consecutive tokens"), last.get(0).description());
+        assertTrue(last.get(0).description().contains("4:1-4:"), last.get(0).description());
+    }
+
+    @Test
     void separateDuplicateBlocksAreReportedSeparately() {
         String other = numbers(500, 20);
         List<Defect> defects = analyze(source(block(40), "901+", other, "902*", block(40), "903/", other, "904"));
@@ -205,6 +216,18 @@ class DuplicateCodeRuleTest {
         }
         assertEquals(4998, defects.get(defects.size() - 1).location().endLine());
         assertEquals(defects, rule.analyze(context));
+    }
+
+    @Test
+    void manyNearMissCandidatesStayWithinBudget() {
+        // Every later copy meets about 60,000 candidates in the run that match 30 tokens and then fail.
+        String run = ";".repeat(30);
+        String source = "class C { void m() {\n" + run + "x();;z();\n" + (run + run + "\n").repeat(1000)
+                + "a=77777\n" + IntStream.range(0, 1400).mapToObj(i -> run + "x();;;a=" + i + "\n")
+                        .collect(Collectors.joining()) + ";} }";
+        AnalysisContext context = context(source);
+        assertEquals(1400, assertTimeout(WORST_CASE_BUDGET, () -> rule.analyze(context)).stream()
+                .filter(d -> d.location().startLine() > 1003).count());
     }
 
     /** Parses outside the timed section and checks that the input is one the API accepts. */
