@@ -42,6 +42,23 @@ public final class DiagnosticOwnership {
     /** Missing external packages/types: limitation {@code UNRESOLVED_CONTEXT}, never a defect. */
     public static final Set<String> UNRESOLVED_CONTEXT = Set.of("compiler.err.doesnt.exist", "compiler.err.cant.access");
 
+    /**
+     * Errors javac reports only in its flow pass, which runs only when attribution had no errors. Any other
+     * error therefore means the flow pass did not run.
+     */
+    static final Set<String> FLOW_CODES = Set.of(
+            "compiler.err.unreachable.stmt", "compiler.err.missing.ret.stmt",
+            "compiler.err.var.might.not.have.been.initialized", "compiler.err.var.not.initialized.in.default.constructor",
+            "compiler.err.var.might.already.be.assigned", "compiler.err.var.might.be.assigned.in.loop",
+            "compiler.err.unreported.exception.need.to.catch.or.throw", "compiler.err.except.never.thrown.in.try",
+            "compiler.err.not.exhaustive", "compiler.err.not.exhaustive.statement");
+
+    /** Rules whose javac codes all come from the flow pass: VAR-03, LOG-02, LOG-05. */
+    public static boolean isFlowRule(String ruleId) {
+        return TABLE.containsValue(ruleId) && TABLE.entrySet().stream()
+                .filter(e -> e.getValue().equals(ruleId)).allMatch(e -> FLOW_CODES.contains(e.getKey()));
+    }
+
     public static Optional<String> ownerOf(String code) {
         return Optional.ofNullable(TABLE.get(code));
     }

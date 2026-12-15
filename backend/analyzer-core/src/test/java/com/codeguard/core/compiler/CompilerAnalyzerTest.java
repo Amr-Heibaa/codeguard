@@ -80,14 +80,14 @@ class CompilerAnalyzerTest {
     void missingDependencyIsUnresolvedContextNotUnmapped() {
         var out = CompilerAnalyzer.analyze("A.java", "import org.example.Missing;\nclass A { Missing m; }\n");
         assertTrue(codes(out).contains("compiler.err.doesnt.exist"));
-        assertEquals(List.of("UNRESOLVED_CONTEXT"), limitationCodes(out));
+        assertEquals(List.of("FLOW_ANALYSIS_SKIPPED", "UNRESOLVED_CONTEXT"), limitationCodes(out));
     }
 
     @Test
     void semanticDiagnosticsAreHandedOffRaw() {
         var out = CompilerAnalyzer.analyze("A.java", "class A { int f() { return y; } }\n");
         assertEquals(List.of("compiler.err.cant.resolve.location"), codes(out));
-        assertEquals(List.of(), out.limitations());
+        assertEquals(List.of("FLOW_ANALYSIS_SKIPPED"), limitationCodes(out));
     }
 
     @Test

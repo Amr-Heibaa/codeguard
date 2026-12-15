@@ -1,0 +1,365 @@
+{
+  "_comment": "Real AnalysisEngine output on JDK 21 (CG-18), verified by EngineFixtureTest. analysisId, analyzedAt and durationMs are fixed. result is a valid v1 AnalysisResult; rules not merged with CG-18 are SKIPPED.",
+  "cases": [
+    {
+      "name": "findings",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    int total() {\n        int unused = 1;\n        int count = \"two\";\n        return count + missing;\n    }\n}\n",
+      "result": {
+        "analysisId": "00000000-0000-4000-8000-000000000001",
+        "fileName": "Sample.java",
+        "status": "PARTIAL",
+        "analyzedAt": "2026-12-15T00:00:00Z",
+        "durationMs": 0,
+        "summary": {
+          "totalDefects": 3,
+          "critical": 2,
+          "high": 0,
+          "medium": 0,
+          "low": 1,
+          "byCategory": {
+            "SYNTAX": 0,
+            "VARIABLE": 3,
+            "LOGIC": 0,
+            "QUALITY": 0
+          }
+        },
+        "defects": [
+          {
+            "id": "defect-1",
+            "ruleId": "VAR-01",
+            "category": "VARIABLE",
+            "severity": "LOW",
+            "confidence": "DEFINITE",
+            "title": "Unused variable 'unused'",
+            "description": "Local variable 'unused' is declared but never used.",
+            "fileName": "Sample.java",
+            "location": {
+              "startLine": 3,
+              "startColumn": 13,
+              "endLine": 3,
+              "endColumn": 19
+            },
+            "suggestedFix": "Remove the declaration of 'unused', or use it. Keep the initializer as a statement if it has side effects."
+          },
+          {
+            "id": "defect-2",
+            "ruleId": "VAR-04",
+            "category": "VARIABLE",
+            "severity": "CRITICAL",
+            "confidence": "DEFINITE",
+            "title": "Incorrect variable type",
+            "description": "incompatible types: java.lang.String cannot be converted to int",
+            "fileName": "Sample.java",
+            "location": {
+              "startLine": 4,
+              "startColumn": 21,
+              "endLine": 4,
+              "endColumn": 26
+            },
+            "suggestedFix": "Use a value of the declared type, change the declared type, or convert explicitly."
+          },
+          {
+            "id": "defect-3",
+            "ruleId": "VAR-02",
+            "category": "VARIABLE",
+            "severity": "CRITICAL",
+            "confidence": "DEFINITE",
+            "title": "Undefined variable",
+            "description": "cannot find symbol\n  symbol:   variable missing\n  location: class Sample",
+            "fileName": "Sample.java",
+            "location": {
+              "startLine": 5,
+              "startColumn": 24,
+              "endLine": 5,
+              "endColumn": 31
+            },
+            "suggestedFix": "Declare the variable before using it, or fix the name's spelling."
+          }
+        ],
+        "limitations": [
+          {
+            "code": "FLOW_ANALYSIS_SKIPPED",
+            "message": "Compiler errors stopped the data-flow checks (uninitialized variables, unreachable code, missing return); fix them and analyze again."
+          },
+          {
+            "code": "RULES_SKIPPED",
+            "message": "Rules that did not run: VAR-03, VAR-05, LOG-01, LOG-02, LOG-03, LOG-04, LOG-05, LOG-06, LOG-07, QUAL-01, QUAL-02, QUAL-03, QUAL-04, QUAL-05, QUAL-06"
+          }
+        ],
+        "ruleStatuses": [
+          {
+            "ruleId": "SYN-01",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "SYN-02",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "SYN-03",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "VAR-01",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "VAR-02",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "VAR-03",
+            "status": "SKIPPED",
+            "reason": "Other compiler errors stopped the data-flow checks."
+          },
+          {
+            "ruleId": "VAR-04",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "VAR-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-01",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-02",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-03",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-04",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-06",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-07",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-01",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-02",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-03",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-04",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-06",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          }
+        ]
+      }
+    },
+    {
+      "name": "compiler-only",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    void run() {\n        int x = 1\n    }\n}\n",
+      "result": {
+        "analysisId": "00000000-0000-4000-8000-000000000001",
+        "fileName": "Sample.java",
+        "status": "PARTIAL",
+        "analyzedAt": "2026-12-15T00:00:00Z",
+        "durationMs": 0,
+        "summary": {
+          "totalDefects": 1,
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "byCategory": {
+            "SYNTAX": 1,
+            "VARIABLE": 0,
+            "LOGIC": 0,
+            "QUALITY": 0
+          }
+        },
+        "defects": [
+          {
+            "id": "defect-1",
+            "ruleId": "SYN-01",
+            "category": "SYNTAX",
+            "severity": "CRITICAL",
+            "confidence": "DEFINITE",
+            "title": "Missing semicolon or required bracket",
+            "description": "';' expected",
+            "fileName": "Sample.java",
+            "location": {
+              "startLine": 3,
+              "startColumn": 18,
+              "endLine": 3,
+              "endColumn": 18
+            },
+            "suggestedFix": "Add the separator or brace the compiler expects at this position."
+          }
+        ],
+        "limitations": [
+          {
+            "code": "SEMANTIC_ANALYSIS_SKIPPED",
+            "message": "Syntax errors stopped compiler semantic checks; variable and logic compiler checks did not run."
+          },
+          {
+            "code": "AST_UNAVAILABLE",
+            "message": "The source could not be fully parsed (1 problem(s)); AST-based rules were skipped. Syntax errors are reported by compiler rules."
+          },
+          {
+            "code": "RULES_SKIPPED",
+            "message": "Rules that did not run: VAR-01, VAR-02, VAR-03, VAR-04, VAR-05, LOG-01, LOG-02, LOG-03, LOG-04, LOG-05, LOG-06, LOG-07, QUAL-01, QUAL-02, QUAL-03, QUAL-04, QUAL-05, QUAL-06"
+          }
+        ],
+        "ruleStatuses": [
+          {
+            "ruleId": "SYN-01",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "SYN-02",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "SYN-03",
+            "status": "EXECUTED",
+            "reason": null
+          },
+          {
+            "ruleId": "VAR-01",
+            "status": "SKIPPED",
+            "reason": "The source could not be parsed."
+          },
+          {
+            "ruleId": "VAR-02",
+            "status": "SKIPPED",
+            "reason": "Syntax errors stopped the compiler's semantic checks."
+          },
+          {
+            "ruleId": "VAR-03",
+            "status": "SKIPPED",
+            "reason": "Syntax errors stopped the compiler's semantic checks."
+          },
+          {
+            "ruleId": "VAR-04",
+            "status": "SKIPPED",
+            "reason": "Syntax errors stopped the compiler's semantic checks."
+          },
+          {
+            "ruleId": "VAR-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-01",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-02",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-03",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-04",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-06",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "LOG-07",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-01",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-02",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-03",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-04",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-05",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          },
+          {
+            "ruleId": "QUAL-06",
+            "status": "SKIPPED",
+            "reason": "Rule is not implemented yet."
+          }
+        ]
+      }
+    }
+  ]
+}

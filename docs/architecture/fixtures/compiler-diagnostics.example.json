@@ -109,7 +109,9 @@
           }
         }
       ],
-      "limitations": []
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
     },
     {
       "name": "missing-dependency",
@@ -140,6 +142,7 @@
         }
       ],
       "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
         "UNRESOLVED_CONTEXT"
       ]
     },
@@ -183,6 +186,7 @@
         }
       ],
       "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
         "UNRESOLVED_CONTEXT"
       ]
     },
@@ -203,7 +207,82 @@
           }
         }
       ],
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "uninitialized-variable",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    int f() {\n        int x;\n        return x;\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.var.might.not.have.been.initialized",
+          "kind": "ERROR",
+          "ruleId": "VAR-03",
+          "location": {
+            "startLine": 4,
+            "startColumn": 16,
+            "endLine": 4,
+            "endColumn": 17
+          }
+        }
+      ],
       "limitations": []
+    },
+    {
+      "name": "incompatible-type",
+      "fileName": "Sample.java",
+      "sourceCode": "class Sample {\n    void m() {\n        int x = \"text\";\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.prob.found.req",
+          "kind": "ERROR",
+          "ruleId": "VAR-04",
+          "location": {
+            "startLine": 3,
+            "startColumn": 17,
+            "endLine": 3,
+            "endColumn": 23
+          }
+        }
+      ],
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED"
+      ]
+    },
+    {
+      "name": "missing-dependency-qualifier",
+      "fileName": "Sample.java",
+      "sourceCode": "import org.example.Util;\n\nclass Sample {\n    int f() {\n        return Util.count();\n    }\n}\n",
+      "diagnostics": [
+        {
+          "code": "compiler.err.doesnt.exist",
+          "kind": "ERROR",
+          "ruleId": null,
+          "location": {
+            "startLine": 1,
+            "startColumn": 8,
+            "endLine": 1,
+            "endColumn": 24
+          }
+        },
+        {
+          "code": "compiler.err.cant.resolve.location",
+          "kind": "ERROR",
+          "ruleId": "VAR-02",
+          "location": {
+            "startLine": 5,
+            "startColumn": 16,
+            "endLine": 5,
+            "endColumn": 20
+          }
+        }
+      ],
+      "limitations": [
+        "FLOW_ANALYSIS_SKIPPED",
+        "UNRESOLVED_CONTEXT"
+      ]
     }
   ]
 }

@@ -48,9 +48,8 @@ public final class AstParser {
 
         if (!result.isSuccessful() || result.getResult().isEmpty()) {
             // Messages never echo submitted source.
-            return new ParsedSource(null, List.of(new Limitation(AST_UNAVAILABLE,
-                    "The source could not be fully parsed (" + result.getProblems().size()
-                            + " problem(s)); AST-based rules were skipped. Syntax errors are reported by compiler rules.")));
+            return ParsedSource.unavailable("The source could not be fully parsed (" + result.getProblems().size()
+                    + " problem(s)); AST-based rules were skipped. Syntax errors are reported by compiler rules.");
         }
 
         CompilationUnit unit = result.getResult().get();

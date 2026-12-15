@@ -20,6 +20,11 @@ public final class ParsedSource {
         this.limitations = List.copyOf(limitations);
     }
 
+    /** No tree: discloses {@code AST_UNAVAILABLE} with {@code message}, which must not quote source. */
+    public static ParsedSource unavailable(String message) {
+        return new ParsedSource(null, List.of(new Limitation(AstParser.AST_UNAVAILABLE, message)));
+    }
+
     public Optional<CompilationUnit> compilationUnit() {
         return Optional.ofNullable(unit);
     }
