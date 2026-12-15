@@ -6,6 +6,7 @@ import com.codeguard.core.contract.AnalysisRule;
 import com.codeguard.core.contract.RuleCatalog;
 import com.codeguard.core.contract.RuleCatalogResponse;
 import com.codeguard.core.contract.RuleInfo;
+import com.codeguard.core.rules.UnsafeConversionRule;
 import com.codeguard.core.rules.UnusedVariableRule;
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +36,7 @@ public final class RuleRegistry {
         return new RuleRegistry(Stream.of(
                         SyntaxRules.all(),
                         VariableRules.all(),
-                        List.<AnalysisRule>of(new UnusedVariableRule()))
+                        List.<AnalysisRule>of(new UnusedVariableRule(), new UnsafeConversionRule()))
                 .flatMap(List::stream).toList());
     }
 
