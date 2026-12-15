@@ -85,8 +85,10 @@ class MethodLengthRuleTest {
     }
 
     @Test
-    void everyLineOfATextBlockIsCounted() {
-        assertLength(5, "String s = \"\"\"\n  a\n\n  // b\n  \"\"\";\n");
+    void textBlockLinesAreCountedExceptBlankOnes() {
+        String block = "String s = \"\"\"\n  a\n\n \t\n  // b\n  \"\"\";\n";
+        assertLength(4, block);
+        assertLength(4, block.replace("\n", "\r\n"));
     }
 
     @Test

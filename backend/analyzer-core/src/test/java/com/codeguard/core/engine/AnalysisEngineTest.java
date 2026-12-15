@@ -21,6 +21,9 @@ import com.codeguard.core.contract.RuleInfo;
 import com.codeguard.core.contract.RuleSkippedException;
 import com.codeguard.core.contract.RuleStatus;
 import com.codeguard.core.contract.Summary;
+import com.codeguard.core.rules.MethodLengthRule;
+import com.codeguard.core.rules.NestingDepthRule;
+import com.codeguard.core.rules.ParameterCountRule;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -182,6 +185,18 @@ class AnalysisEngineTest {
         assertEquals(Set.of("SYN-01", "SYN-02", "SYN-03"), withStatus(r, RuleExecutionStatus.EXECUTED));
         assertEquals(List.of("SYN-01"), r.defects().stream().map(Defect::ruleId).toList());
         assertEquals(List.of("SEMANTIC_ANALYSIS_SKIPPED", "AST_UNAVAILABLE", "RULES_SKIPPED"), codes(r));
+    }
+
+    /** Valid Java that JavaParser 3.28.2 cannot parse: never COMPLETE, even when every rule is registered. */
+    @Test
+    void validLocalEnumIsPartialWithSkippedAstRules() {
+        AnalysisResult r = run(allRules(new NestingDepthRule(), new MethodLengthRule(), new ParameterCountRule()),
+                "class A { void f(int a, int b, int c, int d, int e, int g) { enum E { X } } }");
+
+        assertEquals(AnalysisStatus.PARTIAL, r.status());
+        assertEquals(List.of("AST_UNAVAILABLE", "RULES_SKIPPED"), codes(r));
+        assertTrue(withStatus(r, RuleExecutionStatus.SKIPPED).containsAll(Set.of("QUAL-04", "QUAL-05", "QUAL-06")));
+        assertEquals(List.of(), r.defects());
     }
 
     private static final String MISSING_RETURN = "int r() { }";

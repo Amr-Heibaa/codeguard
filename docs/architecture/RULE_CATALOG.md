@@ -30,7 +30,7 @@ The assignment has 22 checklist entries; unused variables appears twice and maps
 
 - Method length: >50 countable body lines; exclude blank/comment-only/brace-only lines. Boundary 50/51.
   - Applies to every method and constructor with a body, including compact record constructors. Initializer blocks are not methods. `location` is the name.
-  - A line counts once if it holds at least one body token other than a comment, `{` or `}`. So `} else {`, `});` and a lone `;` count; `}`, `{ }` and `} // end` do not. Every line of a text block counts, including empty ones, because they are string content.
+  - A line counts once if it holds at least one body token other than a comment, `{` or `}`. So `} else {`, `});` and a lone `;` count; `}`, `{ }` and `} // end` do not. A text block counts every line it spans except blank ones; its content is never treated as comments or braces.
   - The signature, annotations and the body's own braces are not counted; code sharing a line with those braces is.
   - Lambda lines belong to the enclosing method. Declarations inside the body (local types, members of anonymous classes) are excluded and their methods are measured on their own; the `new T() {` and `};` lines stay with the enclosing method.
 - Parameter count: >5 formal parameters; boundary 5/6.
@@ -49,7 +49,6 @@ The assignment has 22 checklist entries; unused variables appears twice and maps
 - Documentation checks presence of required Javadoc only. Naming exceptions and unsupported constructs must be documented and reviewed.
 - QUAL-02 checks attached Javadoc on public class declarations and public methods, including Java-implied public modifiers. Empty Javadoc satisfies presence; ordinary comments do not. It does not assess content quality. Interfaces, annotations, enums and records are outside the public-class check; their public method declarations are still checked.
 - QUAL-03 uses ASCII identifier shapes: `[A-Z][A-Za-z0-9]*` for classes, `[a-z][A-Za-z0-9]*` for methods and local variables, and `[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*` for constants. A constant is a `static final` field, including Java-implied modifiers. Constructors are not methods; `@Override` methods are exempt because an external declaration constrains their names. Type names other than class declarations, enum constants, non-constant fields, parameters, record components and pattern variables are unsupported rather than guessed; explicit method and local-variable declarations remain checked wherever they occur.
-
-- QUAL-04/05/06 read only the shared AST and are skipped when the source cannot be parsed. JavaParser 3.28.2 does not parse local enums, so such a file is skipped as well.
+- QUAL-04/05/06 read only the shared AST and are skipped when the source cannot be parsed. JavaParser 3.28.2 does not parse local enums (valid since Java 16), so for such a file every AST-based rule is `SKIPPED` and the result is `PARTIAL` with `AST_UNAVAILABLE`, never `COMPLETE`.
 
 No rule executes or evaluates arbitrary submitted code. Static analysis cannot prove every runtime behavior; no guessing of unresolved types, synthetic source locations, or fabricated findings.

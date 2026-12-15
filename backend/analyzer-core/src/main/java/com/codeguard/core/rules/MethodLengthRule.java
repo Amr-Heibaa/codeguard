@@ -9,7 +9,6 @@ import com.codeguard.core.contract.Defect;
 import com.codeguard.core.contract.RuleSkippedException;
 import com.codeguard.core.contract.Severity;
 import com.github.javaparser.JavaToken;
-import com.github.javaparser.Range;
 import com.github.javaparser.TokenRange;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
@@ -91,10 +90,13 @@ public final class MethodLengthRule implements AnalysisRule {
             if (nestedEnd != null) {
                 token = nestedEnd;
             } else if (isCountable(token)) {
-                // A text block is one token on several lines.
-                Range range = token.getRange().orElseThrow();
-                for (int line = range.begin.line; line <= range.end.line; line++) {
-                    lines.add(line);
+                // A text block is one token on several lines, some of them possibly blank.
+                int line = token.getRange().orElseThrow().begin.line;
+                for (String text : token.getText().split("\\r\\n|\\r|\\n", -1)) {
+                    if (!text.isBlank()) {
+                        lines.add(line);
+                    }
+                    line++;
                 }
             }
         }
