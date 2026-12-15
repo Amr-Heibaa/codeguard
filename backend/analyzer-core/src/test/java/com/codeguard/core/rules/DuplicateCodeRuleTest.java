@@ -121,6 +121,18 @@ class DuplicateCodeRuleTest {
     }
 
     @Test
+    void maximalBlockIsReportedOnceAfterHundredsOfShorterCopies() {
+        String shortCopies = IntStream.range(0, 2000)
+                .mapToObj(i -> block(30) + (5000 + i) + (i % 2 == 0 ? "+" : "*")).collect(Collectors.joining("\n"));
+        String longBlock = block(30) + numbers(1000, 25);
+        List<Defect> defects = analyze(source(shortCopies, longBlock, "901/", longBlock, "902"));
+        List<Defect> last = defects.stream().filter(d -> d.location().startLine() == 2004).toList();
+        assertEquals(1, last.size());
+        assertTrue(last.get(0).description().contains("80 consecutive tokens"), last.get(0).description());
+        assertTrue(last.get(0).description().contains("2002:1-2002:"), last.get(0).description());
+    }
+
+    @Test
     void separateDuplicateBlocksAreReportedSeparately() {
         String other = numbers(500, 20);
         List<Defect> defects = analyze(source(block(40), "901+", other, "902*", block(40), "903/", other, "904"));

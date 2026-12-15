@@ -5,6 +5,7 @@ import com.codeguard.core.contract.AnalysisRule;
 import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.Confidence;
 import com.codeguard.core.contract.Defect;
+import com.codeguard.core.contract.RequestValidator;
 import com.codeguard.core.contract.RuleSkippedException;
 import com.codeguard.core.contract.Severity;
 import com.codeguard.core.contract.SourceLocation;
@@ -30,9 +31,10 @@ public final class DuplicateCodeRule implements AnalysisRule {
     public static final String ID = "QUAL-01";
     static final int MIN_TOKENS = 30;
 
-    // shortcut: only the earliest 256 copies of a window compete for the longest match, which keeps the scan linear;
-    // a copy is always found, but may be reported in several parts. Use a suffix automaton if that ever matters.
-    private static final int MAX_CANDIDATES = 256;
+    // shortcut: bounds the copies compared per window. No accepted source holds more separate copies than this; only
+    // a window overlapping itself (a run like 0,0,0,...) can exceed it, and then one block may be reported in parts.
+    // Use a suffix automaton if that ever matters.
+    private static final int MAX_CANDIDATES = RequestValidator.MAX_SOURCE_BYTES / MIN_TOKENS;
 
     @Override
     public String id() {
@@ -62,7 +64,14 @@ public final class DuplicateCodeRule implements AnalysisRule {
                 int original = 0;
                 int length = 0;
                 for (int candidate : earlier) {
-                    int matched = matchLength(tokens, candidate, start);
+                    int limit = Math.min(start - candidate, tokens.length - start);
+                    if (limit <= length) {
+                        break; // Later candidates are closer to start, so their limit is no higher.
+                    }
+                    if (tokens[candidate + length] != tokens[start + length]) {
+                        continue; // Cannot beat the current best.
+                    }
+                    int matched = matchLength(tokens, candidate, start, limit);
                     if (matched > length) {
                         original = candidate;
                         length = matched;
@@ -95,9 +104,7 @@ public final class DuplicateCodeRule implements AnalysisRule {
         return tokens.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** Length of the common run, stopping where the earlier copy would reach the later one. */
-    private static int matchLength(int[] tokens, int earlier, int later) {
-        int limit = Math.min(later - earlier, tokens.length - later);
+    private static int matchLength(int[] tokens, int earlier, int later, int limit) {
         int length = 0;
         while (length < limit && tokens[earlier + length] == tokens[later + length]) {
             length++;
