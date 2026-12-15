@@ -60,3 +60,13 @@ test('zero findings never reads as clean code unless every rule ran', () => {
   expect(empty('partial')).toMatch(/from the rules that ran/)
   expect(empty('failed')).toMatch(/does not mean the code has no defects/)
 })
+
+test('buildReport only reads the result, so a fully frozen snapshot works', () => {
+  const deepFreeze = <T>(value: T): T => {
+    if (value && typeof value === 'object') Object.values(Object.freeze(value)).forEach(deepFreeze)
+    return value
+  }
+  const frozen = deepFreeze(structuredClone(mockResults.partial))
+  expect(buildReport(frozen)).toEqual(buildReport(mockResults.partial))
+  expect(frozen).toEqual(mockResults.partial)
+})

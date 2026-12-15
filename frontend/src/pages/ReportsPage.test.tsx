@@ -137,3 +137,38 @@ test('re-analysis hides the old report while running, then reports a failure', a
   expect(screen.getByRole('alert').textContent).toBe('Timed out.')
   expect(screen.getByText(/No current result/)).toBeDefined()
 })
+
+test('late responses never bring back an outdated report', async () => {
+  const finish: ((outcome: AnalyzeOutcome) => void)[] = []
+  vi.mocked(analyzeSource).mockImplementation(() => new Promise((resolve) => finish.push(resolve)))
+  const respond = (i: number, analysisId: string) =>
+    act(async () => finish[i]({ ok: true, result: { ...mockResults.complete, analysisId } }))
+  renderReport()
+
+  act(() => void state.analyze())
+  act(() => state.setSourceCode('class Edited {}'))
+  await respond(0, 'before-edit')
+  expect(screen.getByText(/No current result/)).toBeDefined()
+
+  act(() => void state.analyze())
+  act(() => void state.analyze())
+  await respond(2, 'latest')
+  await respond(1, 'superseded')
+  expect(region('Overview').getByText('latest')).toBeDefined()
+  expect(screen.queryByText(/before-edit|superseded/)).toBeNull()
+})
+
+test('markup in any free-text field is shown as text and creates no elements', () => {
+  const evil = (field: string) => `${field}</p><script>x</script><img src=x onerror=x><a href="javascript:x">&lt;"'`
+  const [defect] = mockResults.partial.defects
+  renderReport({
+    ...mockResults.partial,
+    fileName: evil('file'),
+    defects: [{ ...defect, title: evil('title'), description: evil('description'), suggestedFix: evil('fix') }],
+    limitations: [{ code: evil('code'), message: evil('message') }],
+    ruleStatuses: [{ ruleId: 'VAR-05', status: 'FAILED', reason: evil('reason') }],
+  })
+  for (const field of ['file', 'title', 'description', 'fix', 'code', 'message', 'reason'])
+    expect(document.body.textContent).toContain(evil(field))
+  expect(document.querySelector('script, img, a')).toBeNull()
+})
