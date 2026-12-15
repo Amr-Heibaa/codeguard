@@ -41,6 +41,7 @@ Prerequisites: JDK 21 (`JAVA_HOME` must point to it; the build enforces `[21,22)
 
 ```bash
 cd backend && ./mvnw -B verify          # Windows: mvnw.cmd -B verify
+java -jar backend/api/target/api-0.1.0-SNAPSHOT.jar   # REST API on http://127.0.0.1:8080, see backend/api/README.md
 cd frontend && npm ci && npm run lint && npm test && npm run build
 cd frontend && npm run dev              # local dev server
 ```

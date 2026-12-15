@@ -14,10 +14,15 @@ import com.codeguard.core.contract.WorkerRequest;
 import com.codeguard.worker.WorkerLauncher.Kind;
 import com.codeguard.worker.WorkerLauncher.Outcome;
 import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -125,6 +130,36 @@ class WorkerLauncherTest {
         assertTrue(crash.stderr().contains("stub crash"));
 
         assertEquals(Kind.OK, run(WorkerMain.class, VALID).kind());
+    }
+
+    @Test
+    void unexpectedLaunchExceptionIsAnOutcomeNotAThrow() {
+        // A null class path makes the launcher itself throw; callers must still learn that no worker is alive.
+        Outcome outcome = new WorkerLauncher(null, WorkerMain.class.getName(), tempBase).run(request(VALID));
+        assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+        assertTrue(outcome.workerTerminated());
+    }
+
+    @Test
+    void exceptionDuringCleanupIsAnOutcomeNotAThrow() throws Exception {
+        // A temp base inside a zip has no java.io.File: both the launch and the cleanup in finally throw.
+        try (FileSystem zip = FileSystems.newFileSystem(tempBase.resolve("base.zip"), Map.of("create", "true"))) {
+            Outcome outcome = new WorkerLauncher(CP, WorkerMain.class.getName(), zip.getPath("/")).run(request(VALID));
+            assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+            assertTrue(outcome.workerTerminated());
+        }
+        Files.delete(tempBase.resolve("base.zip"));
+    }
+
+    @Test
+    void interruptedLaunchKillsTheWorkerBeforeReturning() throws Exception {
+        CompletableFuture<Outcome> result = new CompletableFuture<>();
+        Thread caller = Thread.ofPlatform().start(() -> result.complete(run(StubWorkers.Stall.class, VALID)));
+        while (ProcessHandle.current().children().noneMatch(ProcessHandle::isAlive)) Thread.sleep(20);
+        caller.interrupt();
+        Outcome outcome = result.get(8, TimeUnit.SECONDS);
+        assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+        assertTrue(outcome.workerTerminated());
     }
 
     @Test

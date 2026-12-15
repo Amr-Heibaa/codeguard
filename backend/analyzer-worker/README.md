@@ -19,10 +19,13 @@ One short-lived JVM per analysis (D-039), speaking the v1 worker IPC in [API_CON
 - Working directory: a fresh empty temp dir, deleted on every path. The worker writes no files; source is never persisted.
 - Pipes serviced on virtual threads: stdin write, stdout capped at 4 MiB (worker killed when exceeded), stderr capped at 64 KiB and returned in the `Outcome` only (operational text, never source; do not persist).
 - Hard deadline 10 s (`DEADLINE`), measured from `run()` entry, so it covers temp-dir creation, process creation, JVM startup, IPC and analysis. On expiry the process and any descendants are `destroyForcibly`-ed, then reaped; a blocked stdin write or stdout read ends when the pipe closes.
+- Exceptions inside the launcher, cleanup included, become `LAUNCH_FAILED` with the worker's real state in `survivor`; `run()` throws only JVM `Error`s, and callers must then assume a worker may be alive.
 - Response checks: valid JSON `WorkerResponse`, `protocolVersion` 1, `analysisId` equal to the request's; otherwise `MALFORMED_OUTPUT`.
 - No user code execution (D-018): nothing is compiled to bytecode, loaded or run. A test submits `static { System.exit(42); }` and gets a normal result.
 
 ## Handoff to CG-17
+
+Implemented in [api](../api/README.md); the rules below still bind any change there.
 
 - Call `WorkerLauncher.forWorkerMain(classPath).run(request)` after `RequestValidator` passes, holding the one-analysis permit (D-046) for the whole call. The launcher itself does not limit concurrency.
 - **Mandatory fail-closed rule:** release the one-analysis permit only when `outcome.workerTerminated()` is true. If it is false, `outcome.survivor()` is the still-running worker `ProcessHandle`: keep the permit held, answer new analyses with 429 `ANALYZER_BUSY` (existing v1 code, no contract change), call `survivor.destroyForcibly()` again and release the permit only from `survivor.onExit()` (or once `survivor.isAlive()` is false). Never start a second worker while a previous one may be alive. Log the kind and that termination was unconfirmed; never the source or stderr.
