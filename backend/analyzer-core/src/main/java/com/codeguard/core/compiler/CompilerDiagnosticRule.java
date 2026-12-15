@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import javax.tools.Diagnostic;
 
 /**
@@ -22,8 +23,15 @@ import javax.tools.Diagnostic;
 public final class CompilerDiagnosticRule implements AnalysisRule {
     private final RuleInfo info;
     private final String suggestedFix;
+    private final BiPredicate<AnalysisContext, CompilerDiagnostic> include;
 
     public CompilerDiagnosticRule(String ruleId, String suggestedFix) {
+        this(ruleId, suggestedFix, (context, diagnostic) -> true);
+    }
+
+    /** {@code include} drops owned diagnostics that are not this rule's finding (e.g. unresolved context). */
+    public CompilerDiagnosticRule(String ruleId, String suggestedFix, BiPredicate<AnalysisContext, CompilerDiagnostic> include) {
+        this.include = include;
         this.info = RuleCatalog.V1.stream().filter(r -> r.id().equals(ruleId)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Unknown rule " + ruleId));
         this.suggestedFix = suggestedFix;
@@ -46,6 +54,9 @@ public final class CompilerDiagnosticRule implements AnalysisRule {
         boolean nullSeen = false;
         for (CompilerDiagnostic d : context.diagnostics()) {
             if (d.kind() != Diagnostic.Kind.ERROR || !info.id().equals(DiagnosticOwnership.TABLE.get(d.code()))) {
+                continue;
+            }
+            if (!include.test(context, d)) {
                 continue;
             }
             if (d.location() == null ? nullSeen : !seen.add(d.location())) {

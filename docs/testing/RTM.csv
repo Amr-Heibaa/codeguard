@@ -11,9 +11,9 @@ FR-009,Functional,Detect missing semicolons and brackets,CG-16;CG-19;CG-40,TC-00
 FR-010,Functional,"Detect unclosed parentheses, brackets and quotes",CG-16;CG-19;CG-40,TC-003;TC-004,PLANNED,
 FR-011,Functional,Detect invalid variable and method declarations,CG-16;CG-19;CG-40,TC-005;TC-006,PLANNED,
 FR-012,Functional,Detect unused variables,CG-24;CG-30,TC-007;TC-008;TC-061,UNIT-TESTED,"CG-24: UnusedVariableRule (VAR-01) with UnusedVariableRuleTest, 9 unit tests: unused, write-only, shadowing, fields/parameters not claimed, malformed source skipped. System cases TC-007/008/061 run in CG-30/CG-40."
-FR-013,Functional,Detect undefined variables,CG-25;CG-30,TC-009;TC-010;TC-048,PLANNED,
-FR-014,Functional,Detect uninitialized variables where detectable,CG-25;CG-30,TC-011;TC-012,PLANNED,
-FR-015,Functional,Detect incorrect variable types,CG-25;CG-30,TC-013;TC-014,PLANNED,
+FR-013,Functional,Detect undefined variables,CG-25;CG-30,TC-009;TC-010;TC-048,UNIT-TESTED,"CG-25: VariableRules VAR-02 with VariableRulesTest: undefined local and field, names from missing imports (single, wildcard, static) not reported (UNRESOLVED_CONTEXT limitation), unknown classes not reported as variables. System cases in CG-30/CG-40."
+FR-014,Functional,Detect uninitialized variables where detectable,CG-25;CG-30,TC-011;TC-012,UNIT-TESTED,"CG-25: VariableRules VAR-03 (javac definite assignment) with VariableRulesTest and fixture case uninitialized-variable; all-paths-assigned case not reported."
+FR-015,Functional,Detect incorrect variable types,CG-25;CG-30,TC-013;TC-014,UNIT-TESTED,"CG-25: VariableRules VAR-04 (javac prob.found.req) with VariableRulesTest and fixture case incompatible-type: String to int, lossy double to int, wrong return type; widening not reported."
 FR-016,Functional,Detect unsafe type conversions,CG-26;CG-30,TC-015;TC-016,PLANNED,
 FR-017,Functional,Detect incorrect conditional expressions,CG-33;CG-40,TC-017;TC-018,PLANNED,
 FR-018,Functional,Detect dead or unreachable code,CG-33;CG-40,TC-019;TC-020,PLANNED,
