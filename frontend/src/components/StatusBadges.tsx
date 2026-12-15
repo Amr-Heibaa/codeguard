@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import type { AnalysisStatus, Severity } from '@/types/contract'
+import type { AnalysisStatus, RuleExecutionStatus, Severity } from '@/types/contract'
 
 // One place for severity/status colours so every page renders them the same way.
 const severityStyles: Record<Severity, string> = {
@@ -15,10 +15,20 @@ const statusStyles: Record<AnalysisStatus, string> = {
   FAILED: 'border-red-300 bg-red-100 text-red-900',
 }
 
+const ruleStatusStyles: Record<RuleExecutionStatus, string> = {
+  EXECUTED: statusStyles.COMPLETE,
+  SKIPPED: statusStyles.PARTIAL,
+  FAILED: statusStyles.FAILED,
+}
+
 export function SeverityBadge({ severity }: { severity: Severity }) {
   return <Badge className={severityStyles[severity]}>{severity}</Badge>
 }
 
 export function StatusBadge({ status }: { status: AnalysisStatus }) {
   return <Badge className={statusStyles[status]}>{status}</Badge>
+}
+
+export function RuleStatusBadge({ status }: { status: RuleExecutionStatus }) {
+  return <Badge className={ruleStatusStyles[status]}>{status}</Badge>
 }

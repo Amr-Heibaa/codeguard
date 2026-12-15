@@ -55,7 +55,7 @@ test('an analysis result shows on the dashboard and reports page', async () => {
   expect(router.state.location.pathname).toBe('/dashboard')
   for (const d of mockResults.partial.defects) expect(screen.getByText(d.title)).toBeDefined()
   fireEvent.click(screen.getByRole('link', { name: 'Reports' }))
-  expect(screen.getByText(/Report ready for/)).toBeDefined()
+  expect(screen.getByText(mockResults.partial.analysisId)).toBeDefined()
 })
 
 test('dashboard without a result shows the empty state', () => {
