@@ -71,7 +71,13 @@ public final class WorkerLauncher {
 
     public Outcome run(WorkerRequest request) {
         Process[] started = new Process[1];
-        Outcome o = supervise(request, started);
+        Outcome o;
+        try {
+            o = supervise(request, started);
+        } catch (RuntimeException e) {
+            // Caught out here so that an exception thrown by the cleanup itself is also reported with the worker's real state.
+            o = new Outcome(Kind.LAUNCH_FAILED, null, -1, "", e.getClass().getSimpleName());
+        }
         // Checked after supervise()'s finally block has killed and reaped: this is the state the caller inherits.
         ProcessHandle survivor = started[0] != null && started[0].isAlive() ? started[0].toHandle() : null;
         return new Outcome(o.kind(), o.result(), o.exitCode(), o.stderr(), o.detail(), survivor);
@@ -168,11 +174,14 @@ public final class WorkerLauncher {
     private static void kill(Process p) {
         p.descendants().forEach(ProcessHandle::destroyForcibly);
         p.destroyForcibly();
+        // An interrupted caller must still wait for the process to die: waitFor throws at once while the flag is set.
+        boolean interrupted = Thread.interrupted();
         try {
             p.waitFor(5, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            interrupted = true;
         }
+        if (interrupted) Thread.currentThread().interrupt();
     }
 
     private static <T> T await(Future<T> future, T fallback) {

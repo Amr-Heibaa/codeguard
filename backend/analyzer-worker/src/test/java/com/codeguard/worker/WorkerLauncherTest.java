@@ -7,16 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.codeguard.core.contract.AnalysisStatus;
+import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.RuleCatalog;
 import com.codeguard.core.contract.RuleExecutionStatus;
 import com.codeguard.core.contract.WorkerRequest;
 import com.codeguard.worker.WorkerLauncher.Kind;
 import com.codeguard.worker.WorkerLauncher.Outcome;
 import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +43,10 @@ class WorkerLauncherTest {
         return new WorkerRequest(WorkerRequest.PROTOCOL_VERSION, UUID.randomUUID(), "Hello.java", source);
     }
 
+    private static RuleExecutionStatus status(Outcome outcome, String ruleId) {
+        return outcome.result().ruleStatuses().stream().filter(s -> s.ruleId().equals(ruleId)).findFirst().orElseThrow().status();
+    }
+
     @AfterEach
     void noWorkerLeftBehind() throws IOException {
         assertFalse(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive), "worker process still alive");
@@ -54,18 +64,29 @@ class WorkerLauncherTest {
         assertTrue(outcome.workerTerminated());
         assertEquals(request.analysisId(), outcome.result().analysisId());
         assertEquals("Hello.java", outcome.result().fileName());
-        // Prototype: rules are wired in CG-18, so every rule is SKIPPED and the status is FAILED with a limitation.
-        assertEquals(AnalysisStatus.FAILED, outcome.result().status());
+        // PARTIAL until every catalog rule is implemented; the rules that exist really ran.
+        assertEquals(AnalysisStatus.PARTIAL, outcome.result().status());
         assertEquals(RuleCatalog.V1.size(), outcome.result().ruleStatuses().size());
-        assertTrue(outcome.result().ruleStatuses().stream().allMatch(s -> s.status() == RuleExecutionStatus.SKIPPED));
-        assertFalse(outcome.result().limitations().isEmpty());
+        assertEquals(RuleExecutionStatus.EXECUTED, status(outcome, "SYN-01"));
+        assertEquals(RuleExecutionStatus.EXECUTED, status(outcome, "VAR-01"));
+        assertTrue(outcome.result().defects().stream().noneMatch(d -> d.category() == Category.SYNTAX));
     }
 
     @Test
-    void syntaxErrorStillParsedWithAstLimitation() {
+    void syntaxErrorYieldsCompilerFindingsAndAstLimitation() {
         Outcome outcome = run(WorkerMain.class, "public class Broken { void m( { }");
         assertEquals(Kind.OK, outcome.kind(), outcome.detail());
         assertTrue(outcome.result().limitations().stream().anyMatch(l -> l.code().equals("AST_UNAVAILABLE")));
+        assertTrue(outcome.result().defects().stream().anyMatch(d -> d.category() == Category.SYNTAX));
+        assertEquals(RuleExecutionStatus.SKIPPED, status(outcome, "VAR-01"));
+    }
+
+    @Test
+    void deeplyNestedSourceDoesNotCrashTheWorker() {
+        String source = "class A { int x = " + "(".repeat(20_000) + "1" + ")".repeat(20_000) + "; }";
+        Outcome outcome = run(WorkerMain.class, source);
+        assertEquals(Kind.OK, outcome.kind(), outcome.detail());
+        assertEquals(RuleCatalog.V1.size(), outcome.result().ruleStatuses().size());
     }
 
     @Test
@@ -109,6 +130,36 @@ class WorkerLauncherTest {
         assertTrue(crash.stderr().contains("stub crash"));
 
         assertEquals(Kind.OK, run(WorkerMain.class, VALID).kind());
+    }
+
+    @Test
+    void unexpectedLaunchExceptionIsAnOutcomeNotAThrow() {
+        // A null class path makes the launcher itself throw; callers must still learn that no worker is alive.
+        Outcome outcome = new WorkerLauncher(null, WorkerMain.class.getName(), tempBase).run(request(VALID));
+        assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+        assertTrue(outcome.workerTerminated());
+    }
+
+    @Test
+    void exceptionDuringCleanupIsAnOutcomeNotAThrow() throws Exception {
+        // A temp base inside a zip has no java.io.File: both the launch and the cleanup in finally throw.
+        try (FileSystem zip = FileSystems.newFileSystem(tempBase.resolve("base.zip"), Map.of("create", "true"))) {
+            Outcome outcome = new WorkerLauncher(CP, WorkerMain.class.getName(), zip.getPath("/")).run(request(VALID));
+            assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+            assertTrue(outcome.workerTerminated());
+        }
+        Files.delete(tempBase.resolve("base.zip"));
+    }
+
+    @Test
+    void interruptedLaunchKillsTheWorkerBeforeReturning() throws Exception {
+        CompletableFuture<Outcome> result = new CompletableFuture<>();
+        Thread caller = Thread.ofPlatform().start(() -> result.complete(run(StubWorkers.Stall.class, VALID)));
+        while (ProcessHandle.current().children().noneMatch(ProcessHandle::isAlive)) Thread.sleep(20);
+        caller.interrupt();
+        Outcome outcome = result.get(8, TimeUnit.SECONDS);
+        assertEquals(Kind.LAUNCH_FAILED, outcome.kind());
+        assertTrue(outcome.workerTerminated());
     }
 
     @Test

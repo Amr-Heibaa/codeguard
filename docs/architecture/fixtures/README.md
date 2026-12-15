@@ -17,3 +17,4 @@ Both languages test against these same files, so a field or enum change must upd
 | `worker-request/response.example.json` | worker IPC messages |
 | `enums.json` | every enum value and rule ID, in order |
 | `compiler-diagnostics.example.json` | **real** CG-16 compiler output (codes, owners, locations, limitations); checked by `CompilerFixtureTest` |
+| `engine-results.example.json` | **real** CG-18 engine output: a mixed result and a compiler-only one (`cases[].result` is an `AnalysisResult`); checked by `EngineFixtureTest` |

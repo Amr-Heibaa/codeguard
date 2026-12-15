@@ -4,7 +4,7 @@ FR-002,Functional,Paste Java source code,CG-28;CG-30,TC-043,PLANNED,
 FR-003,Functional,Write and edit code using Monaco Editor,CG-28;CG-30,TC-043,PLANNED,
 FR-004,Functional,Java syntax highlighting,CG-28;CG-30,TC-043,PLANNED,
 FR-005,Functional,Display line numbers,CG-28;CG-30,TC-043,PLANNED,
-FR-006,Functional,Validate input file and size,CG-28;CG-30,TC-044;TC-045;TC-046,PLANNED,
+FR-006,Functional,Validate input file and size,CG-28;CG-30,TC-044;TC-045;TC-046,PLANNED,CG-17: server-side part: AnalysisApiTest covers file name; blank; byte and line limits at and over the boundary. UI in CG-28/CG-30.
 FR-007,Functional,Load predefined sample code,CG-28;CG-30,TC-043,PLANNED,
 FR-008,Functional,Clear editor content,CG-28;CG-30,TC-043,PLANNED,
 FR-009,Functional,Detect missing semicolons and brackets,CG-16;CG-19;CG-40,TC-001;TC-002,PLANNED,
@@ -14,7 +14,7 @@ FR-012,Functional,Detect unused variables,CG-24;CG-30,TC-007;TC-008;TC-061,UNIT-
 FR-013,Functional,Detect undefined variables,CG-25;CG-30,TC-009;TC-010;TC-048,UNIT-TESTED,"CG-25: VariableRules VAR-02 with VariableRulesTest: undefined local and field, names from missing imports (single, wildcard, static) not reported (UNRESOLVED_CONTEXT limitation), unknown classes not reported as variables. System cases in CG-30/CG-40."
 FR-014,Functional,Detect uninitialized variables where detectable,CG-25;CG-30,TC-011;TC-012,UNIT-TESTED,"CG-25: VariableRules VAR-03 (javac definite assignment) with VariableRulesTest and fixture case uninitialized-variable; all-paths-assigned case not reported."
 FR-015,Functional,Detect incorrect variable types,CG-25;CG-30,TC-013;TC-014,UNIT-TESTED,"CG-25: VariableRules VAR-04 (javac prob.found.req) with VariableRulesTest and fixture case incompatible-type: String to int, lossy double to int, wrong return type; widening not reported."
-FR-016,Functional,Detect unsafe type conversions,CG-26;CG-30,TC-015;TC-016,PLANNED,
+FR-016,Functional,Detect unsafe type conversions,CG-26;CG-30,TC-015;TC-016,UNIT-TESTED,"CG-26: UnsafeConversionRule (VAR-05) with UnsafeConversionRuleTest, 8 unit tests: narrowing primitive casts, constants that fit, widening/identity safe, unchecked casts to parameterized types and type variables, checked casts safe, unknown source types skipped, malformed source skipped. System cases in CG-30/CG-40."
 FR-017,Functional,Detect incorrect conditional expressions,CG-33;CG-40,TC-017;TC-018,PLANNED,
 FR-018,Functional,Detect dead or unreachable code,CG-33;CG-40,TC-019;TC-020,PLANNED,
 FR-019,Functional,Detect empty conditional branches,CG-34;CG-40,TC-021;TC-022,PLANNED,
@@ -46,16 +46,16 @@ FR-044,Functional,Include source file information,CG-47;CG-48;CG-52,TC-055,PLANN
 FR-045,Functional,Include analysis date and duration,CG-47;CG-48;CG-52,TC-055,PLANNED,
 NFR-001,Non-functional,"Analyze a 1,000-line file within 5 seconds on the declared target test environment; record worker startup and elapsed time.",CG-15;CG-17;CG-40,TC-063,PLANNED,
 NFR-002,Non-functional,"Clear, easy-to-use UI.",CG-27;CG-28;CG-37;CG-38;CG-40,TC-043;TC-052,PLANNED,
-NFR-003,Non-functional,Invalid Java input does not crash the application.,CG-15;CG-17;CG-18;CG-40,TC-044;TC-045;TC-047;TC-049;TC-050,PLANNED,
+NFR-003,Non-functional,Invalid Java input does not crash the application.,CG-15;CG-17;CG-18;CG-40,TC-044;TC-045;TC-047;TC-049;TC-050,UNIT-TESTED,"CG-18: AnalysisEngineTest and WorkerLauncherTest: syntax errors, stage failures and 20000-deep nesting return a result. CG-17: RealWorkerRecoveryTest and PackagedApiIT: API answers after worker stall, crash and malformed output. System cases in CG-40."
 NFR-004,Non-functional,Test supported positive and negative cases for each rule.,CG-19;CG-39;CG-40,TC-064,PLANNED,
 NFR-005,Non-functional,Never execute submitted Java code.,CG-15;CG-16;CG-17;CG-40,TC-046;TC-049;TC-051;TC-056,PLANNED,
-NFR-006,Non-functional,Do not persist or send submitted source to external services.,CG-17;CG-48;CG-40,TC-051;TC-055,PLANNED,
-NFR-007,Non-functional,Each analysis rule is an independent component.,CG-14;CG-18;CG-19,TC-064,PLANNED,
-NFR-008,Non-functional,Add rules without major modifications to the engine.,CG-14;CG-18;CG-19,TC-064,PLANNED,
+NFR-006,Non-functional,Do not persist or send submitted source to external services.,CG-17;CG-48;CG-40,TC-051;TC-055,PLANNED,CG-17: API part: PackagedApiIT finds no submitted source in server logs or temp files; loopback-only binding. UI and export in CG-48/CG-40.
+NFR-007,Non-functional,Each analysis rule is an independent component.,CG-14;CG-18;CG-19,TC-064,UNIT-TESTED,"CG-18: AnalysisEngineTest: a failed or skipped rule does not change other rules' findings."
+NFR-008,Non-functional,Add rules without major modifications to the engine.,CG-14;CG-18;CG-19,TC-064,UNIT-TESTED,"CG-18: a rule is added in RuleRegistry.standard() only; RuleRegistryTest."
 NFR-009,Non-functional,Test each rule independently.,CG-14;CG-18;CG-39,TC-064,PLANNED,
 NFR-010,Non-functional,Local operation on Windows and Linux.,CG-13;CG-15;CG-20;CG-40,TC-063,PLANNED,
 NFR-011,Non-functional,Java 21 source within the documented supported analysis scope.,CG-16;CG-23;CG-40,TC-063,PLANNED,
-NFR-012,Non-functional,Clear error messages and explicit partial-analysis failures/limitations.,CG-17;CG-18;CG-38;CG-40,TC-047;TC-048;TC-049,PLANNED,
+NFR-012,Non-functional,Clear error messages and explicit partial-analysis failures/limitations.,CG-17;CG-18;CG-38;CG-40,TC-047;TC-048;TC-049,UNIT-TESTED,"CG-18: engine part only: AnalysisEngineTest covers COMPLETE, PARTIAL and FAILED with limitations and per-rule reasons. CG-17: AnalysisApiTest covers the 400/413/429/500/504 envelopes. UI in CG-38/CG-40."
 CHK-01,Official checklist,Missing semicolons or required brackets,CG-16;CG-19;CG-40,TC-001;TC-002,PLANNED,
 CHK-02,Official checklist,"Unclosed parentheses, brackets or quotes",CG-16;CG-19;CG-40,TC-003;TC-004,PLANNED,
 CHK-03,Official checklist,Invalid variable or function declarations,CG-16;CG-19;CG-40,TC-005;TC-006,PLANNED,
