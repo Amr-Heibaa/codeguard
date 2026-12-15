@@ -31,6 +31,7 @@ Part A stops at the 12.7.3 heading on p. 366, where Part B (CG-31) begins.
 - PDF part 1 (all 10 pages) and part 2 (pages 1-2) were rendered and read as images, because the text layer holds only a watermark.
 - The section list, the nine plan parts, the six cycle parameters, the 90 / 70 / 7 / 23% example and the page citations were compared with those pages.
 - The cycle diagram on slide 4 is a simplified original drawing of the idea in Figure 12.1. Its bar heights are illustrative.
+- Second AI-assisted check against the VitalSource edition, pp. 355-366, read in the browser: numbers, section boundaries and page citations matched. Four wording corrections followed: third-party "equipment" (p. 357), no claim that management asks for justifications (p. 359), the Table 12.1 label "Scheduling and milestones" (p. 356), and a speaker note that slide 4 omits the revert loops of Figure 12.1 (p. 363). This is not a human review.
 - The repository contains no book pages, images or PDFs.
 
 ## Validation evidence
@@ -39,15 +40,15 @@ Part A stops at the 12.7.3 heading on p. 366, where Part B (CG-31) begins.
 | --- | --- |
 | DOCX in Microsoft Word | PASS: 1 page, 732 words; exported to PDF and inspected |
 | PPTX in Microsoft PowerPoint | PASS: 5 slides; exported to PDF, every slide inspected, one crowded card fixed on slide 3 |
-| Speaker notes | Present on all 5 slides (141-247 words each, with sources) |
+| Speaker notes | Present on all 5 slides (141-256 words each, with sources) |
 | `validate.py` (DOCX and PPTX) | PASS |
 | Privacy scan of package XML | No e-mail addresses, no embedded media |
 | `python scripts/validate_baseline.py` | PASS |
 
 SHA-256:
 
-- Summary DOCX: `1955c93387e3d91bb19d6bb5c42b41996814711220352e213e47ebf4f41e0e6e`
-- Slides PPTX: `3b342057ac041a6ccd3a62a00e82cf163dcf945ff4b011907d035d573b2733cc`
+- Summary DOCX: `5a79784a943acc0cab95ad6e953a400c6de5909b0fbc2a77f41840efdc6e05df`
+- Slides PPTX: `9dcd19de0dbe9fcbc7e0a507b9dd1e1399cb7cc242818af92084b276bfddfec6`
 
 ## Pending
 
