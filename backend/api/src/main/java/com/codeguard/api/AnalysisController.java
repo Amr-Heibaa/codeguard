@@ -7,7 +7,6 @@ import com.codeguard.core.contract.RuleCatalogResponse;
 import com.codeguard.core.contract.WorkerRequest;
 import com.codeguard.core.engine.RuleRegistry;
 import com.codeguard.worker.WorkerLauncher.Outcome;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
@@ -55,15 +54,15 @@ class AnalysisController {
 
     /** Reads the stream itself: @RequestBody has no size cap, and Spring logs its parse errors, which quote the source. */
     @PostMapping(path = "/analyses", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<?> analyze(InputStream in) throws IOException {
-        byte[] body = in.readNBytes(MAX_BODY_BYTES + 1);
-        if (body.length > MAX_BODY_BYTES) {
-            return error(HttpStatus.PAYLOAD_TOO_LARGE, ErrorResponse.SOURCE_TOO_LARGE, "Request body is too large");
-        }
+    ResponseEntity<?> analyze(InputStream in) {
         AnalysisRequest request;
         try {
+            byte[] body = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (body.length > MAX_BODY_BYTES) {
+                return error(HttpStatus.PAYLOAD_TOO_LARGE, ErrorResponse.SOURCE_TOO_LARGE, "Request body is too large");
+            }
             request = requests.readValue(body);
-        } catch (JsonProcessingException e) {
+        } catch (IOException e) { // Truncated, undecodable or not the expected JSON; the message may quote source.
             return invalid("Request body must be a JSON object with fileName and sourceCode only");
         }
         Optional<ErrorResponse> rejected = RequestValidator.validate(request);

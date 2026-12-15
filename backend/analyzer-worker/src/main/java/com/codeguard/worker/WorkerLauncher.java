@@ -71,7 +71,13 @@ public final class WorkerLauncher {
 
     public Outcome run(WorkerRequest request) {
         Process[] started = new Process[1];
-        Outcome o = supervise(request, started);
+        Outcome o;
+        try {
+            o = supervise(request, started);
+        } catch (RuntimeException e) {
+            // Caught out here so that an exception thrown by the cleanup itself is also reported with the worker's real state.
+            o = new Outcome(Kind.LAUNCH_FAILED, null, -1, "", e.getClass().getSimpleName());
+        }
         // Checked after supervise()'s finally block has killed and reaped: this is the state the caller inherits.
         ProcessHandle survivor = started[0] != null && started[0].isAlive() ? started[0].toHandle() : null;
         return new Outcome(o.kind(), o.result(), o.exitCode(), o.stderr(), o.detail(), survivor);
@@ -123,7 +129,7 @@ public final class WorkerLauncher {
             if (out.length > MAX_STDOUT_BYTES) return new Outcome(Kind.OUTPUT_TOO_LARGE, null, exit, err, "stdout over " + MAX_STDOUT_BYTES + " bytes");
             if (exit != 0) return new Outcome(Kind.EXIT_NONZERO, null, exit, err, "Worker exited with " + exit);
             return parse(out, request, err);
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
             return new Outcome(Kind.LAUNCH_FAILED, null, -1, "", e.getClass().getSimpleName());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

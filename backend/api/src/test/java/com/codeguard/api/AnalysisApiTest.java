@@ -21,12 +21,15 @@ import com.codeguard.worker.WorkerLauncher.Kind;
 import com.codeguard.worker.WorkerLauncher.Outcome;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,6 +58,7 @@ class AnalysisApiTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired AnalysisController controller;
     @MockitoBean Worker worker;
 
     @ParameterizedTest
@@ -100,6 +104,43 @@ class AnalysisApiTest {
     void malformedBodyIs400(String body) throws Exception {
         expectError(analyze(body), 400, "INVALID_REQUEST");
         verify(worker, never()).run(any());
+    }
+
+    /** Bytes that start like UTF-32: Jackson reports these as a plain IOException, not a parse error. */
+    @Test
+    void undecodableBodyIs400() throws Exception {
+        byte[] body = {0, 0, 0, '{', (byte) 0x7F, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF};
+        expectError(mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body)), 400, "INVALID_REQUEST");
+    }
+
+    @Test
+    void unacceptableAcceptHeaderStillGetsTheErrorEnvelope() throws Exception {
+        expectError(mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).accept(MediaType.TEXT_HTML)
+                .content(fixture("request.example.json"))), 406, "INVALID_REQUEST");
+        expectError(mvc.perform(get("/api/v1/unknown").accept(MediaType.TEXT_HTML)), 404, "INVALID_REQUEST");
+        verify(worker, never()).run(any());
+    }
+
+    /** At the raw cap the body is parsed; one byte more is refused, and no further byte is ever read. */
+    @Test
+    void bodyReadStopsAtTheCap() throws Exception {
+        when(worker.run(any())).thenReturn(ok(fixture("complete.example.json")));
+        int cap = 6 * 128 * 1024 + 4096;
+        String request = fixture("request.example.json");
+        String atCap = request + " ".repeat(cap - request.getBytes(StandardCharsets.UTF_8).length);
+        analyze(atCap).andExpect(status().isOk());
+        expectError(analyze(atCap + " "), 413, "SOURCE_TOO_LARGE");
+
+        AtomicLong read = new AtomicLong();
+        InputStream endless = new InputStream() {
+            @Override
+            public int read() {
+                read.incrementAndGet();
+                return ' ';
+            }
+        };
+        assertThat(controller.analyze(endless).getStatusCode().value()).isEqualTo(413);
+        assertThat(read.get()).isEqualTo(cap + 1);
     }
 
     @Test
@@ -187,13 +228,14 @@ class AnalysisApiTest {
     }
 
     /** The launcher never throws for worker failures; if it does, termination is unknown, so stay closed until a restart. */
-    @Test
+    @ParameterizedTest
+    @ValueSource(classes = {IllegalStateException.class, StackOverflowError.class})
     @DirtiesContext
-    void unexpectedLauncherExceptionIs500AndFailsClosed(CapturedOutput output) throws Exception {
-        when(worker.run(any())).thenThrow(new IllegalStateException(SECRET));
+    void unexpectedLauncherExceptionIs500AndFailsClosed(Class<? extends Throwable> type, CapturedOutput output) throws Exception {
+        when(worker.run(any())).thenThrow(type.getConstructor(String.class).newInstance(SECRET));
         expectError(analyze(fixture("request.example.json")), 500, "INTERNAL_ERROR");
         expectError(analyze(fixture("request.example.json")), 429, "ANALYZER_BUSY");
-        assertThat(output).contains("IllegalStateException").doesNotContain(SECRET);
+        assertThat(output).contains("Request failed").doesNotContain(SECRET);
     }
 
     @Test

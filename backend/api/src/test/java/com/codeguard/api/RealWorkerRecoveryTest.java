@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.codeguard.core.contract.AnalysisRequest;
 import com.codeguard.worker.WorkerLauncher;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -13,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +29,7 @@ class RealWorkerRecoveryTest {
     @TempDir static Path temp;
 
     @Autowired TestRestTemplate http;
+    @LocalServerPort int port;
 
     @TestConfiguration
     static class StubbableWorker {
@@ -82,6 +87,18 @@ class RealWorkerRecoveryTest {
         MAIN.set(Garbage.class.getName());
         expect(analyze(), 500, "INTERNAL_ERROR");
         expectRecovery();
+    }
+
+    /** The client announces 100 bytes and stops after one: its fault, so 400, and no worker is started. */
+    @Test
+    void truncatedBodyIs400() throws Exception {
+        try (Socket socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+            socket.getOutputStream().write(("POST /api/v1/analyses HTTP/1.1\r\nHost: localhost\r\n"
+                    + "Content-Type: application/json\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{").getBytes(StandardCharsets.US_ASCII));
+            socket.shutdownOutput();
+            assertThat(new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8))
+                    .startsWith("HTTP/1.1 400").contains("INVALID_REQUEST");
+        }
     }
 
     private void expectRecovery() {

@@ -25,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -50,18 +51,18 @@ class PackagedApiIT {
 
     @BeforeAll
     static void startServer() throws Exception {
-        Files.createDirectory(dir.resolve("tmp"));
         log = dir.resolve("server.log");
         // Asks for all interfaces on purpose: loopback must win.
         server = java(JAR, log, "--server.port=0", "--server.address=0.0.0.0");
+        port = awaitPort(server, log);
+    }
+
+    private static int awaitPort(Process server, Path log) throws Exception {
         Pattern started = Pattern.compile("Tomcat started on port (\\d+)");
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         while (true) {
             Matcher m = started.matcher(Files.readString(log));
-            if (m.find()) {
-                port = Integer.parseInt(m.group(1));
-                return;
-            }
+            if (m.find()) return Integer.parseInt(m.group(1));
             assertThat(server.isAlive() && System.nanoTime() < deadline).as("server start:\n" + Files.readString(log)).isTrue();
             Thread.sleep(100);
         }
@@ -73,9 +74,11 @@ class PackagedApiIT {
     }
 
     private static Process java(Path jar, Path output, String... args) throws IOException {
+        // One temp directory per server: a killed API may leave an empty worker directory behind.
+        Path tmp = Files.createDirectory(Path.of(output + ".tmp"));
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Djava.io.tmpdir=" + dir.resolve("tmp"), "-jar", jar.toString()));
+                "-Djava.io.tmpdir=" + tmp, "-jar", jar.toString()));
         command.addAll(List.of(args));
         return new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true).redirectOutput(output.toFile()).start();
     }
@@ -115,13 +118,58 @@ class PackagedApiIT {
 
     @Test
     void parallelRequestsAreBusyAndTheServerRecovers() throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(uri("/api/v1/analyses")).header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(new AnalysisRequest("A.java", "class A {}")))).build();
+        HttpRequest request = analysis(port, "A.java", "class A {}");
         List<CompletableFuture<HttpResponse<String>>> calls = Stream.generate(
                 () -> http.sendAsync(request, HttpResponse.BodyHandlers.ofString())).limit(4).toList();
         List<Integer> statuses = calls.stream().map(c -> c.join().statusCode()).toList();
         assertThat(statuses).contains(200, 429).containsOnly(200, 429);
         assertThat(analyze("A.java", "class A {}").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void killedWorkerIs500AndTheNextAnalysisWorks() throws Exception {
+        CompletableFuture<HttpResponse<String>> call = http.sendAsync(analysis(port, "A.java", "class A {}"), HttpResponse.BodyHandlers.ofString());
+        assertThat(awaitWorker(server).destroyForcibly()).isTrue();
+        HttpResponse<String> response = call.get(15, TimeUnit.SECONDS);
+        assertThat(response.statusCode()).isEqualTo(500);
+        assertThat(JSON.readTree(response.body()).get("code").asText()).isEqualTo("INTERNAL_ERROR");
+        assertThat(workers(server)).isEmpty();
+        assertThat(analyze("A.java", "class A {}").statusCode()).isEqualTo(200);
+    }
+
+    /** Known limitation (README "If the API process dies"): the worker outlives the API, but a normal analysis ends by itself. */
+    @Test
+    void workerOfAKilledApiFinishesOnItsOwn() throws Exception {
+        Path output = dir.resolve("crash.log");
+        Process api = java(JAR, output, "--server.port=0");
+        try {
+            http.sendAsync(analysis(awaitPort(api, output), "A.java", "class A {}"), HttpResponse.BodyHandlers.ofString());
+            ProcessHandle worker = awaitWorker(api);
+            api.destroyForcibly().waitFor();
+            worker.onExit().get(30, TimeUnit.SECONDS);
+        } finally {
+            api.destroyForcibly().waitFor();
+        }
+    }
+
+    /** Windows also lists a conhost.exe child, so match the executable. */
+    private static Stream<ProcessHandle> workers(Process api) {
+        return api.children().filter(c -> c.isAlive() && c.info().command().filter(x -> x.matches(".*[/\\\\]java(\\.exe)?")).isPresent());
+    }
+
+    private static ProcessHandle awaitWorker(Process api) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+        while (System.nanoTime() < deadline) {
+            Optional<ProcessHandle> worker = workers(api).findFirst();
+            if (worker.isPresent()) return worker.get();
+            Thread.sleep(5);
+        }
+        throw new AssertionError("No worker process started");
+    }
+
+    private static HttpRequest analysis(int port, String fileName, String source) throws Exception {
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/analyses")).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(new AnalysisRequest(fileName, source)))).build();
     }
 
     @Test
@@ -146,7 +194,7 @@ class PackagedApiIT {
                 assertThat(Files.readString(file, StandardCharsets.ISO_8859_1)).as(file.toString()).doesNotContain(SECRET);
             }
         }
-        try (Stream<Path> files = Files.list(dir.resolve("tmp"))) {
+        try (Stream<Path> files = Files.list(Path.of(log + ".tmp"))) {
             assertThat(files.filter(f -> f.getFileName().toString().startsWith("codeguard-worker-"))).isEmpty();
         }
     }
@@ -166,7 +214,7 @@ class PackagedApiIT {
     }
 
     private HttpResponse<String> analyze(String fileName, String source) throws Exception {
-        return send(JSON.writeValueAsString(new AnalysisRequest(fileName, source)));
+        return http.send(analysis(port, fileName, source), HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> send(String body) throws Exception {
