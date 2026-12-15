@@ -39,11 +39,11 @@ FR-037,Functional,Display defect description,CG-38;CG-40,TC-053,PLANNED,
 FR-038,Functional,Display suggested solution,CG-38;CG-40,TC-053,PLANNED,
 FR-039,Functional,Display analysis status and limitations,CG-18;CG-38;CG-46;CG-40,TC-047;TC-048;TC-049;TC-050;TC-053,PLANNED,
 FR-040,Functional,Re-analyze modified source code,CG-29;CG-30;CG-40,TC-054,UNIT-TESTED,"CG-29: editing clears the result and cancels an in-flight request; superseded or out-of-order responses are dropped; retry after 429/504/network error (AnalysisProvider.test, EditorPage.test)."
-FR-041,Functional,Generate detailed analysis report,CG-47;CG-52,TC-054;TC-055,PLANNED,
+FR-041,Functional,Generate detailed analysis report,CG-47;CG-52,TC-054;TC-055,UNIT-TESTED,"CG-47: /reports previews the current result: metadata, status, limitations, summary, findings, rule statuses (report.test, ReportsPage.test on v1 fixtures and real engine output). Manually checked in the browser against the real API. Export is CG-48; TC-054/055 remain."
 FR-042,Functional,Export report as HTML,CG-48;CG-52,TC-054;TC-055;TC-056,PLANNED,
 FR-043,Functional,Export report as JSON,CG-48;CG-52,TC-054;TC-055,PLANNED,
-FR-044,Functional,Include source file information,CG-47;CG-48;CG-52,TC-055,PLANNED,
-FR-045,Functional,Include analysis date and duration,CG-47;CG-48;CG-52,TC-055,PLANNED,
+FR-044,Functional,Include source file information,CG-47;CG-48;CG-52,TC-055,UNIT-TESTED,"CG-47: preview shows the response file name and analysis ID (report.test, ReportsPage.test). Export is CG-48; TC-055 remains."
+FR-045,Functional,Include analysis date and duration,CG-47;CG-48;CG-52,TC-055,UNIT-TESTED,"CG-47: preview shows the response UTC time and duration in ms (report.test, ReportsPage.test). Export is CG-48; TC-055 remains."
 NFR-001,Non-functional,"Analyze a 1,000-line file within 5 seconds on the declared target test environment; record worker startup and elapsed time.",CG-15;CG-17;CG-40,TC-063,PLANNED,
 NFR-002,Non-functional,"Clear, easy-to-use UI.",CG-27;CG-28;CG-37;CG-38;CG-40,TC-043;TC-052,PLANNED,
 NFR-003,Non-functional,Invalid Java input does not crash the application.,CG-15;CG-17;CG-18;CG-40,TC-044;TC-045;TC-047;TC-049;TC-050,UNIT-TESTED,"CG-18: AnalysisEngineTest and WorkerLauncherTest: syntax errors, stage failures and 20000-deep nesting return a result. CG-17: RealWorkerRecoveryTest and PackagedApiIT: API answers after worker stall, crash and malformed output. System cases in CG-40."
