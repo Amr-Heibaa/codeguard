@@ -1,9 +1,15 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { AnalysisProvider } from '@/hooks/AnalysisProvider'
 import { routes } from '@/routes'
+import { analyzeSource } from '@/services/api'
 import { mockResults, mockRuleCatalog } from '@/services/mocks'
+
+vi.mock('@/services/api', async (original) => ({
+  ...(await original<typeof import('@/services/api')>()),
+  analyzeSource: vi.fn(),
+}))
 
 afterEach(cleanup)
 
@@ -40,10 +46,12 @@ test('nav links move between pages', () => {
   expect(screen.getAllByRole('row')).toHaveLength(mockRuleCatalog.rules.length + 1)
 })
 
-test('loading the mock result shows it on the dashboard and reports page', () => {
+test('an analysis result shows on the dashboard and reports page', async () => {
+  vi.mocked(analyzeSource).mockResolvedValueOnce({ ok: true, result: mockResults.partial })
   const router = renderAt('/')
-  expect(screen.queryByText(/No current result/)).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Load mock result' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Open dashboard' }))
   expect(router.state.location.pathname).toBe('/dashboard')
   for (const d of mockResults.partial.defects) expect(screen.getByText(d.title)).toBeDefined()
   fireEvent.click(screen.getByRole('link', { name: 'Reports' }))
