@@ -3,17 +3,26 @@ import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { RuleStatusBadge, SeverityBadge, StatusBadge } from '@/components/StatusBadges'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useAnalysis } from '@/hooks/analysis-context'
-import { buildReport } from '@/lib/report'
+import { buildReport, downloadReport, type ReportExportFormat } from '@/lib/report'
 import type { AnalysisResult } from '@/types/contract'
 
 export function ReportsPage() {
   const { result, pending, error } = useAnalysis()
+  const canExport = result !== null && !pending
+  const download = (format: ReportExportFormat) => {
+    if (canExport) downloadReport(result, format)
+  }
 
   return (
     <>
-      <PageHeader title="Reports">Preview of the current analysis result. Export arrives in CG-48.</PageHeader>
+      <PageHeader title="Reports">Preview and export of the current analysis result.</PageHeader>
+      <div className="mb-4 flex flex-wrap gap-2" aria-label="Report exports">
+        <Button disabled={!canExport} onClick={() => download('html')}>Download HTML</Button>
+        <Button disabled={!canExport} variant="outline" onClick={() => download('json')}>Download JSON</Button>
+      </div>
       {result ? (
         <ReportPreview result={result} />
       ) : (

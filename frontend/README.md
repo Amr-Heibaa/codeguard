@@ -14,7 +14,7 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 | `src/lib/source-input.ts` | Client-side input checks mirroring `RequestValidator`: file-name pattern, non-empty, 128 KiB UTF-8, 5,000 lines (same line counting), and `readJavaFile` (.java only, size checked before reading, strict UTF-8, BOM dropped, read failures reported) |
 | `src/services/api.ts` | Typed client for `POST /api/v1/analyses` at `http://127.0.0.1:8080/api/v1` (CG-29). Never throws: HTTP 400/413/429/500/504, a non-contract body, a network failure or an abort become a `ClientError` with a readable message and `retryable` |
 | `src/lib/markers.ts` | Defects → editor markers (CRITICAL/HIGH error, MEDIUM warning, LOW info); zero-width javac positions widened one column; defects without a location are not placed |
-| `src/lib/report.ts` | `buildReport(result)`: display text for a report (metadata, counts, findings, status notes) plus `formatLocation`/`formatTimestamp`/`formatDuration` (CG-47) |
+| `src/lib/report.ts` | Shared preview model plus CG-48 JSON/standalone HTML serialization, safe filenames and Blob download cleanup |
 | `src/services/sample.ts` | Synthetic sample file (FR-007) |
 | `src/components/` | `AppLayout` (responsive header nav + footer), `PageHeader`, `SeverityBadge`/`StatusBadge`/`RuleStatusBadge` (the only place severity/status colours live) |
 | `src/components/ui/` | shadcn/ui-style `Button`, `Card`, `Badge`; `components.json` lets `npx shadcn add <x>` drop more in |
@@ -43,10 +43,14 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 - **CG-37 Dashboard:** build filters on `useAnalysis().result.defects`; reuse `SeverityBadge`/`StatusBadge`.
 - **CG-46 Rules:** swap `mockRuleCatalog` for `GET /api/v1/rules`.
 - **CG-47 Reports (done):** see below.
-- **CG-48 Export:** add the buttons to `ReportsPage`, where `result` is non-null. JSON: serialize `result` unchanged. HTML: render `buildReport(result)` plus `result.limitations` and `result.ruleStatuses`, and escape every string (they are plain text, including compiler messages that quote the source).
+- **CG-48 Export (done):** `ReportsPage` downloads only the current non-pending result. JSON is the unchanged `AnalysisResult`; HTML renders `buildReport(result)`, limitations and rule statuses with every string escaped.
 
 ## Reports (CG-47)
 
 `/reports` previews `useAnalysis().result`, the snapshot for the current file name and code. Editing either one clears it, so the page falls back to "No current result"; it also shows a running analysis and the last error. Counts come from `result.summary`, not recomputed. Limitations appear for every status. `location: null` reads "Location unknown", a null fix "No suggested fix", and times are UTC as sent by the API. Zero findings are worded per status, so a PARTIAL or FAILED result never reads as clean code.
 
 Tests: `src/routes.test.tsx` (each route renders in the layout, active link, navigation, redirect, mock result flow), `src/lib/report.test.ts` and `src/pages/ReportsPage.test.tsx` (report against the v1 fixtures and real engine output), `src/hooks/AnalysisProvider.test.tsx` (stale-result invalidation), `src/types/contract.test.ts` (fixture parity).
+
+## Report exports (CG-48)
+
+The HTML and JSON buttons are disabled without a current result and while an analysis is pending. Editing code or the file name clears the result through `AnalysisProvider`, so stale or historical data cannot be exported. JSON uses `JSON.stringify(result)` without a wrapper. HTML is a standalone offline document containing the same metadata, status note, summary, findings, limitations and rule statuses as the preview. It has no scripts, raw source, network references or external assets; all contract text is HTML-escaped and a restrictive content-security policy is embedded. Downloads use sanitized bounded filenames, a Blob URL, and immediate `URL.revokeObjectURL` cleanup. Synthetic examples are in `samples/reports/`.

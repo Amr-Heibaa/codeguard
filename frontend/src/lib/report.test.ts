@@ -1,6 +1,19 @@
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { mockResults } from '@/services/mocks'
-import { buildReport, formatDuration, formatLocation, formatTimestamp } from './report'
+import type { AnalysisResult } from '@/types/contract'
+import sampleExport from '../../../samples/reports/Example-codeguard-report.json'
+import {
+  buildReport,
+  downloadReport,
+  formatDuration,
+  formatLocation,
+  formatTimestamp,
+  renderReportHtml,
+  reportFileName,
+  serializeReportJson,
+} from './report'
+
+afterEach(() => vi.restoreAllMocks())
 
 const at = (startLine: number, startColumn: number, endLine: number, endColumn: number) => ({
   startLine,
@@ -69,4 +82,81 @@ test('buildReport only reads the result, so a fully frozen snapshot works', () =
   const frozen = deepFreeze(structuredClone(mockResults.partial))
   expect(buildReport(frozen)).toEqual(buildReport(mockResults.partial))
   expect(frozen).toEqual(mockResults.partial)
+})
+
+test.each(Object.entries(mockResults))('JSON export round-trips the unchanged %s result', (_, result) => {
+  expect(JSON.parse(serializeReportJson(result))).toEqual(result)
+})
+
+test.each(Object.entries(mockResults))('HTML export has preview parity for the %s result', (_, result) => {
+  const html = renderReportHtml(result)
+  const report = buildReport(result)
+  for (const heading of ['Overview', 'Summary', 'Findings', 'Rule status']) expect(html).toContain(`<h2>${heading}</h2>`)
+  for (const { label, value } of report.metadata) {
+    expect(html).toContain(`<dt>${label}</dt>`)
+    expect(html).toContain(`<dd>${value}</dd>`)
+  }
+  for (const limitation of result.limitations) {
+    expect(html).toContain(limitation.code)
+    expect(html).toContain(limitation.message)
+  }
+  for (const finding of report.findings) {
+    expect(html).toContain(finding.defect.ruleId)
+    expect(html).toContain(finding.location)
+  }
+  for (const status of result.ruleStatuses) expect(html).toContain(status.ruleId)
+})
+
+test('HTML export escapes malicious markup and quotes while preserving Unicode', () => {
+  const attack = `<script>alert("x" & 'سلام')</script><img src=x onerror=x>`
+  const [defect] = mockResults.partial.defects
+  const html = renderReportHtml({
+    ...mockResults.partial,
+    fileName: attack,
+    defects: [{ ...defect, title: attack, description: attack, suggestedFix: attack }],
+    limitations: [{ code: attack, message: attack }],
+    ruleStatuses: [{ ruleId: attack as never, status: 'FAILED', reason: attack }],
+  })
+  expect(html).not.toContain('<script>')
+  expect(html).not.toContain('<img')
+  expect(html).toContain('&lt;script&gt;alert(&quot;x&quot; &amp; &#39;سلام&#39;)&lt;/script&gt;')
+  expect(html).toContain('سلام')
+  expect(html).not.toContain('javascript:')
+})
+
+test('HTML export describes zero findings correctly for complete, partial and failed results', () => {
+  for (const key of ['complete', 'partial', 'failed'] as const) {
+    const result = { ...mockResults[key], defects: [], summary: { ...mockResults[key].summary, totalDefects: 0 } }
+    expect(renderReportHtml(result)).toContain(buildReport(result).noFindingsMessage)
+  }
+})
+
+test('report filenames are bounded and contain no path or unsafe characters', () => {
+  expect(reportFileName('../../evil file<script>.java', 'html')).toBe('evil-file-script-codeguard-report.html')
+  expect(reportFileName('ملف «ضار».java', 'json')).toBe('analysis-codeguard-report.json')
+  expect(reportFileName(`${'a'.repeat(100)}.java`, 'json')).toBe(`${'a'.repeat(80)}-codeguard-report.json`)
+})
+
+test.each(['html', 'json'] as const)('download %s uses a Blob, safe filename and always revokes the object URL', (format) => {
+  const create = vi.fn((_blob: Blob) => 'blob:report')
+  const revoke = vi.fn()
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create })
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revoke })
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    expect(this.href).toBe('blob:report')
+    expect(this.download).toBe(`Sample-codeguard-report.${format}`)
+  })
+
+  downloadReport({ ...mockResults.partial, fileName: 'Sample.java' }, format)
+
+  expect(create).toHaveBeenCalledOnce()
+  expect(create.mock.calls[0][0]).toBeInstanceOf(Blob)
+  expect(click).toHaveBeenCalledOnce()
+  expect(revoke).toHaveBeenCalledWith('blob:report')
+})
+
+test('the synthetic JSON sample is a complete contract snapshot', () => {
+  const result = sampleExport as AnalysisResult
+  expect(result.ruleStatuses).toHaveLength(21)
+  expect(JSON.parse(serializeReportJson(result))).toEqual(result)
 })
