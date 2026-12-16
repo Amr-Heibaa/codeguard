@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -25,6 +25,7 @@ vi.mock('@/services/api', async (original) => ({
 afterEach(() => {
   cleanup()
   vi.mocked(analyzeSource).mockReset()
+  vi.restoreAllMocks()
 })
 
 let state: ReturnType<typeof useAnalysis>
@@ -115,11 +116,34 @@ test.each([
   expect(screen.getByText(/No current result/)).toBeDefined()
   expect(screen.queryByRole('region', { name: 'Overview' })).toBeNull()
   expect(screen.queryByText(mockResults.partial.analysisId)).toBeNull()
+  expect((screen.getByRole('button', { name: 'Download HTML' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: 'Download JSON' }) as HTMLButtonElement).disabled).toBe(true)
 })
 
 test('without a result it links to the editor', () => {
   renderReport()
   expect(screen.getByRole('link', { name: 'Run an analysis' }).getAttribute('href')).toBe('/')
+  expect((screen.getByRole('button', { name: 'Download HTML' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: 'Download JSON' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('the current result downloads HTML and JSON and revokes both object URLs', () => {
+  const create = vi.fn().mockReturnValueOnce('blob:html').mockReturnValueOnce('blob:json')
+  const revoke = vi.fn()
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create })
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revoke })
+  const downloads: string[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    downloads.push(this.download)
+  })
+  renderReport({ ...mockResults.partial, fileName: 'Current.java' })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Download HTML' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download JSON' }))
+
+  expect(downloads).toEqual(['Current-codeguard-report.html', 'Current-codeguard-report.json'])
+  expect(create).toHaveBeenCalledTimes(2)
+  expect(revoke.mock.calls).toEqual([['blob:html'], ['blob:json']])
 })
 
 test('re-analysis hides the old report while running, then reports a failure', async () => {
@@ -130,6 +154,7 @@ test('re-analysis hides the old report while running, then reports a failure', a
   act(() => void state.analyze())
   expect(screen.getByText(/Analysis in progress/)).toBeDefined()
   expect(screen.queryByText(mockResults.complete.analysisId)).toBeNull()
+  expect((screen.getByRole('button', { name: 'Download HTML' }) as HTMLButtonElement).disabled).toBe(true)
 
   await act(async () =>
     finish({ ok: false, error: { code: 'ANALYSIS_TIMEOUT', httpStatus: 504, message: 'Timed out.', retryable: true } }),

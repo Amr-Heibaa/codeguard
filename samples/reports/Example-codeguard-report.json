@@ -1,0 +1,55 @@
+{
+  "analysisId": "00000000-0000-4000-8000-000000000048",
+  "fileName": "Example.java",
+  "status": "PARTIAL",
+  "analyzedAt": "2026-12-16T12:00:00Z",
+  "durationMs": 450,
+  "summary": {
+    "totalDefects": 1,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "byCategory": { "SYNTAX": 0, "VARIABLE": 0, "LOGIC": 0, "QUALITY": 1 }
+  },
+  "defects": [
+    {
+      "id": "defect-1",
+      "ruleId": "QUAL-02",
+      "category": "QUALITY",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Missing Javadoc for public class 'Example'",
+      "description": "Public class 'Example' has no attached Javadoc comment.",
+      "fileName": "Example.java",
+      "location": { "startLine": 1, "startColumn": 14, "endLine": 1, "endColumn": 21 },
+      "suggestedFix": "Add a Javadoc comment immediately before the public class declaration."
+    }
+  ],
+  "limitations": [
+    { "code": "RULES_SKIPPED", "message": "Illustrative sample: one rule was skipped." }
+  ],
+  "ruleStatuses": [
+    { "ruleId": "SYN-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "SYN-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "SYN-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-06", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-07", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-01", "status": "SKIPPED", "reason": "Illustrative unavailable prerequisite" },
+    { "ruleId": "QUAL-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-06", "status": "EXECUTED", "reason": null }
+  ]
+}
