@@ -12,7 +12,7 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 | `src/pages/` | `EditorPage` (`/`, CG-28: file name, upload, sample, clear, Monaco, live size/line counter), `DashboardPage` (`/dashboard`), `RulesPage` (`/rules`), `ReportsPage` (`/reports`) |
 | `src/components/CodeEditor.tsx` | Monaco editor, bundled locally from `monaco-editor` (editor core + Java tokenizer + editor worker; no CDN loader). Replaced by a textarea stub in tests (`src/test/setup.ts`) |
 | `src/lib/source-input.ts` | Client-side input checks mirroring `RequestValidator`: file-name pattern, non-empty, 128 KiB UTF-8, 5,000 lines (same line counting), and `readJavaFile` (.java only, size checked before reading, strict UTF-8, BOM dropped, read failures reported) |
-| `src/services/api.ts` | Typed client for `POST /api/v1/analyses` at `http://127.0.0.1:8080/api/v1` (CG-29). Never throws: HTTP 400/413/429/500/504, a non-contract body, a network failure or an abort become a `ClientError` with a readable message and `retryable` |
+| `src/services/api.ts` | Typed clients for `POST /api/v1/analyses` and `GET /api/v1/rules` at `http://127.0.0.1:8080/api/v1`; contract, HTTP, network and abort failures become readable typed outcomes |
 | `src/lib/markers.ts` | Defects → editor markers (CRITICAL/HIGH error, MEDIUM warning, LOW info); zero-width javac positions widened one column; defects without a location are not placed |
 | `src/lib/report.ts` | Shared preview model plus CG-48 JSON/standalone HTML serialization, safe filenames and Blob download cleanup |
 | `src/services/sample.ts` | Synthetic sample file (FR-007) |
@@ -41,7 +41,7 @@ Commands: `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm run dev`.
 - **CG-28 Editor (done):** input goes through `setFileName`/`setSourceCode`, so editing invalidates the result.
 - **CG-29 API wiring (done):** Analyze is enabled only when the input is valid; the result panel shows status, limitations (when not COMPLETE) and findings; clicking a finding's position reveals it in Monaco. Run it: start the API (`backend/api/README.md`), then `npm run dev` on port 5173 (CORS allows only 5173).
 - **CG-37 Dashboard:** build filters on `useAnalysis().result.defects`; reuse `SeverityBadge`/`StatusBadge`.
-- **CG-46 Rules:** swap `mockRuleCatalog` for `GET /api/v1/rules`.
+- **CG-46 Rules (done):** `RulesPage` loads `GET /api/v1/rules`, validates the response, filters all four categories and renders scope, defaults, thresholds and limitations. The page explicitly states that the full frozen catalog is not an implementation/execution claim.
 - **CG-47 Reports (done):** see below.
 - **CG-48 Export (done):** `ReportsPage` downloads only the current non-pending result. JSON is the unchanged `AnalysisResult`; HTML renders `buildReport(result)`, limitations and rule statuses with every string escaped.
 

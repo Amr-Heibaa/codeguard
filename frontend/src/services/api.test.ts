@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { analyzeSource, API_BASE_URL } from '@/services/api'
-import { mockError, mockResults } from '@/services/mocks'
+import { analyzeSource, API_BASE_URL, fetchRuleCatalog } from '@/services/api'
+import { mockError, mockResults, mockRuleCatalog } from '@/services/mocks'
 
 const request = { fileName: 'A.java', sourceCode: 'class A {}' }
 
@@ -76,4 +76,46 @@ test('an aborted request is reported as aborted', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('aborted', 'AbortError')))
   const outcome = await analyzeSource(request, new AbortController().signal)
   expect(!outcome.ok && outcome.error.code).toBe('ABORTED')
+})
+
+test('gets the real frozen rule-catalog fixture from the local v1 endpoint', async () => {
+  const fetchMock = respond(200, mockRuleCatalog)
+  const outcome = await fetchRuleCatalog()
+  expect(outcome).toEqual({ ok: true, catalog: mockRuleCatalog })
+  expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/rules`, { signal: undefined })
+  expect(mockRuleCatalog.rules).toHaveLength(21)
+  expect(new Set(mockRuleCatalog.rules.map((rule) => rule.category))).toEqual(new Set(['SYNTAX', 'VARIABLE', 'LOGIC', 'QUALITY']))
+  expect(Object.fromEntries(mockRuleCatalog.rules.filter((rule) => rule.threshold).map((rule) => [rule.id, rule.threshold]))).toEqual({
+    'QUAL-01': '>= 30 tokens',
+    'QUAL-04': '> 3 levels',
+    'QUAL-05': '> 50 lines',
+    'QUAL-06': '> 5 parameters',
+  })
+})
+
+test('accepts an empty catalog so the page can show its empty state', async () => {
+  respond(200, { rules: [] })
+  expect(await fetchRuleCatalog()).toEqual({ ok: true, catalog: { rules: [] } })
+})
+
+test.each([
+  null,
+  {},
+  { rules: 'nope' },
+  { rules: [{ ...mockRuleCatalog.rules[0], defaultConfidence: 'CERTAIN' }] },
+  { rules: [mockRuleCatalog.rules[0], mockRuleCatalog.rules[0]] },
+])('rejects a malformed rules response without crashing', async (body) => {
+  respond(200, body)
+  const outcome = await fetchRuleCatalog()
+  expect(!outcome.ok && outcome.error.code).toBe('INTERNAL_ERROR')
+})
+
+test('reports rules endpoint HTTP and network errors as actionable client errors', async () => {
+  respond(500, { code: 'INTERNAL_ERROR', message: 'server text' })
+  const server = await fetchRuleCatalog()
+  expect(!server.ok && server.error.retryable).toBe(true)
+
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+  const network = await fetchRuleCatalog()
+  expect(!network.ok && network.error.message).toContain('Start it, then try again')
 })

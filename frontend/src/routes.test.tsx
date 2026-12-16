@@ -1,17 +1,19 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { AnalysisProvider } from '@/hooks/AnalysisProvider'
 import { routes } from '@/routes'
-import { analyzeSource } from '@/services/api'
+import { analyzeSource, fetchRuleCatalog } from '@/services/api'
 import { mockResults, mockRuleCatalog } from '@/services/mocks'
 
 vi.mock('@/services/api', async (original) => ({
   ...(await original<typeof import('@/services/api')>()),
   analyzeSource: vi.fn(),
+  fetchRuleCatalog: vi.fn(),
 }))
 
 afterEach(cleanup)
+beforeEach(() => vi.mocked(fetchRuleCatalog).mockResolvedValue({ ok: true, catalog: mockRuleCatalog }))
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -39,11 +41,11 @@ test('unknown paths redirect to the editor', () => {
   expect(router.state.location.pathname).toBe('/')
 })
 
-test('nav links move between pages', () => {
+test('nav links move between pages', async () => {
   const router = renderAt('/')
   fireEvent.click(screen.getByRole('link', { name: 'Rules' }))
   expect(router.state.location.pathname).toBe('/rules')
-  expect(screen.getAllByRole('row')).toHaveLength(mockRuleCatalog.rules.length + 1)
+  expect(await screen.findAllByRole('row')).toHaveLength(mockRuleCatalog.rules.length + 1)
 })
 
 test('an analysis result shows on the dashboard and reports page', async () => {
