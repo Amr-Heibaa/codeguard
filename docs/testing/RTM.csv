@@ -17,7 +17,7 @@ FR-015,Functional,Detect incorrect variable types,CG-25;CG-30,TC-013;TC-014,UNIT
 FR-016,Functional,Detect unsafe type conversions,CG-26;CG-30,TC-015;TC-016,UNIT-TESTED,"CG-26: UnsafeConversionRule (VAR-05) with UnsafeConversionRuleTest, 8 unit tests: narrowing primitive casts, constants that fit, widening/identity safe, unchecked casts to parameterized types and type variables, checked casts safe, unknown source types skipped, malformed source skipped. System cases in CG-30/CG-40."
 FR-017,Functional,Detect incorrect conditional expressions,CG-33;CG-40,TC-017;TC-018,PLANNED,
 FR-018,Functional,Detect dead or unreachable code,CG-33;CG-40,TC-019;TC-020,PLANNED,
-FR-019,Functional,Detect empty conditional branches,CG-34;CG-40,TC-021;TC-022,PLANNED,
+FR-019,Functional,Detect empty conditional branches,CG-34;CG-40,TC-021;TC-022,UNIT-TESTED,"CG-34: EmptyBranchRule (LOG-03) with EmptyBranchRuleTest, 51 unit tests: empty, comment-only and semicolon-only if/else, populated branches, else-if, nested and dangling else, other empty constructs, branch location, suggestions, malformed input. System cases TC-021/022 remain for CG-40."
 FR-020,Functional,Detect potential infinite loops,CG-35;CG-40,TC-023;TC-024,PLANNED,
 FR-021,Functional,Detect missing return statements,CG-36;CG-40,TC-025;TC-026,PLANNED,
 FR-022,Functional,Detect suspicious loop conditions,CG-35;CG-40,TC-027;TC-028,PLANNED,
@@ -67,7 +67,7 @@ CHK-08,Official checklist,Incorrect variable types,CG-25;CG-30,TC-013;TC-014,PLA
 CHK-09,Official checklist,Unsafe type conversions,CG-26;CG-30,TC-015;TC-016,PLANNED,
 CHK-10,Official checklist,Incorrect conditional expressions,CG-33;CG-40,TC-017;TC-018,PLANNED,
 CHK-11,Official checklist,Dead code,CG-33;CG-40,TC-019;TC-020,PLANNED,
-CHK-12,Official checklist,Empty conditional branches,CG-34;CG-40,TC-021;TC-022,PLANNED,
+CHK-12,Official checklist,Empty conditional branches,CG-34;CG-40,TC-021;TC-022,UNIT-TESTED,"CG-34 LOG-03 independent unit coverage of empty and comment-only if/else."
 CHK-13,Official checklist,Detectable infinite loops,CG-35;CG-40,TC-023;TC-024,PLANNED,
 CHK-14,Official checklist,Missing return statements,CG-36;CG-40,TC-025;TC-026,PLANNED,
 CHK-15,Official checklist,Incorrect loop conditions,CG-35;CG-40,TC-027;TC-028,PLANNED,
