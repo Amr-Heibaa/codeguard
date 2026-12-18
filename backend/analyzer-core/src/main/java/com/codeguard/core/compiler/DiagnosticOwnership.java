@@ -36,6 +36,7 @@ public final class DiagnosticOwnership {
             Map.entry("compiler.err.cant.resolve.location", "VAR-02"),
             Map.entry("compiler.err.var.might.not.have.been.initialized", "VAR-03"),
             Map.entry("compiler.err.prob.found.req", "VAR-04"),
+            Map.entry("compiler.err.incomparable.types", "LOG-01"),
             Map.entry("compiler.err.unreachable.stmt", "LOG-02"),
             Map.entry("compiler.err.missing.ret.stmt", "LOG-05"));
 
