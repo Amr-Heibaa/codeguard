@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { CodeEditor, type CodeEditorHandle } from '@/components/CodeEditor'
 import { PageHeader } from '@/components/PageHeader'
 import { SeverityBadge, StatusBadge } from '@/components/StatusBadges'
@@ -9,7 +9,7 @@ import { useAnalysis } from '@/hooks/analysis-context'
 import { toMarkers } from '@/lib/markers'
 import { countLines, readJavaFile, utf8Bytes, validateFileName, validateSource } from '@/lib/source-input'
 import { SAMPLE_FILE_NAME, SAMPLE_SOURCE } from '@/services/sample'
-import { MAX_SOURCE_BYTES, MAX_SOURCE_LINES } from '@/types/contract'
+import { MAX_SOURCE_BYTES, MAX_SOURCE_LINES, type SourceLocation } from '@/types/contract'
 
 export function EditorPage() {
   const { fileName, sourceCode, setFileName, setSourceCode, result, pending, error, analyze } = useAnalysis()
@@ -17,6 +17,9 @@ export function EditorPage() {
   const editorRef = useRef<CodeEditorHandle>(null)
   const markers = useMemo(() => toMarkers(result?.defects ?? []), [result])
   const [uploadError, setUploadError] = useState<string | null>(null)
+  // "Show in editor" on the dashboard (CG-38) navigates here with the finding's location; only while its result is current.
+  const navigationState = useLocation().state as { reveal?: SourceLocation } | null
+  const reveal = result ? navigationState?.reveal : undefined
 
   const fileNameError = validateFileName(fileName)
   const sourceError = sourceCode.length > 0 ? validateSource(sourceCode) : null
@@ -89,7 +92,7 @@ export function EditorPage() {
           </p>
         )}
 
-        <CodeEditor ref={editorRef} value={sourceCode} onChange={setSourceCode} markers={markers} />
+        <CodeEditor ref={editorRef} value={sourceCode} onChange={setSourceCode} markers={markers} reveal={reveal} />
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="text-muted-foreground" data-testid="source-size">
