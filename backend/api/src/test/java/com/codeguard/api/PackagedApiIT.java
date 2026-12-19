@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.codeguard.core.contract.AnalysisRequest;
 import com.codeguard.core.contract.AnalysisResult;
+import com.codeguard.core.contract.AnalysisStatus;
 import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.Defect;
 import com.codeguard.core.contract.Limitation;
@@ -136,11 +137,35 @@ class PackagedApiIT {
                 assertThat(rest.ruleStatuses()).as(name).isEqualTo(local.ruleStatuses());
                 assertThat(findings(rest)).as(name).isEqualTo(findings(local));
                 assertThat(rest.summary()).as(name).isEqualTo(Summary.of(rest.defects()));
+                assertThat(rest.summary().totalDefects()).as(name).isEqualTo(rest.defects().size());
+                assertThat(rest.defects()).as(name + " dedup").extracting(d -> d.ruleId() + "@" + d.location()).doesNotHaveDuplicates();
                 if (file.getParent().endsWith("valid")) assertThat(rest.defects()).as(name).isEmpty();
                 rest.defects().forEach(d -> fired.add(d.ruleId()));
             }
         }
         assertThat(fired).containsExactlyInAnyOrderElementsOf(RuleCatalog.V1.stream().map(RuleInfo::id).toList());
+    }
+
+    /** COMPLETE, PARTIAL and FAILED through the real worker; README "Limits": very deep nesting fails both stages. */
+    @Test
+    void overallStatusesAndSizeLimitEndToEnd() throws Exception {
+        assertThat(result("class A {}").status()).isEqualTo(AnalysisStatus.COMPLETE);
+        AnalysisResult partial = result("class A { int x = 1 }");
+        assertThat(partial.status()).isEqualTo(AnalysisStatus.PARTIAL);
+        assertThat(partial.limitations()).extracting(Limitation::code).contains("SEMANTIC_ANALYSIS_SKIPPED", "RULES_SKIPPED");
+        AnalysisResult failed = result("class A { int x = " + "(".repeat(20_000) + "1" + ")".repeat(20_000) + "; }");
+        assertThat(failed.status()).isEqualTo(AnalysisStatus.FAILED);
+        assertThat(failed.defects()).isEmpty();
+        assertThat(failed.summary().totalDefects()).isZero();
+        HttpResponse<String> tooLong = analyze("A.java", "x\n".repeat(5_001));
+        assertThat(tooLong.statusCode()).isEqualTo(413);
+        assertThat(JSON.readTree(tooLong.body()).get("code").asText()).isEqualTo("SOURCE_TOO_LARGE");
+    }
+
+    private AnalysisResult result(String source) throws Exception {
+        HttpResponse<String> response = analyze("A.java", source);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        return JSON.readValue(response.body(), AnalysisResult.class);
     }
 
     @Test
