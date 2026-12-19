@@ -6,8 +6,15 @@ import com.codeguard.core.contract.AnalysisRule;
 import com.codeguard.core.contract.RuleCatalog;
 import com.codeguard.core.contract.RuleCatalogResponse;
 import com.codeguard.core.contract.RuleInfo;
+import com.codeguard.core.rules.ConditionalExpressionRule;
+import com.codeguard.core.rules.DeadCodeRule;
+import com.codeguard.core.rules.DivisionByZeroRule;
 import com.codeguard.core.rules.DuplicateCodeRule;
+import com.codeguard.core.rules.EmptyBranchRule;
+import com.codeguard.core.rules.InfiniteLoopRule;
+import com.codeguard.core.rules.LoopConditionRule;
 import com.codeguard.core.rules.MethodLengthRule;
+import com.codeguard.core.rules.MissingReturnRule;
 import com.codeguard.core.rules.NestingDepthRule;
 import com.codeguard.core.rules.ParameterCountRule;
 import com.codeguard.core.rules.UnsafeConversionRule;
@@ -42,7 +49,9 @@ public final class RuleRegistry {
                         VariableRules.all(),
                         List.<AnalysisRule>of(new UnusedVariableRule(), new UnsafeConversionRule(),
                                 new DuplicateCodeRule(), new NestingDepthRule(), new MethodLengthRule(),
-                                new ParameterCountRule()))
+                                new ParameterCountRule(), new EmptyBranchRule(), new InfiniteLoopRule(),
+                                new LoopConditionRule(), new ConditionalExpressionRule(), new DeadCodeRule(),
+                                new MissingReturnRule(), new DivisionByZeroRule()))
                 .flatMap(List::stream).toList());
     }
 
