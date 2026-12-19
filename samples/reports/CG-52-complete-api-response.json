@@ -1,0 +1,53 @@
+{
+  "analysisId": "23802c32-83d6-42c3-991f-cd885843f52b",
+  "fileName": "TooManyParameters.java",
+  "status": "COMPLETE",
+  "analyzedAt": "2026-12-19T15:29:52.920557500Z",
+  "durationMs": 626,
+  "summary": {
+    "totalDefects": 1,
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 0,
+    "byCategory": { "SYNTAX": 0, "VARIABLE": 0, "LOGIC": 0, "QUALITY": 1 }
+  },
+  "defects": [
+    {
+      "id": "defect-1",
+      "ruleId": "QUAL-06",
+      "category": "QUALITY",
+      "severity": "MEDIUM",
+      "confidence": "DEFINITE",
+      "title": "Method 'sample' has too many parameters",
+      "description": "Method 'sample' declares 6 parameters; the limit is 5.",
+      "fileName": "TooManyParameters.java",
+      "location": { "startLine": 2, "startColumn": 9, "endLine": 2, "endColumn": 15 },
+      "suggestedFix": "Group related parameters into one object, or split the work into smaller methods."
+    }
+  ],
+  "limitations": [],
+  "ruleStatuses": [
+    { "ruleId": "SYN-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "SYN-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "SYN-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "VAR-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-06", "status": "EXECUTED", "reason": null },
+    { "ruleId": "LOG-07", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-01", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-02", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-03", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-04", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-05", "status": "EXECUTED", "reason": null },
+    { "ruleId": "QUAL-06", "status": "EXECUTED", "reason": null }
+  ]
+}

@@ -81,5 +81,5 @@ Exit: every TC executed or explicitly marked SKIPPED/NOT RUN with a reason; all 
 
 - Each executed case records: test ID, date, commit, environment, command or UI steps, expected, actual, status (PASS, FAIL, SKIPPED, NOT RUN), evidence link (CI run, sanitized log, screenshot path) and defect key.
 - A failure gets a Jira bug with the test ID in its summary; the retest links the fixing PR.
-- Status words in RTM.csv: `PLANNED` (no automated evidence), `UNIT-TESTED` (unit or engine-level evidence in CI), `PASSED`/`FAILED` (CG-40 system execution).
+- Status words in RTM.csv and TEST_CASES.csv: `PLANNED`/`NOT RUN` (no executed evidence), `UNIT-TESTED` (unit or engine-level evidence), `INTEGRATION-TESTED` (automated component integration such as a packaged API/worker or frontend export test), and `PASSED`/`FAILED` only for CG-40 system execution on the release candidate. Integration evidence does not claim a system-test verdict.
 - No fabricated results, screenshots or timings; synthetic fixtures only; no real submitted source in evidence. The report template is [TEST_EXECUTION_TEMPLATE.md](TEST_EXECUTION_TEMPLATE.md).
