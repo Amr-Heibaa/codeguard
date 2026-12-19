@@ -27,26 +27,19 @@ interface CodeEditorProps {
   value: string
   onChange: (value: string) => void
   markers?: EditorMarker[]
+  /** Revealed once the editor is ready, e.g. when arriving from the dashboard's "Show in editor" (CG-38). */
+  reveal?: SourceLocation
   ref?: Ref<CodeEditorHandle>
 }
 
-export function CodeEditor({ value, onChange, markers = [], ref }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, markers = [], reveal, ref }: CodeEditorProps) {
   const [editor, setEditor] = useState<monaco.editor.IStandaloneCodeEditor | null>(null)
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      revealLocation: (location) => {
-        if (!editor) return
-        const r = toRange(location)
-        const range = new monaco.Range(r.startLineNumber, r.startColumn, r.endLineNumber, r.endColumn)
-        editor.setSelection(range)
-        editor.revealRangeInCenter(range)
-        editor.focus()
-      },
-    }),
-    [editor],
-  )
+  useImperativeHandle(ref, () => ({ revealLocation: (location) => editor && revealIn(editor, location) }), [editor])
+
+  useEffect(() => {
+    if (editor && reveal) revealIn(editor, reveal)
+  }, [editor, reveal])
 
   useEffect(() => {
     const model = editor?.getModel()
@@ -77,4 +70,12 @@ export function CodeEditor({ value, onChange, markers = [], ref }: CodeEditorPro
       />
     </div>
   )
+}
+
+function revealIn(editor: monaco.editor.IStandaloneCodeEditor, location: SourceLocation) {
+  const r = toRange(location)
+  const range = new monaco.Range(r.startLineNumber, r.startColumn, r.endLineNumber, r.endColumn)
+  editor.setSelection(range)
+  editor.revealRangeInCenter(range)
+  editor.focus()
 }

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { AnalysisStatusPanel } from '@/components/AnalysisStatusPanel'
+import { DefectDetails } from '@/components/DefectDetails'
 import { PageHeader } from '@/components/PageHeader'
-import { ConfidenceBadge, SeverityBadge, SeverityBar, StatusBadge } from '@/components/StatusBadges'
+import { ConfidenceBadge, SeverityBadge, SeverityBar } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useAnalysis } from '@/hooks/analysis-context'
@@ -39,9 +41,13 @@ export function DashboardPage() {
 
 function ResultDashboard({ result }: { result: AnalysisResult }) {
   const [filters, setFilters] = useState<DefectFilters>(NO_FILTERS)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const navigate = useNavigate()
   const all = useMemo(() => facets(result.defects), [result])
   const shown = useMemo(() => filterDefects(result.defects, filters), [result, filters])
   const { summary } = result
+  // Details follow the filters: a finding that is filtered out is no longer selected.
+  const selected = shown.find((d) => d.id === selectedId) ?? null
 
   return (
     <div className="space-y-4">
@@ -49,12 +55,12 @@ function ResultDashboard({ result }: { result: AnalysisResult }) {
         <section aria-label="Summary" className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium">{result.fileName}</span>
-            <StatusBadge status={result.status} />
             <span data-testid="total">
               {summary.totalDefects} finding{summary.totalDefects === 1 ? '' : 's'}
             </span>
           </div>
           <SeverityChart counts={{ CRITICAL: summary.critical, HIGH: summary.high, MEDIUM: summary.medium, LOW: summary.low }} total={summary.totalDefects} />
+          <AnalysisStatusPanel result={result} />
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="By category">
             {CATEGORIES.map((c) => (
               <div key={c} className="rounded-md border px-3 py-2">
@@ -109,6 +115,7 @@ function ResultDashboard({ result }: { result: AnalysisResult }) {
         </section>
       </Card>
 
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
       <Card className="space-y-3">
         <section aria-label="Findings" className="space-y-3">
           <p className="text-sm text-muted-foreground" role="status" data-testid="shown">
@@ -121,18 +128,31 @@ function ResultDashboard({ result }: { result: AnalysisResult }) {
           ) : (
             <ul className="divide-y rounded-md border text-sm">
               {shown.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                  <SeverityBadge severity={d.severity} />
-                  <ConfidenceBadge confidence={d.confidence} />
-                  <span className="font-mono text-xs">{d.ruleId}</span>
-                  <span className="flex-1">{d.title}</span>
-                  <span className="text-muted-foreground">{formatLocation(d.location)}</span>
+                <li key={d.id}>
+                  <button type="button" aria-pressed={d.id === selected?.id} onClick={() => setSelectedId(d.id)}
+                    className={`flex w-full flex-wrap items-center gap-2 px-3 py-2 text-left focus-visible:ring-[3px] focus-visible:outline-none ${d.id === selected?.id ? 'bg-muted' : 'hover:bg-muted/60'}`}>
+                    <SeverityBadge severity={d.severity} />
+                    <ConfidenceBadge confidence={d.confidence} />
+                    <span className="font-mono text-xs">{d.ruleId}</span>
+                    <span className="flex-1">{d.title}</span>
+                    <span className="text-muted-foreground">{formatLocation(d.location)}</span>
+                  </button>
                 </li>
               ))}
             </ul>
           )}
         </section>
       </Card>
+      <Card>
+        <section aria-label="Finding details">
+          {selected ? (
+            <DefectDetails defect={selected} onShowInEditor={(location) => void navigate('/', { state: { reveal: location } })} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Select a finding to see its details and suggested fix.</p>
+          )}
+        </section>
+      </Card>
+      </div>
     </div>
   )
 }

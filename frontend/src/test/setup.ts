@@ -11,11 +11,13 @@ vi.mock('@/components/CodeEditor', () => ({
     value,
     onChange,
     markers = [],
+    reveal,
     ref,
   }: {
     value: string
     onChange: (value: string) => void
     markers?: EditorMarker[]
+    reveal?: SourceLocation
     ref?: Ref<{ revealLocation: (location: SourceLocation) => void }>
   }) => {
     const [revealed, setRevealed] = useState('')
@@ -26,7 +28,7 @@ vi.mock('@/components/CodeEditor', () => ({
       'aria-label': 'Java source',
       'data-testid': 'code-editor',
       'data-markers': markers.map((m) => `${m.code}@${m.startLineNumber}:${m.startColumn}`).join(' '),
-      'data-revealed': revealed,
+      'data-revealed': revealed || (reveal ? `${reveal.startLine}:${reveal.startColumn}` : ''),
       value,
       onChange: (e: { target: { value: string } }) => onChange(e.target.value),
     })
