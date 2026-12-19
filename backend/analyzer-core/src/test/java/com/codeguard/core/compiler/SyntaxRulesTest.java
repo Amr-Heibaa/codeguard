@@ -42,6 +42,7 @@ class SyntaxRulesTest {
         assertEquals("VAR-02", DiagnosticOwnership.ownerOf("compiler.err.cant.resolve.location").orElseThrow());
         assertEquals("VAR-03", DiagnosticOwnership.ownerOf("compiler.err.var.might.not.have.been.initialized").orElseThrow());
         assertEquals("VAR-04", DiagnosticOwnership.ownerOf("compiler.err.prob.found.req").orElseThrow());
+        assertEquals("LOG-01", DiagnosticOwnership.ownerOf("compiler.err.incomparable.types").orElseThrow());
         assertEquals("LOG-02", DiagnosticOwnership.ownerOf("compiler.err.unreachable.stmt").orElseThrow());
         assertEquals("LOG-05", DiagnosticOwnership.ownerOf("compiler.err.missing.ret.stmt").orElseThrow());
         assertTrue(DiagnosticOwnership.ownerOf("compiler.err.not.stmt").isEmpty());
