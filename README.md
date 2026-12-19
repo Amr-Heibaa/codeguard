@@ -10,7 +10,7 @@ CodeGuard analyzes one Java source file using static analysis, not execution. It
 
 1. Read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 2. Read [approved decisions](docs/decisions/DECISIONS.md), [specification](docs/SPECIFICATION.md), [assignment obligations](docs/requirements/ASSIGNMENT.md).
-3. Read [architecture](docs/architecture/ARCHITECTURE.md), [API contract v1](docs/architecture/API_CONTRACT.md), [rule catalog](docs/architecture/RULE_CATALOG.md). Contract v1 and rule IDs are frozen (CG-14); changes need a decision change.
+3. Read [architecture](docs/architecture/ARCHITECTURE.md), [API contract v1](docs/architecture/API_CONTRACT.md), [rule catalog](docs/architecture/RULE_CATALOG.md). Variable rules and the editor: [docs/guides/VARIABLE_ANALYSIS_AND_EDITOR.md](docs/guides/VARIABLE_ANALYSIS_AND_EDITOR.md). Contract v1 and rule IDs are frozen (CG-14); changes need a decision change.
 4. Find your Jira issue in [Backlog](docs/planning/BACKLOG.md), [Sprint 0](docs/planning/SPRINT_0.md), [Sprint 1](docs/planning/SPRINT_1.md) or [Sprint 2](docs/planning/SPRINT_2.md). Verify live Jira status, owner and dependencies privately. Do not work on another member's task uninvited.
 5. Read [CONTRIBUTING.md](CONTRIBUTING.md), [security](SECURITY.md), [test plan](docs/testing/TEST_PLAN.md) and [traceability](docs/testing/RTM.csv). Use a task branch; PR only to main after CI passes (approval recommended, not required).
 
@@ -25,7 +25,7 @@ codeguard/
     analyzer-core/         contract DTOs, javac, AST, 21 rules, engine
     analyzer-worker/       WorkerLauncher (used by api) + WorkerMain (child JVM)
   frontend/                React 19 + TypeScript + Vite, Monaco, four routes (frontend/README.md)
-  docs/                    specification, decisions, architecture (+ diagrams/), planning, testing, delivery
+  docs/                    specification, decisions, architecture (+ diagrams/), guides, planning, testing, delivery
   samples/                 synthetic Java inputs with exact expected findings (SampleFixturesTest)
   presentations/           Chapter 12 deliverables
   scripts/                 validate_baseline.py (planning artifacts)
