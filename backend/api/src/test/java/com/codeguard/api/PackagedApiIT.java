@@ -10,6 +10,7 @@ import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.Defect;
 import com.codeguard.core.contract.Limitation;
 import com.codeguard.core.contract.RuleCatalog;
+import com.codeguard.core.contract.RuleCatalogResponse;
 import com.codeguard.core.contract.RuleInfo;
 import com.codeguard.core.contract.Summary;
 import com.codeguard.core.engine.AnalysisEngine;
@@ -31,7 +32,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -101,6 +104,33 @@ class PackagedApiIT {
         assertThat(JSON.readTree(response.body())).isEqualTo(JSON.readTree(Files.readString(FIXTURES.resolve("rules.example.json"))));
     }
 
+    /** CG-52 / TC-054: the public catalog, frozen catalog and real worker registry have the same 21 rules. */
+    @Test
+    void registeredRulesMatchThePublishedCatalogAndFourThresholds() throws Exception {
+        HttpResponse<String> response = http.send(HttpRequest.newBuilder(uri("/api/v1/rules")).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        List<RuleInfo> published = JSON.readValue(response.body(), RuleCatalogResponse.class).rules();
+
+        assertThat(published).containsExactlyElementsOf(RuleCatalog.V1);
+        assertThat(published).extracting(RuleInfo::id).containsExactly(
+                "SYN-01", "SYN-02", "SYN-03",
+                "VAR-01", "VAR-02", "VAR-03", "VAR-04", "VAR-05",
+                "LOG-01", "LOG-02", "LOG-03", "LOG-04", "LOG-05", "LOG-06", "LOG-07",
+                "QUAL-01", "QUAL-02", "QUAL-03", "QUAL-04", "QUAL-05", "QUAL-06");
+        Map<String, String> thresholds = published.stream().filter(rule -> rule.threshold() != null)
+                .collect(Collectors.toMap(RuleInfo::id, RuleInfo::threshold, (left, right) -> left, LinkedHashMap::new));
+        assertThat(thresholds).hasSize(4)
+                .containsEntry("QUAL-01", ">= 30 tokens")
+                .containsEntry("QUAL-04", "> 3 levels")
+                .containsEntry("QUAL-05", "> 50 lines")
+                .containsEntry("QUAL-06", "> 5 parameters");
+
+        AnalysisResult actual = result("class CatalogProbe {}");
+        assertThat(actual.ruleStatuses()).extracting(status -> status.ruleId())
+                .containsExactlyElementsOf(published.stream().map(RuleInfo::id).toList());
+        assertThat(actual.ruleStatuses()).allMatch(status -> status.status().name().equals("EXECUTED"));
+    }
+
     @Test
     void realAnalysisReturnsAContractResultWithFindings() throws Exception {
         HttpResponse<String> response = analyze("A.java", "class A {\n    void m() {\n        int unused;\n        int y = \"text\";\n    }\n}\n");
@@ -163,7 +193,11 @@ class PackagedApiIT {
     }
 
     private AnalysisResult result(String source) throws Exception {
-        HttpResponse<String> response = analyze("A.java", source);
+        return result("A.java", source);
+    }
+
+    private AnalysisResult result(String fileName, String source) throws Exception {
+        HttpResponse<String> response = analyze(fileName, source);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         return JSON.readValue(response.body(), AnalysisResult.class);
     }
@@ -184,6 +218,62 @@ class PackagedApiIT {
         assertThat(result.defects()).extracting(Defect::category).contains(Category.VARIABLE, Category.LOGIC, Category.QUALITY);
         assertThat(result.defects()).extracting(Defect::ruleId).contains("VAR-01", "VAR-02", "LOG-03", "LOG-07", "QUAL-03");
         assertThat(result.ruleStatuses()).hasSameSizeAs(RuleCatalog.V1);
+    }
+
+    /** CG-52 / TC-031..036: positive and negative QUAL-01..03 cases through HTTP and the real worker. */
+    @Test
+    void duplicateDocumentationAndNamingCasesRunThroughTheRealApi() throws Exception {
+        assertRule("QUAL-01", result("DuplicateBoundary.java", duplicateSource(30)), true);
+        assertRule("QUAL-01", result("DuplicateBoundary.java", duplicateSource(29)), false);
+
+        assertRule("QUAL-02", result("MissingDocs.java", "public class MissingDocs { public void run() {} }"), true);
+        assertRule("QUAL-02", result("Documented.java", "/** Type docs. */ public class Documented { /** Method docs. */ public void run() {} }"), false);
+
+        assertRule("QUAL-03", result("bad_name.java", "class bad_name { void BadMethod() { int BadVariable = 0; } }"), true);
+        assertRule("QUAL-03", result("GoodName.java", "class GoodName { void goodMethod() { int goodVariable = 0; } }"), false);
+    }
+
+    /** CG-52 / TC-037..042 and TC-057..060: D-047/D-059 boundaries through REST. */
+    @Test
+    void maintainabilityThresholdBoundariesRunThroughTheRealApi() throws Exception {
+        assertRule("QUAL-01", result("DuplicateBoundary.java", duplicateSource(29)), false);
+        assertRule("QUAL-01", result("DuplicateBoundary.java", duplicateSource(30)), true);
+
+        assertRule("QUAL-05", result("MethodBoundary.java", methodLines(50)), false);
+        assertRule("QUAL-05", result("MethodBoundary.java", methodLines(51)), true);
+
+        assertRule("QUAL-06", result("ParameterBoundary.java", parameters(5)), false);
+        assertRule("QUAL-06", result("ParameterBoundary.java", parameters(6)), true);
+
+        assertRule("QUAL-04", result("NestingBoundary.java", nesting(3)), false);
+        assertRule("QUAL-04", result("NestingBoundary.java", nesting(4)), true);
+    }
+
+    private static void assertRule(String ruleId, AnalysisResult result, boolean expected) {
+        assertThat(result.ruleStatuses()).filteredOn(status -> status.ruleId().equals(ruleId))
+                .singleElement().matches(status -> status.status().name().equals("EXECUTED"));
+        if (expected) assertThat(result.defects()).extracting(Defect::ruleId).contains(ruleId);
+        else assertThat(result.defects()).extracting(Defect::ruleId).doesNotContain(ruleId);
+    }
+
+    private static String duplicateSource(int tokens) {
+        String block = (tokens % 2 == 1 ? "-" : "") + java.util.stream.IntStream.rangeClosed(1, tokens / 2)
+                .mapToObj(i -> i + ",").collect(Collectors.joining());
+        return "class DuplicateBoundary { int[] values = {\n" + block + "\n901,\n" + block + "\n902\n}; }";
+    }
+
+    private static String methodLines(int count) {
+        return "class MethodBoundary { int value; void run() {\n" + "value++;\n".repeat(count) + "} }";
+    }
+
+    private static String parameters(int count) {
+        String declarations = java.util.stream.IntStream.range(0, count).mapToObj(i -> "int p" + i).collect(Collectors.joining(", "));
+        return "class ParameterBoundary { void run(" + declarations + ") {} }";
+    }
+
+    private static String nesting(int depth) {
+        return "class NestingBoundary { int value; void run() { " + "if (value > 0) { ".repeat(depth)
+                + "value++;" + " }".repeat(depth) + " } }";
     }
 
     private static Set<String> findings(AnalysisResult result) {
