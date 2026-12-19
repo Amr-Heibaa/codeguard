@@ -30,7 +30,7 @@ Invoke only when the trigger applies; read only the referenced files.
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
 | Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); no direct/force push; never merge autonomously |
-| Architecture questions | `graphify` if `graphify-out/` exists, else `docs/architecture/` |
+| Architecture questions or diagram/README edits (CG-20) | `graphify` if `graphify-out/` exists, else `docs/architecture/ARCHITECTURE.md`; diagrams = `docs/architecture/diagrams/*.mmd` (source) + `.svg` (export, regenerate with its "Editing the diagrams" command); describe only what is on `main` |
 
 Attribution: commits/PRs use the plain-text AI-assistance line set in `.claude/settings.json` (`attribution`), not an AI `Co-Authored-By` trailer; author = the human member's own GitHub-linked identity; keep genuine human co-author trailers; never rewrite history. See CONTRIBUTING.md "Commit authorship and AI-use disclosure".
 

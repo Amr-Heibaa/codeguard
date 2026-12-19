@@ -46,6 +46,18 @@ describe('validateSource', () => {
     expect(validateSource('x\n'.repeat(MAX_SOURCE_LINES + 1))).toMatch(/5,000 lines/)
   })
 
+  // CG-30 / TC-045: same boundary as the server (VariableWorkspaceIT.lineLimitBoundary), with and without a final terminator.
+  test.each([
+    ['LF', '\n'],
+    ['CRLF', '\r\n'],
+    ['CR', '\r'],
+  ])('line limit boundary with %s', (_name, eol) => {
+    expect(validateSource('x' + eol.repeat(MAX_SOURCE_LINES - 1))).toBeNull()
+    expect(validateSource('x' + eol.repeat(MAX_SOURCE_LINES))).toBeNull()
+    expect(validateSource('x' + eol.repeat(MAX_SOURCE_LINES) + 'x')).toMatch(/5,000 lines/)
+    expect(validateSource('x' + eol.repeat(MAX_SOURCE_LINES + 1))).toMatch(/5,000 lines/)
+  })
+
   test('ordinary Java is valid', () => {
     expect(validateSource('class A {}\n')).toBeNull()
   })

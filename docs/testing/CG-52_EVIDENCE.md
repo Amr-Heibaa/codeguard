@@ -7,7 +7,7 @@ Status: **automated integration evidence only; not a CG-40 system-test verdict**
 - Jira key / planning ID: CG-52 / T40 — Maintainability & Report Integration Tests
 - Owner / reviewer: M4 / M2 (local public-safe snapshot; live Jira access was unavailable, so current Jira status and assignment are unverified)
 - Due date: 2026-12-18
-- Branch: `feature/cg-52-integration-tests`, based on `origin/main` commit `e61e0e700074f67a965081fdda9c7e756d287f09`
+- Branch: `feature/cg-52-integration-tests`, originally based on `origin/main` commit `e61e0e700074f67a965081fdda9c7e756d287f09`, then merged with current `origin/main` commit `1c5a9a9` after PR creation
 - Blockers merged to `main`: CG-19 [PR #36](https://github.com/Amr-Heibaa/codeguard/pull/36), CG-46 [PR #28](https://github.com/Amr-Heibaa/codeguard/pull/28), CG-48 [PR #27](https://github.com/Amr-Heibaa/codeguard/pull/27). Their live Jira `Done` status was not independently accessible in this environment.
 - Frozen API/rule contracts and D-047/D-059 thresholds are unchanged.
 
@@ -24,10 +24,10 @@ Status: **automated integration evidence only; not a CG-40 system-test verdict**
 
 | Scope | Command | Result |
 |---|---|---|
-| Backend, including real packaged API/worker | `backend\mvnw.cmd -B -ntp verify` with Temurin 21 | Exit 0, BUILD SUCCESS: analyzer-core 495, worker 14, API unit/recovery 43, `PackagedApiIT` 16; 0 failures/errors/skips |
+| Backend, including real packaged API/worker | `backend\mvnw.cmd -B -ntp verify` with Temurin 21 | Post-merge exit 0, BUILD SUCCESS: analyzer-core 495, worker 14, API unit/recovery 43, `PackagedApiIT` 16 and CG-30 `VariableWorkspaceIT` 24; 0 failures/errors/skips |
 | Focused report integration | `npm test -- --run src/lib/report.test.ts src/pages/ReportsPage.test.tsx` | Exit 0, 2 files / 43 tests passed |
 | Frontend lint | `npm run lint` | Exit 0 |
-| Full frontend tests | `npm test` | Exit 0, 15 files / 175 tests passed |
+| Full frontend tests | `npm test` | Post-merge exit 0, 15 files / 178 tests passed |
 | Frontend production build | `npm run build` | Exit 0; existing >500 kB chunk warning remains |
 | Planning/trace validation | `python scripts/validate_baseline.py` | Exit 0, PASS: 60 decisions, 40 tasks, 70 links, 138 SP, 79 RTM rows, 64 test cases |
 
@@ -67,6 +67,7 @@ These rows are `INTEGRATION-TESTED`. CG-40 must still execute the release candid
 - Initial Maven test compilation failed at the enforcer because the shell inherited JDK 17.0.21. Retest with the installed Temurin 21.0.13.1 passed; no enforcer or POM change was made.
 - `py -3 scripts/validate_baseline.py` could not run because the Windows `py` launcher is absent. The same script passed with installed `python` 3.10.0.
 - The first one-time fixture capture used the same file for `Start-Process` stdout and stderr, which PowerShell rejects; separate logs corrected it. The first HTML generator path used a non-file `import.meta.url` under Vitest; resolving from `process.cwd()` corrected it. The generator was removed after the committed fixtures were produced.
+- After the draft PR opened, `main` advanced with CG-20 and CG-30. Merging `origin/main` produced one RTM conflict; the resolution retained CG-30's re-analysis evidence and CG-52's `INTEGRATION-TESTED` report evidence. The complete Maven, frontend and baseline gates above were rerun after that merge.
 - No reproducible product defect was found by CG-52, so there is no defect key or fix retest to link. Failures above were environment/fixture-generation issues, not suppressed application failures.
 
 ## Limitations and handoff
