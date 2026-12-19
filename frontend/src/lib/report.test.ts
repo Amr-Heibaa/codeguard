@@ -2,6 +2,10 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { mockResults } from '@/services/mocks'
 import type { AnalysisResult } from '@/types/contract'
 import sampleExport from '../../../samples/reports/Example-codeguard-report.json'
+import actualComplete from '../../../samples/reports/CG-52-complete-api-response.json'
+import actualPartial from '../../../samples/reports/CG-52-partial-api-response.json'
+import actualCompleteHtml from '../../../samples/reports/CG-52-complete-codeguard-report.html?raw'
+import actualPartialHtml from '../../../samples/reports/CG-52-partial-codeguard-report.html?raw'
 import {
   buildReport,
   downloadReport,
@@ -159,4 +163,54 @@ test('the synthetic JSON sample is a complete contract snapshot', () => {
   const result = sampleExport as AnalysisResult
   expect(result.ruleStatuses).toHaveLength(21)
   expect(JSON.parse(serializeReportJson(result))).toEqual(result)
+})
+
+const actualApiReports: [string, AnalysisResult, string][] = [
+  ['complete', actualComplete as AnalysisResult, actualCompleteHtml.replaceAll('\r\n', '\n')],
+  ['partial', actualPartial as AnalysisResult, actualPartialHtml.replaceAll('\r\n', '\n')],
+]
+
+test.each(actualApiReports)('CG-52 actual %s API response round-trips and reproduces its committed HTML export', (_, result, fixture) => {
+  expect(JSON.parse(serializeReportJson(result))).toEqual(result)
+  expect(renderReportHtml(result)).toBe(fixture)
+
+  const report = buildReport(result)
+  expect(report.metadata).toEqual(expect.arrayContaining([
+    { label: 'File', value: result.fileName },
+    { label: 'Analysis ID', value: result.analysisId },
+    { label: 'Duration', value: `${result.durationMs} ms` },
+  ]))
+  expect(report.findings.map(({ defect }) => defect)).toEqual(result.defects)
+  for (const limitation of result.limitations) expect(fixture).toContain(limitation.message)
+  for (const status of result.ruleStatuses) expect(fixture).toContain(status.ruleId)
+})
+
+test.each(actualApiReports)('CG-52 actual %s HTML fixture is standalone and offline-readable', (_, _result, fixture) => {
+  expect(fixture).toMatch(/^<!doctype html>/)
+  expect(fixture).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">`)
+  expect(fixture).not.toMatch(/<(?:script|iframe|object|embed)\b/i)
+  expect(fixture).not.toMatch(/\b(?:src|href)\s*=/i)
+  expect(fixture).not.toMatch(/https?:\/\//i)
+})
+
+test('CG-52 escapes script-like text, quotes and Unicode when applied to an actual API response', () => {
+  const hostile = `<script>alert("x" & 'مرحبا Ω')</script><img src=x onerror=x>`
+  const result = actualPartial as AnalysisResult
+  const html = renderReportHtml({
+    ...result,
+    fileName: hostile,
+    defects: result.defects.map((defect) => ({
+      ...defect,
+      title: hostile,
+      description: hostile,
+      suggestedFix: hostile,
+    })),
+    limitations: [{ code: hostile, message: hostile }],
+    ruleStatuses: [{ ruleId: hostile as never, status: 'FAILED', reason: hostile }],
+  })
+
+  expect(html).not.toContain('<script>')
+  expect(html).not.toContain('<img')
+  expect(html).toContain('&lt;script&gt;alert(&quot;x&quot; &amp; &#39;مرحبا Ω&#39;)&lt;/script&gt;')
+  expect(html).toContain('مرحبا Ω')
 })

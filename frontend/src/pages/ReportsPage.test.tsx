@@ -8,6 +8,8 @@ import { analyzeSource, type AnalyzeOutcome } from '@/services/api'
 import { mockResults } from '@/services/mocks'
 import type { AnalysisResult } from '@/types/contract'
 import engineResults from '../../../docs/architecture/fixtures/engine-results.example.json'
+import actualComplete from '../../../samples/reports/CG-52-complete-api-response.json'
+import actualPartial from '../../../samples/reports/CG-52-partial-api-response.json'
 import { formatDuration, formatLocation, formatTimestamp } from '@/lib/report'
 import { ReportsPage } from './ReportsPage'
 
@@ -15,6 +17,8 @@ import { ReportsPage } from './ReportsPage'
 const results: [string, AnalysisResult][] = [
   ...Object.entries(mockResults),
   ...engineResults.cases.map((c): [string, AnalysisResult] => [`engine ${c.name}`, c.result as AnalysisResult]),
+  ['actual API complete', actualComplete as AnalysisResult],
+  ['actual API partial', actualPartial as AnalysisResult],
 ]
 
 vi.mock('@/services/api', async (original) => ({
@@ -110,12 +114,13 @@ test.each([
   ['source code', () => state.setSourceCode('class Edited {}')],
   ['file name', () => state.setFileName('Edited.java')],
 ])('changing the %s removes the report', (_, edit) => {
-  renderReport(mockResults.partial)
-  expect(region('Overview').getByText(mockResults.partial.analysisId)).toBeDefined()
+  const actual = actualComplete as AnalysisResult
+  renderReport(actual)
+  expect(region('Overview').getByText(actual.analysisId)).toBeDefined()
   act(edit)
   expect(screen.getByText(/No current result/)).toBeDefined()
   expect(screen.queryByRole('region', { name: 'Overview' })).toBeNull()
-  expect(screen.queryByText(mockResults.partial.analysisId)).toBeNull()
+  expect(screen.queryByText(actual.analysisId)).toBeNull()
   expect((screen.getByRole('button', { name: 'Download HTML' }) as HTMLButtonElement).disabled).toBe(true)
   expect((screen.getByRole('button', { name: 'Download JSON' }) as HTMLButtonElement).disabled).toBe(true)
 })
