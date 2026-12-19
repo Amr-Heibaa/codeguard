@@ -36,7 +36,7 @@ class AnalysisEngineTest {
     private static final String VALID = "class A {\n    int twice(int x) {\n        return x * 2;\n    }\n}\n";
     private static final String SYNTAX_ERROR = "class A {\n    void m() {\n        int x = 1\n    }\n}\n";
     private static final Set<String> COMPILER_OWNED =
-            Set.of("SYN-01", "SYN-02", "SYN-03", "VAR-02", "VAR-03", "VAR-04", "LOG-02", "LOG-05");
+            Set.of("SYN-01", "SYN-02", "SYN-03", "VAR-02", "VAR-03", "VAR-04", "LOG-01", "LOG-02", "LOG-05");
 
     /** Every catalog rule as an empty stub, with the given ones replacing theirs. */
     private static RuleRegistry allRules(AnalysisRule... overrides) {

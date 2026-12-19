@@ -26,7 +26,7 @@ The compiler and AST stages fail independently. Each rule gets exactly one `rule
 |---|---|---|
 | Not in the registry | that rule | `SKIPPED` "not implemented yet" |
 | Compiler stage threw | all owners in `DiagnosticOwnership.TABLE` | `SKIPPED` |
-| Syntax errors (`SEMANTIC_ANALYSIS_SKIPPED`) | VAR-02..04, LOG-02, LOG-05; SYN-* still run | `SKIPPED` |
+| Syntax errors (`SEMANTIC_ANALYSIS_SKIPPED`) | VAR-02..04, LOG-01, LOG-02, LOG-05; SYN-* still run | `SKIPPED` |
 | Type or name error (`FLOW_ANALYSIS_SKIPPED`): javac never starts its flow pass, or stops it after the first top-level class with a flow error | VAR-03, LOG-02, LOG-05, unless the rule has a diagnostic to report | `SKIPPED` |
 | No AST (parse error or parser threw) | every rule not in the table | `SKIPPED` |
 | Rule threw `RuleSkippedException` | that rule | `SKIPPED` with its message |
