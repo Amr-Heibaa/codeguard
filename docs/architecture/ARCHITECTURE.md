@@ -1,53 +1,88 @@
-# System architecture — approved design baseline, implementation pending
+# System architecture
 
-D-007, D-033–D-050 govern. Layered modular monolith: local React SPA communicates JSON REST with one Spring Boot backend. A separate local JVM worker runs the analyzer-core library under supervision. This is not microservices, no network API between worker and backend, no database. The backend API process and worker are separate for resource control, not a complete sandbox.
+Describes the integrated system on `main` after CG-19 (PR #36, all 21 rules registered). D-007 and D-033–D-050 govern. Diagrams are in [`diagrams/`](diagrams/): each `.mmd` file is the editable Mermaid source and the `.svg` next to it is its export. Detail per area: [API contract v1](API_CONTRACT.md), [analysis engine](ANALYSIS_ENGINE.md), [compiler analyzer](COMPILER_ANALYZER.md), [AST interface](AST_INTERFACE.md), [rule catalog](RULE_CATALOG.md), [api](../../backend/api/README.md), [worker](../../backend/analyzer-worker/README.md), [frontend](../../frontend/README.md).
 
-```mermaid
-flowchart TD
-  U[User: local browser] --> F[React / TypeScript / Monaco]
-  F <-->|REST JSON / localhost| A[Spring Boot API: controller, validation, service]
-  A <-->|Bounded local IPC| W[Isolated JVM worker]
-  W --> C[Compiler parse + analyze]
-  W --> P[Shared JavaParser AST + restricted symbol resolver]
-  C --> R[Rule registry and diagnostics mapping]
-  P --> R
-  R --> D[Dedup, summary, status and limitations]
-  D --> W
-  F --> E[Client-side HTML and JSON export]
+## System
+
+A layered modular monolith on one computer: a React single-page app talks JSON REST to one Spring Boot API; the API runs each analysis in a fresh local JVM worker that holds the analyzer-core library. Not microservices, no database, no login, no remote AI or network service, and submitted code is never executed.
+
+![System context](diagrams/system.svg)
+
+## Components
+
+![Components by module](diagrams/component.svg)
+
+| Module | Package / path | Main types | Responsibility |
+|---|---|---|---|
+| `backend/api` | `com.codeguard.api` | `AnalysisController`, `WorkerManager`, `ApiExceptionHandler`, `ContainerErrorController`, `ApiConfig` | `POST /api/v1/analyses`, `GET /api/v1/rules`; body cap and strict JSON; one analysis at a time (fail closed); worker outcome → HTTP status; loopback binding and CORS |
+| `backend/analyzer-worker` | `com.codeguard.worker` | `WorkerLauncher`, `WorkerMain` | Launcher (used by the API): fixed command, cleared environment, private temp dir, capped pipes, 10 s kill. Main (child JVM): read one request from stdin, re-validate, run the engine, write one response |
+| `backend/analyzer-core` | `com.codeguard.core.contract` | DTO records, `RequestValidator`, `RuleCatalog` | Frozen v1 contract (CG-14) shared by API and worker |
+| | `core.engine` | `AnalysisEngine`, `RuleRegistry`, `DefectAggregator`, `SummaryGenerator` | javac once, one AST, every rule in catalog order; statuses, dedup, summary, limitations |
+| | `core.compiler` | `CompilerAnalyzer`, `DiagnosticOwnership`, `CompilerDiagnosticRule` | In-memory `JavacTask.parse()/analyze()`; maps javac codes to SYN-01..03 and VAR-02..04 |
+| | `core.ast` | `AstParser`, `SymbolResolver`, `SharedAnalysisContext`, `SourceLocations` | One JavaParser AST per request, JDK-only symbol resolution, 1-based UTF-16 locations |
+| | `core.rules` | 15 rule classes | AST rules for variables, logic and maintainability |
+| `frontend` | `src/` | pages, `AnalysisProvider`/`useAnalysis()`, `services/api.ts`, `lib/report.ts` | Four routes (`/`, `/dashboard`, `/rules`, `/reports`); one frozen result per input snapshot; local HTML/JSON export with escaped text |
+
+Dependency direction: api → worker (launcher) → core; core has no Spring or frontend dependency; the frontend uses the TypeScript copy of the contract (`frontend/src/types/contract.ts`), kept equal to the Java records by fixture parity tests.
+
+## Deployment
+
+![Local deployment](diagrams/deployment.svg)
+
+Three local processes: the Vite dev server (Node), the API (`java -jar`, JDK 21) and, during an analysis only, one worker JVM started by the API with the same `java`. The API binds to `127.0.0.1:8080` in code; CORS allows only the Vite origin on port 5173. The API jar needs `worker/lib/` beside it (both are built into `backend/api/target/` by `./mvnw package` or `verify`).
+
+## Trust boundaries
+
+![Trust boundaries](diagrams/trust-boundaries.svg)
+
+| Boundary | Enforced there |
+|---|---|
+| Browser | Client checks mirror `RequestValidator` (only for feedback; the API re-checks); results are dropped when the file name or source changes; exports escape all text |
+| API process | Loopback only; raw body over 6 × 128 KiB + 4 KiB → 413 before parsing; strict JSON, unknown fields → 400; `.java` basename, 128 KiB UTF-8, 5,000 lines; one analysis (429 otherwise); no source, stderr or exception text in responses or logs |
+| Worker process | Request only on stdin, never in arguments; empty environment; re-validation; javac with `--release 21 -proc:none -implicit:none`, never `generate()`; JDK-only resolution; 10 s kill, `-Xmx256m`, 4 MiB stdout and 64 KiB stderr caps |
+
+The worker boundary limits resources; it is **not a security sandbox** (same OS user, same file and network rights). Safety rests on never compiling to bytecode, loading or running submitted code. See [SECURITY.md](../../SECURITY.md).
+
+## Request flow
+
+![Analysis request flow](diagrams/request-flow.svg)
+
+1. The editor sends a frozen `{fileName, sourceCode}` snapshot to `POST /api/v1/analyses`.
+2. `AnalysisController` caps and parses the body and runs `RequestValidator` (400/413 on failure).
+3. `WorkerManager` takes the single permit (429 if busy or a previous worker is not confirmed dead) and calls `WorkerLauncher.run`.
+4. The launcher starts `java -cp worker/lib/* com.codeguard.worker.WorkerMain` with fixed flags and writes the request to stdin.
+5. The worker re-validates, then `AnalysisEngine` runs javac once and the AST parse once (each may fail on its own), runs the 21 rules, records each rule's status, deduplicates and summarizes.
+6. The response comes back on stdout. `OK` → 200 with `COMPLETE`, `PARTIAL` or `FAILED`; timeout → 504; any other failure → 500. The permit is released only when the worker process is dead.
+7. The UI shows the result only if the source and file name still match the request.
+
+`GET /api/v1/rules` does not start a worker: it returns `RuleRegistry.catalog()` from the API process.
+
+## Constraints
+
+| Constraint | Value | Where |
+|---|---|---|
+| Input | one `.java` file name, 128 KiB UTF-8, 5,000 lines | `RequestValidator` (API and worker), `src/lib/source-input.ts` |
+| Concurrency | one analysis, no queue | `WorkerManager` |
+| Deadline | worker killed at 10 s from launch | `WorkerLauncher.DEADLINE` |
+| Worker memory | 256 MiB Java heap (`-Xmx256m`), `-Xss2m` | `WorkerLauncher` |
+| Rule thresholds | duplicate code 30 tokens, nesting 3, method length 50, parameters 5 (D-047) | [RULE_CATALOG.md](RULE_CATALOG.md) |
+| Storage | none: no database, no files; source in memory only | — |
+
+## Known limitations
+
+- Process separation is not a sandbox; the heap cap is not a total memory cap, and CPU is bounded only by the 10 s deadline.
+- If the API process itself dies mid-analysis, the worker is no longer supervised; a normal analysis ends on its own, but a pathological one runs until its `java` process is ended by hand. A restarted API does not know about it.
+- Symbols are resolved against the submitted file and the JDK only; code that uses other libraries gets limitations or skipped checks, not guesses.
+- The supported way to serve the UI is `npm run dev` on port 5173. `vite preview` (port 4173) or other hosts are blocked by CORS; there is no production web deployment.
+- The API listens on IPv4 `127.0.0.1` only. Graceful shutdown is configured but not tested.
+- Performance: the worker benchmark measured about 1.8 s wall time for a 4,903-line file on Windows with the CG-18 engine and seven rules (see the worker README), not re-measured with all 21 rules. The formal 1,000-line / 5 s target is verified by the test plan, not here.
+
+## Editing the diagrams
+
+Edit the `.mmd` file (Mermaid; GitHub, VS Code and <https://mermaid.live> preview it), then regenerate its SVG with [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) 12.x (12.2.0 made the current exports), which is not a project dependency:
+
+```bash
+npx -p @mermaid-js/mermaid-cli@12 mmdc -i docs/architecture/diagrams/system.mmd -o docs/architecture/diagrams/system.svg -b white -c docs/architecture/diagrams/mermaid-config.json
 ```
 
-## Component responsibilities
-
-| Component | Module | Responsibility |
-|---|---|---|
-| AnalysisController | api | POST analysis, GET rules, input validation and error translation |
-| AnalysisService / WorkerManager | api | One request at a time, process lifecycle, deadline, cleanup and IPC |
-| AnalysisEngine | analyzer-core | Orchestrate compiler and parser independently, shared context, rule execution |
-| CompilerAnalyzer | analyzer-core | In-memory javac diagnostics, never generate or execute user code |
-| AstParser / SymbolResolver | analyzer-core | One Java 21 AST, tokens/ranges, restricted JDK and same source |
-| AnalysisRule / RuleRegistry | analyzer-core | Independent rules with prerequisites and metadata |
-| DefectAggregator / SummaryGenerator | analyzer-core | Stable dedup, sort, totals, statuses/limitations |
-| WorkerMain | analyzer-worker | Local process entry point, parse bounded request, invoke engine, serialize result |
-| Editor / Dashboard / Rules / Reports | frontend | Typed API, state, source highlight, filters, catalog, local export |
-
-Dependency direction: api consumes core contracts; worker depends on core; core must not depend on Spring API or frontend; frontend consumes frozen DTO schema, not Java classes. CG-13 pins packages/build plugins and establishes Maven modules; CG-14 freezes DTOs, ownership and worker protocol. Final package names proposed as `com.codeguard` (not frozen before CG-13). Do not introduce JPA, Redux, microservices, database, external AI or runtime execution.
-
-## Analysis lifecycle
-
-1. Validate single `.java` filename and source size/lines, reject unsafe inputs. One concurrent analysis; busy response rather than unbounded queue. Capture client snapshot.
-2. Launch isolated worker via fixed arguments and bounded JSON protocol. No shell, no user-code execution. Enforce hard 10s deadline and bounded resources. Compiler and AST stages run independently where possible.
-3. `JavacTask.parse()` and `.analyze()` with JDK-only configuration, `-proc:none`, no `.generate()`. AST parse once with JavaParser. Symbol resolution constrained to input file and standard JDK. Capture diagnostics; absence of external context is an explicit limitation.
-4. Execute eligible independent rules; record statuses, partial limitations; dedup overlaps by frozen ownership/source identity. Return deterministic findings, summary, confidence and actual locations where known.
-5. Map worker outcome to HTTP vs analysis status. UI presents results only for exact current input snapshot; source/name edit invalidates markers/export. Reports generated locally, escape text.
-
-## Frontend routes
-
-`/` Analyzer Workspace (M2); `/dashboard` (M3); `/rules` (M4); `/reports` (M4). Shared shell/hooks/context, no Redux. Use mock fixtures only during development; do not represent mock results as actual integration evidence. UI is English (working convention). Desktop-friendly and accessible controls, status/label not color alone.
-
-## Security and limits
-
-Localhost only. No arbitrary class loading/dependency downloads, no user source logging or storage, no annotation processors; 128 KiB UTF-8 and 5,000 lines (line-count edge cases frozen in CG-14), 10-second worker timeout, one concurrent analysis. 1,000-line / 5-second performance target is not proven. Worker process separation alone is not full sandboxing. See SECURITY.md.
-
-## Required diagrams and final documentation
-
-CG-20: architecture/component/deployment and reproducible README. CG-32: use case/user flow. CG-49: class/sequence/activity and guide. Editable diagram source + export, consistent terminology, mark proposed until verified against actual code. No ERD because no database. This Mermaid diagram is a design sketch, not evidence of a built system.
+`mermaid-config.json` turns off HTML labels so the SVG also opens outside browsers (Office, Inkscape). Commit the `.mmd` and `.svg` together.

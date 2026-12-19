@@ -2,7 +2,7 @@
 
 **Automated Java Code Quality Checker** | SWE314: Software Quality Assurance & Evolution | Java 21 + Spring Boot + React/TypeScript
 
-> **Status: planning/bootstrap baseline, not an implemented application.** Jira planning is complete (3 Sprint Workstreams, 40 tasks, 70 dependency links, 138 estimated SP). Actual software, dependency locks, runnable builds and test evidence must be produced by the assigned tasks. Do not advertise a functioning analyzer yet.
+> **Status (19 Dec 2026):** integrated on `main` after CG-19. The API, worker and all 21 catalog rules run end to end and are tested through the packaged jar; the four UI pages call the real API. Release candidate and submission are CG-22. Live Jira is the status authority.
 
 CodeGuard analyzes one Java source file using static analysis, not execution. It reports supported syntax, variable, logic and maintainability defects, locations, severity, confidence and rule-based suggestions. It displays limitations and partial results and exports HTML/JSON. Local-only, no accounts, database, external AI or dependency downloads for submitted code.
 
@@ -14,39 +14,60 @@ CodeGuard analyzes one Java source file using static analysis, not execution. It
 4. Find your Jira issue in [Backlog](docs/planning/BACKLOG.md), [Sprint 0](docs/planning/SPRINT_0.md), [Sprint 1](docs/planning/SPRINT_1.md) or [Sprint 2](docs/planning/SPRINT_2.md). Verify live Jira status, owner and dependencies privately. Do not work on another member's task uninvited.
 5. Read [CONTRIBUTING.md](CONTRIBUTING.md), [security](SECURITY.md), [test plan](docs/testing/TEST_PLAN.md) and [traceability](docs/testing/RTM.csv). Use a task branch; PR only to main after CI passes (approval recommended, not required).
 
-## Planned repository structure
+## Architecture
+
+Local layered monolith: React SPA → REST JSON → Spring Boot API (`127.0.0.1:8080`) → one short-lived worker JVM per analysis (javac `parse`/`analyze` + one JavaParser AST + 21 rules). No database, login, remote AI, network services or execution of submitted code. Diagrams (editable Mermaid + SVG export), components, trust boundaries, request flow, constraints and limitations: [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
 
 ```text
 codeguard/
-  AGENTS.md / CLAUDE.md / README.md / PROJECT_STATUS.md
-  CONTRIBUTING.md / SECURITY.md
-  backend/
-    api/                 Spring Boot, REST and worker supervision
-    analyzer-core/       compiler, AST, rules, aggregation and DTOs
-    analyzer-worker/     isolated local JVM entrypoint and IPC
-  frontend/              React + TS + Vite, Monaco, dashboard, reports
-  docs/
-    SPECIFICATION.md
-    requirements/ decisions/ architecture/
-    planning/ testing/ delivery/ templates/
-  samples/               synthetic Java examples
-  presentations/         team-authored deliverables (private if needed)
-  scripts/               bootstrap validation
-  .github/               PR template, AI instructions, docs validation
+  backend/                 Maven multi-module (wrapper only), Java 21
+    api/                   Spring Boot REST API + WorkerManager   (backend/api/README.md)
+    analyzer-core/         contract DTOs, javac, AST, 21 rules, engine
+    analyzer-worker/       WorkerLauncher (used by api) + WorkerMain (child JVM)
+  frontend/                React 19 + TypeScript + Vite, Monaco, four routes (frontend/README.md)
+  docs/                    specification, decisions, architecture (+ diagrams/), planning, testing, delivery
+  samples/                 synthetic Java inputs with exact expected findings (SampleFixturesTest)
+  presentations/           Chapter 12 deliverables
+  scripts/                 validate_baseline.py (planning artifacts)
+  .github/workflows/       ci.yml (backend, frontend), baseline-validation.yml
 ```
 
-## Build and test (CG-13 scaffold)
+## Prerequisites (pinned)
 
-Prerequisites: JDK 21 (`JAVA_HOME` must point to it; the build enforces `[21,22)`) and Node `^20.19.0 || >=22.12.0` (CI uses 22, see `frontend/.nvmrc`). Maven is not required; use the wrapper (Maven 3.10.3).
+| Tool | Version | Notes |
+|---|---|---|
+| JDK | 21 (`[21,22)`, enforced) | `JAVA_HOME` must point to it; the worker runs on the same JDK. CI: Temurin 21 |
+| Maven | 3.10.3 via `backend/mvnw` | No Maven install needed; the wrapper downloads and checksums it |
+| Node.js | 22.22 or later (`engines`, needed by react-router 8) | CI uses `frontend/.nvmrc` (22) |
+| Spring Boot | 3.5.16 | `backend/pom.xml` |
+| React / Vite / TypeScript / Vitest | 19.3.1 / 8.4.2 / 7.0.2 / 5.1.2 | exact versions in `frontend/package.json` and `package-lock.json` |
+
+The first build downloads the pinned build dependencies; running the app needs no network.
+
+## Build, test and run (from a clean clone)
 
 ```bash
+git clone https://github.com/Amr-Heibaa/codeguard.git && cd codeguard
+
+# Backend: compile, unit and integration tests (starts real worker JVMs and the packaged jar)
 cd backend && ./mvnw -B verify          # Windows: mvnw.cmd -B verify
-java -jar backend/api/target/api-0.1.0-SNAPSHOT.jar   # REST API on http://127.0.0.1:8080, see backend/api/README.md
-cd frontend && npm ci && npm run lint && npm test && npm run build
-cd frontend && npm run dev              # local dev server
+
+# Frontend: install from the lock file, lint, test, type-check and build
+cd ../frontend && npm ci && npm run lint && npm test && npm run build
 ```
 
-Stack pinned by CG-13: Spring Boot 3.5.16, React 19.3.1, Vite 8.4.2, TypeScript 7.0.2, Vitest 5.1.2 (exact versions in `package.json` and `package-lock.json`). CI (`.github/workflows/ci.yml`) runs both builds on every PR to `main`. The scaffold has no analysis features yet; contracts are frozen in CG-14 and features follow in later tasks.
+Run the app in two terminals, from the repository root:
+
+```bash
+java -jar backend/api/target/api-0.1.0-SNAPSHOT.jar   # API on http://127.0.0.1:8080 (keep worker/lib/ next to the jar)
+cd frontend && npm run dev                             # UI on http://localhost:5173
+```
+
+Quick API check: `curl -s http://127.0.0.1:8080/api/v1/rules` returns the 21-rule catalog. Serve the UI with the Vite dev server on port 5173: CORS allows only that origin, so `npm run preview` (port 4173) cannot call the API.
+
+## Constraints and limitations
+
+One `.java` file, 128 KiB UTF-8, 5,000 lines; one analysis at a time (429 otherwise); worker killed at 10 s (504). Static analysis only: javac `parse`/`analyze` with `-proc:none`, never `generate()`; symbols are resolved against the file and the JDK only. The worker process limits resources but is not a security sandbox. Full list: [Known limitations](docs/architecture/ARCHITECTURE.md#known-limitations) and [SECURITY.md](SECURITY.md).
 
 ## Milestones (Cairo, 2026)
 

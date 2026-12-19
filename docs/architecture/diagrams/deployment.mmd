@@ -1,0 +1,21 @@
+%% CodeGuard local deployment (CG-20). Source of deployment.svg.
+flowchart TB
+  subgraph pc["Developer machine (Windows / Linux / macOS)"]
+    subgraph browser["Web browser"]
+      ui["SPA from npm run dev<br/>http://localhost:5173 (or 127.0.0.1)"]
+    end
+    subgraph node["Node 22.22 or later"]
+      vite["Vite dev server :5173<br/>serves frontend/"]
+    end
+    subgraph jdk["JDK 21 process: java -jar api-0.1.0-SNAPSHOT.jar"]
+      apijar["Spring Boot API<br/>bound to 127.0.0.1:8080 only"]
+    end
+    subgraph wjvm["JDK 21 process (child): worker JVM<br/>-Xmx256m -Xss2m, empty env, private temp dir"]
+      wcp["worker/lib/*.jar<br/>analyzer-worker, analyzer-core,<br/>JavaParser, Jackson"]
+    end
+    vite -.->|"static assets"| ui
+    ui -->|"fetch<br/>127.0.0.1:8080/api/v1"| apijar
+    apijar -->|"ProcessBuilder, no shell"| wjvm
+  end
+  layout["Folder layout: api/target/api-0.1.0-SNAPSHOT.jar<br/>+ api/target/worker/lib/ (built by mvnw package)"]
+  style layout fill:#f5f5f5,stroke:#999

@@ -1,0 +1,40 @@
+%% CodeGuard analysis request flow (CG-20). Source of request-flow.svg.
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as SPA (useAnalysis)
+  participant C as AnalysisController
+  participant M as WorkerManager
+  participant L as WorkerLauncher
+  participant W as WorkerMain (child JVM)
+  participant E as AnalysisEngine
+  U->>UI: Analyze (fileName, sourceCode)
+  UI->>C: POST /api/v1/analyses (frozen snapshot)
+  C->>C: size cap, strict JSON, RequestValidator
+  alt invalid / too large
+    C-->>UI: 400 / 413 ErrorResponse
+  end
+  C->>M: analyze(request)
+  alt another analysis running or worker not confirmed dead
+    M-->>C: busy
+    C-->>UI: 429 ANALYZER_BUSY
+  end
+  M->>L: run(WorkerRequest)
+  L->>W: start java -cp worker/lib/* (fixed flags), write JSON to stdin
+  W->>W: RequestValidator again
+  W->>E: analyze(id, fileName, source)
+  E->>E: javac once (parse + analyze, no generate)
+  E->>E: one JavaParser AST + JDK-only SymbolResolver
+  E->>E: 21 rules, statuses, dedup, summary
+  E-->>W: AnalysisResult
+  W-->>L: WorkerResponse on stdout, exit 0
+  L-->>M: Outcome OK / TIMEOUT / EXIT_NONZERO / ...
+  M-->>C: outcome (permit released only when worker dead)
+  alt OK
+    C-->>UI: 200 AnalysisResult (COMPLETE / PARTIAL / FAILED)
+  else TIMEOUT (killed at 10 s)
+    C-->>UI: 504 ANALYSIS_TIMEOUT
+  else other failure
+    C-->>UI: 500 INTERNAL_ERROR
+  end
+  UI->>UI: drop if source or name changed since request
