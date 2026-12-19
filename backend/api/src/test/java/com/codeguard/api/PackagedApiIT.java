@@ -5,8 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.codeguard.core.contract.AnalysisRequest;
 import com.codeguard.core.contract.AnalysisResult;
+import com.codeguard.core.contract.Category;
+import com.codeguard.core.contract.Defect;
+import com.codeguard.core.contract.Limitation;
 import com.codeguard.core.contract.RuleCatalog;
+import com.codeguard.core.contract.RuleInfo;
 import com.codeguard.core.contract.Summary;
+import com.codeguard.core.engine.AnalysisEngine;
+import com.codeguard.core.engine.RuleRegistry;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -26,10 +32,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,6 +49,7 @@ import org.junit.jupiter.api.io.TempDir;
 class PackagedApiIT {
     private static final Path JAR = Path.of(System.getProperty("api.jar"));
     private static final Path FIXTURES = Path.of("../../docs/architecture/fixtures");
+    private static final Path SAMPLES = Path.of("../../samples");
     private static final ObjectMapper JSON = JsonMapper.builder().findAndAddModules().build();
     private static final String SECRET = "SecretSourceMarker";
 
@@ -107,6 +117,53 @@ class PackagedApiIT {
         assertThat(actual.fieldNames()).toIterable().containsExactlyElementsOf(() -> fixture.fieldNames());
         assertThat(actual.at("/defects/0").fieldNames()).toIterable().containsExactlyElementsOf(() -> fixture.at("/defects/0").fieldNames());
         assertThat(actual.get("analyzedAt").isTextual()).isTrue();
+    }
+
+    /** CG-19: every sample through real REST + worker matches the in-process engine, and together they hit all 21 rules. */
+    @Test
+    void everySampleMatchesTheEngineAndAllTwentyOneRulesFire() throws Exception {
+        AnalysisEngine engine = new AnalysisEngine(RuleRegistry.standard());
+        Set<String> fired = new TreeSet<>();
+        try (Stream<Path> files = Files.walk(SAMPLES)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().toList()) {
+                String name = file.getFileName().toString();
+                String source = Files.readString(file);
+                HttpResponse<String> response = analyze(name, source);
+                assertThat(response.statusCode()).as(name).isEqualTo(200);
+                AnalysisResult rest = JSON.readValue(response.body(), AnalysisResult.class);
+                AnalysisResult local = engine.analyze(rest.analysisId(), name, source);
+                assertThat(rest.status()).as(name).isEqualTo(local.status());
+                assertThat(rest.ruleStatuses()).as(name).isEqualTo(local.ruleStatuses());
+                assertThat(findings(rest)).as(name).isEqualTo(findings(local));
+                assertThat(rest.summary()).as(name).isEqualTo(Summary.of(rest.defects()));
+                if (file.getParent().endsWith("valid")) assertThat(rest.defects()).as(name).isEmpty();
+                rest.defects().forEach(d -> fired.add(d.ruleId()));
+            }
+        }
+        assertThat(fired).containsExactlyInAnyOrderElementsOf(RuleCatalog.V1.stream().map(RuleInfo::id).toList());
+    }
+
+    @Test
+    void missingDependencyIsALimitationNotADefect() throws Exception {
+        AnalysisResult result = JSON.readValue(analyze("A.java",
+                "import org.missing.Util;\n\nclass A {\n    int m() {\n        int n = 5 / 0;\n        return Util.count() + n;\n    }\n}\n").body(), AnalysisResult.class);
+        assertThat(result.limitations()).extracting(Limitation::code).contains("UNRESOLVED_CONTEXT");
+        assertThat(result.defects()).extracting(Defect::ruleId).contains("LOG-07").doesNotContain("VAR-02", "VAR-04");
+    }
+
+    @Test
+    void mixedSourceReportsEveryCategory() throws Exception {
+        String source = "class bad_name {\n    void m(int a) {\n        int unused = 1;\n        if (a > 1) {\n        }\n"
+                + "        int z = a / 0;\n        System.out.println(z + undefined);\n    }\n}\n";
+        AnalysisResult result = JSON.readValue(analyze("bad_name.java", source).body(), AnalysisResult.class);
+        assertThat(result.defects()).extracting(Defect::category).contains(Category.VARIABLE, Category.LOGIC, Category.QUALITY);
+        assertThat(result.defects()).extracting(Defect::ruleId).contains("VAR-01", "VAR-02", "LOG-03", "LOG-07", "QUAL-03");
+        assertThat(result.ruleStatuses()).hasSameSizeAs(RuleCatalog.V1);
+    }
+
+    private static Set<String> findings(AnalysisResult result) {
+        return result.defects().stream().map(d -> d.ruleId() + "@" + (d.location() == null ? "?" : d.location().startLine()))
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Test

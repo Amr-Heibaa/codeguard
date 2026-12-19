@@ -70,7 +70,7 @@ Exit: every TC executed or explicitly marked SKIPPED/NOT RUN with a reason; all 
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| QUAL-02 and QUAL-03 are merged (CG-44) but not registered in `RuleRegistry.standard()` | TC-033..036 fail through the API; every analysis is `PARTIAL` | Register them in CG-19; `SampleFixturesTest` enforces their fixtures automatically once registered |
+| QUAL-02 and QUAL-03 are merged (CG-44) but not registered in `RuleRegistry.standard()` | TC-033..036 fail through the API; every analysis is `PARTIAL` | Resolved in CG-19: both registered; `SampleFixturesTest` and `PackagedApiIT` check the QUAL-02/03 samples in process and through the real API |
 | Late merges of rule PRs before the 17 Dec feature freeze | Fixture expectations drift | Rule owners update `SampleFixturesTest` and TEST_CASES.csv in the same PR |
 | `operator.cant.be.applied*` javac errors are unmapped | Some invalid conditions only appear as `UNMAPPED_COMPILER_DIAGNOSTIC` | Documented in COMPILER_ANALYZER.md; decision for M1 |
 | Static analysis limits (POTENTIAL findings, unsupported patterns) | Testers may read a missed pattern as a bug | Check RULE_CATALOG scope before logging a defect |
