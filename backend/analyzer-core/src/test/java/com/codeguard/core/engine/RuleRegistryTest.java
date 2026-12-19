@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.codeguard.core.compiler.DiagnosticOwnership;
 import com.codeguard.core.contract.AnalysisContext;
 import com.codeguard.core.contract.AnalysisRule;
 import com.codeguard.core.contract.Category;
 import com.codeguard.core.contract.Defect;
 import com.codeguard.core.contract.RuleCatalog;
+import com.codeguard.core.contract.RuleInfo;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -29,12 +31,17 @@ class RuleRegistryTest {
     }
 
     @Test
-    void standardRegistryHoldsEveryMergedRule() {
-        for (String id : List.of("SYN-01", "SYN-02", "SYN-03", "VAR-01", "VAR-02", "VAR-03", "VAR-04", "VAR-05", "LOG-01", "LOG-02", "LOG-03",
-                "LOG-04", "LOG-05", "LOG-06", "LOG-07",
-                "QUAL-01", "QUAL-04", "QUAL-05", "QUAL-06")) {
-            assertTrue(RuleRegistry.standard().find(id).isPresent(), id);
+    void standardRegistryHoldsAllTwentyOneCatalogRules() {
+        assertEquals(21, RuleCatalog.V1.size());
+        for (RuleInfo info : RuleCatalog.V1) {
+            assertTrue(RuleRegistry.standard().find(info.id()).isPresent(), info.id());
         }
+    }
+
+    @Test
+    void everyJavacCodeIsOwnedByARegisteredRule() {
+        DiagnosticOwnership.TABLE.forEach((code, owner) ->
+                assertTrue(RuleRegistry.standard().find(owner).isPresent(), code + " -> " + owner));
     }
 
     @Test

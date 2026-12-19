@@ -32,7 +32,7 @@ The compiler and AST stages fail independently. Each rule gets exactly one `rule
 | Rule threw `RuleSkippedException` | that rule | `SKIPPED` with its message |
 | Rule threw anything else, overflowed the stack, returned `null`, or reported another rule's ID | that rule; its findings are dropped | `FAILED` |
 
-Overall status is `AnalysisStatus.from(ruleStatuses)`: `COMPLETE`, `PARTIAL` or `FAILED`. **Until all 21 rules are registered, every real analysis is at best `PARTIAL`.**
+Overall status is `AnalysisStatus.from(ruleStatuses)`: `COMPLETE`, `PARTIAL` or `FAILED`. Since CG-19 all 21 rules are registered, so a clean file is `COMPLETE`; `PARTIAL` now always means a stage or prerequisite stopped a rule.
 
 ## Limitations added by the engine
 
@@ -64,19 +64,28 @@ A merged rule class does nothing until it is registered; its ID stays `SKIPPED` 
 
 1. Merge `main` (with CG-18) into the rule branch.
 2. Add the instance to the last list in `RuleRegistry.standard()`, with its import. Keep the entries already there.
-3. Add the rule ID to `RuleRegistryTest.standardRegistryHoldsEveryMergedRule`.
+3. `RuleRegistryTest.standardRegistryHoldsAllTwentyOneCatalogRules` checks every catalog ID; nothing to add.
 4. Run `./mvnw -B verify`. Do not edit the engine, `RuleCatalog` or `engine-results.example.json` (its rule set is fixed).
 
 The finding's `id` is provisional; any value works. Throw `RuleSkippedException` for a missing prerequisite the engine does not know about.
 
-Open PRs when this was written (15 Dec 2026):
+## Coverage (CG-19)
 
-| PR | Branch | Add to the list |
-|---|---|---|
-| #17 (CG-26, VAR-05) | `feature/cg-26-unsafe-conversion` | `new UnsafeConversionRule()` |
-| #18 (CG-44, QUAL-02, QUAL-03) | `feature/cg-44-naming-documentation` | `new MissingDocumentationRule(), new NamingConventionRule()` |
+All 21 catalog rules are in `RuleRegistry.standard()` (QUAL-02 and QUAL-03 were merged in #18 but left unregistered until CG-19). javac codes and their single owner: `DiagnosticOwnership.TABLE`; `RuleRegistryTest.everyJavacCodeIsOwnedByARegisteredRule` checks each owner is registered.
 
-#17 also conflicts with `main` in `docs/testing/RTM.csv`, independently of CG-18: keep `main`'s FR-013..015 rows and the branch's FR-016 row. Whichever PR merges second will touch the same list line; keep both entries.
+| Rule | Class | javac codes owned | Sample (`samples/`) |
+|---|---|---|---|
+| SYN-01..03 | `SyntaxRules` | `expected*`; `premature.eof`, `unclosed.*`; declaration codes | `syntax/*` |
+| VAR-01 | `UnusedVariableRule` | – | `variables/UnusedLocal` |
+| VAR-02..04 | `VariableRules` | `cant.resolve*`; `var.might.not.have.been.initialized`; `prob.found.req` | `variables/*` |
+| VAR-05 | `UnsafeConversionRule` | – | `variables/UnsafeConversion` |
+| LOG-01 | `ConditionalExpressionRule` | `incomparable.types` | `logic/IncorrectCondition` |
+| LOG-02 | `DeadCodeRule` | `unreachable.stmt` | `logic/DeadCode` |
+| LOG-03, 04, 06, 07 | `EmptyBranchRule`, `InfiniteLoopRule`, `LoopConditionRule`, `DivisionByZeroRule` | – | `logic/*` |
+| LOG-05 | `MissingReturnRule` | `missing.ret.stmt` | `logic/MissingReturn` |
+| QUAL-01..06 | `DuplicateCodeRule`, `MissingDocumentationRule`, `NamingConventionRule`, `NestingDepthRule`, `MethodLengthRule`, `ParameterCountRule` | – | `maintainability/*` |
+
+Evidence: `SampleFixturesTest` (exact `RULE@line` per sample, in process) and `PackagedApiIT` (the packaged jar with the real worker over HTTP): every sample gives the same status, rule statuses and findings as the engine, the `valid/` samples give none, all 21 IDs fire across the samples, a missing import is an `UNRESOLVED_CONTEXT` limitation and not VAR-02/04, and a mixed file reports variable, logic and quality findings together.
 
 ## Limits
 

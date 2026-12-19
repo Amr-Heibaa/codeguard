@@ -64,8 +64,8 @@ class WorkerLauncherTest {
         assertTrue(outcome.workerTerminated());
         assertEquals(request.analysisId(), outcome.result().analysisId());
         assertEquals("Hello.java", outcome.result().fileName());
-        // PARTIAL until every catalog rule is implemented; the rules that exist really ran.
-        assertEquals(AnalysisStatus.PARTIAL, outcome.result().status());
+        // CG-19: all 21 catalog rules are registered, so a valid file runs every rule.
+        assertEquals(AnalysisStatus.COMPLETE, outcome.result().status());
         assertEquals(RuleCatalog.V1.size(), outcome.result().ruleStatuses().size());
         assertEquals(RuleExecutionStatus.EXECUTED, status(outcome, "SYN-01"));
         assertEquals(RuleExecutionStatus.EXECUTED, status(outcome, "VAR-01"));

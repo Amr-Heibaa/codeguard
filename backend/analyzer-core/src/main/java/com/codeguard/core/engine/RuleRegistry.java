@@ -14,7 +14,9 @@ import com.codeguard.core.rules.EmptyBranchRule;
 import com.codeguard.core.rules.InfiniteLoopRule;
 import com.codeguard.core.rules.LoopConditionRule;
 import com.codeguard.core.rules.MethodLengthRule;
+import com.codeguard.core.rules.MissingDocumentationRule;
 import com.codeguard.core.rules.MissingReturnRule;
+import com.codeguard.core.rules.NamingConventionRule;
 import com.codeguard.core.rules.NestingDepthRule;
 import com.codeguard.core.rules.ParameterCountRule;
 import com.codeguard.core.rules.UnsafeConversionRule;
@@ -51,7 +53,8 @@ public final class RuleRegistry {
                                 new DuplicateCodeRule(), new NestingDepthRule(), new MethodLengthRule(),
                                 new ParameterCountRule(), new EmptyBranchRule(), new InfiniteLoopRule(),
                                 new LoopConditionRule(), new ConditionalExpressionRule(), new DeadCodeRule(),
-                                new MissingReturnRule(), new DivisionByZeroRule()))
+                                new MissingReturnRule(), new DivisionByZeroRule(), new MissingDocumentationRule(),
+                                new NamingConventionRule()))
                 .flatMap(List::stream).toList());
     }
 
