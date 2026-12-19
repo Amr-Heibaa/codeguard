@@ -1,0 +1,23 @@
+%% CodeGuard editor and variable analysis use cases (CG-32). Source of editor-use-case.svg.
+flowchart LR
+  U(["User (developer or student)"])
+  subgraph SPA ["CodeGuard editor (browser, localhost:5173)"]
+    UC1(["UC-1 Enter code: type, paste, upload .java or load sample"])
+    UC2(["UC-2 Validate input: file name, empty, 128 KiB, 5,000 lines"])
+    UC3(["UC-3 Analyze one Java file"])
+    UC4(["UC-4 Review variable findings VAR-01..05 and limitations"])
+    UC5(["UC-5 Jump to a finding in the editor"])
+    UC6(["UC-6 Edit and re-analyze"])
+    UC7(["UC-7 Clear the editor"])
+  end
+  API[["CodeGuard API + worker (127.0.0.1:8080)"]]
+  U --- UC1
+  U --- UC3
+  U --- UC4
+  U --- UC5
+  U --- UC6
+  U --- UC7
+  UC1 -. includes .-> UC2
+  UC3 -. includes .-> UC2
+  UC6 -. extends .-> UC3
+  UC3 --- API
