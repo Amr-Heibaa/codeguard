@@ -1,0 +1,16 @@
+%% CodeGuard trust boundaries (CG-20). Source of trust-boundaries.svg.
+flowchart TB
+  input[/"Untrusted input:<br/>fileName + sourceCode"/]
+  subgraph b1["Boundary 1: browser (untrusted text stays text)"]
+    ui["SPA: client checks mirror RequestValidator;<br/>exports escape all text"]
+  end
+  subgraph b2["Boundary 2: API process (loopback only)"]
+    api["Body cap 772 KiB raw -> 413<br/>strict JSON, RequestValidator:<br/>.java name, 128 KiB UTF-8, 5,000 lines<br/>CORS: :5173 only; 1 analysis -> 429"]
+  end
+  subgraph b3["Boundary 3: worker process (resource limit, not a sandbox)"]
+    w["Re-validates request; javac parse+analyze<br/>-proc:none, no generate(), JDK-only resolution<br/>10 s kill, 256 MiB heap, 4 MiB stdout cap"]
+  end
+  input --> ui -->|HTTP JSON| api -->|stdin only, never argv| w
+  w -->|"WorkerResponse JSON"| api -->|"AnalysisResult / ErrorResponse<br/>no source, no stderr"| ui
+  out["Never: execute or load submitted code,<br/>persist or log source, network calls"]
+  style out fill:#fdecea,stroke:#c0392b

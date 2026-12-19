@@ -1,0 +1,39 @@
+%% CodeGuard components by module (CG-20). Source of component.svg. Classes as on main after CG-19.
+flowchart TB
+  subgraph fe["frontend (React 19 + TypeScript)"]
+    pages["pages: EditorPage /, DashboardPage /dashboard,<br/>RulesPage /rules, ReportsPage /reports"]
+    hook["AnalysisProvider / useAnalysis()<br/>frozen result, stale = null"]
+    client["services/api.ts<br/>typed fetch client"]
+    report["lib/report.ts<br/>buildReport, HTML/JSON export"]
+    pages --> hook --> client
+    pages --> report
+  end
+  subgraph api["backend/api (Spring Boot 3.5)"]
+    ctrl["AnalysisController"]
+    mgr["WorkerManager<br/>one permit, fail closed"]
+    errs["ApiExceptionHandler<br/>ContainerErrorController"]
+    cfg["ApiConfig<br/>loopback, CORS, worker class path"]
+    ctrl --> mgr
+  end
+  subgraph wk["backend/analyzer-worker (plain Java)"]
+    launcher["WorkerLauncher<br/>fixed command, 10 s deadline"]
+    wmain["WorkerMain"]
+  end
+  subgraph core["backend/analyzer-core (no Spring)"]
+    contract["contract: DTOs, RequestValidator,<br/>RuleCatalog"]
+    engine["engine: AnalysisEngine, RuleRegistry,<br/>DefectAggregator, SummaryGenerator"]
+    compiler["compiler: CompilerAnalyzer,<br/>DiagnosticOwnership, CompilerDiagnosticRule"]
+    ast["ast: AstParser, SymbolResolver,<br/>SharedAnalysisContext, SourceLocations"]
+    rules["rules: 15 AST rule classes<br/>(+ SYN-01..03, VAR-02..04 javac-owned)"]
+    engine --> compiler
+    engine --> ast
+    engine --> rules
+    rules --> ast
+  end
+  client -->|HTTP JSON| ctrl
+  ctrl --> contract
+  ctrl -->|"GET /rules: RuleRegistry.catalog()"| engine
+  mgr --> launcher
+  launcher -->|"new JVM process"| wmain
+  wmain --> contract
+  wmain --> engine
