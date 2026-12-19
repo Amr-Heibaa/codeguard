@@ -1,0 +1,18 @@
+%% CodeGuard editor UI flow (CG-32), as built in EditorPage and AnalysisProvider. Source of editor-flow.svg.
+stateDiagram-v2
+  [*] --> Empty
+  Empty --> Invalid: input fails a check
+  Empty --> Ready: valid name and code
+  Invalid --> Ready: input fixed
+  Ready --> Invalid: input fails a check
+  Ready --> Analyzing: Analyze (snapshot frozen)
+  Analyzing --> Result: 200 COMPLETE / PARTIAL / FAILED
+  Analyzing --> Error: 400, 413, 429, 500, 504 or no connection
+  Analyzing --> Error: edit during analysis (request cancelled, "code changed" message)
+  Result --> Ready: any edit (result and markers removed)
+  Result --> Analyzing: Analyze again
+  Error --> Analyzing: Try again (429, 500, 504, no connection)
+  Error --> Ready: edit
+  Ready --> Empty: Clear
+  Result --> Empty: Clear
+  Invalid --> Empty: Clear
