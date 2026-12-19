@@ -10,7 +10,7 @@ flowchart TB
     subgraph jdk["JDK 21 process: java -jar api-0.1.0-SNAPSHOT.jar"]
       apijar["Spring Boot API<br/>bound to 127.0.0.1:8080 only"]
     end
-    subgraph wjvm["JDK 21 process (child): worker JVM<br/>-Xmx256m -Xss2m, empty env, private temp dir"]
+    subgraph wjvm["JDK 21 process (child): worker JVM<br/>-Xmx256m -Xss2m, cleared env, private temp dir"]
       wcp["worker/lib/*.jar<br/>analyzer-worker, analyzer-core,<br/>JavaParser, Jackson"]
     end
     vite -.->|"static assets"| ui

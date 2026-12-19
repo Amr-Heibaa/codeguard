@@ -39,7 +39,7 @@ Three local processes: the Vite dev server (Node), the API (`java -jar`, JDK 21)
 |---|---|
 | Browser | Client checks mirror `RequestValidator` (only for feedback; the API re-checks); results are dropped when the file name or source changes; exports escape all text |
 | API process | Loopback only; raw body over 6 × 128 KiB + 4 KiB → 413 before parsing; strict JSON, unknown fields → 400; `.java` basename, 128 KiB UTF-8, 5,000 lines; one analysis (429 otherwise); no source, stderr or exception text in responses or logs |
-| Worker process | Request only on stdin, never in arguments; empty environment; re-validation; javac with `--release 21 -proc:none -implicit:none`, never `generate()`; JDK-only resolution; 10 s kill, `-Xmx256m`, 4 MiB stdout and 64 KiB stderr caps |
+| Worker process | Request only on stdin, never in arguments; environment cleared (Windows keeps only `SystemRoot`); re-validation; javac with `--release 21 -proc:none -implicit:none`, never `generate()`; JDK-only resolution; 10 s kill, `-Xmx256m`, 4 MiB stdout and 64 KiB stderr caps |
 
 The worker boundary limits resources; it is **not a security sandbox** (same OS user, same file and network rights). Safety rests on never compiling to bytecode, loading or running submitted code. See [SECURITY.md](../../SECURITY.md).
 
@@ -75,7 +75,7 @@ The worker boundary limits resources; it is **not a security sandbox** (same OS 
 - Symbols are resolved against the submitted file and the JDK only; code that uses other libraries gets limitations or skipped checks, not guesses.
 - The supported way to serve the UI is `npm run dev` on port 5173. `vite preview` (port 4173) or other hosts are blocked by CORS; there is no production web deployment.
 - The API listens on IPv4 `127.0.0.1` only. Graceful shutdown is configured but not tested.
-- Performance: the worker benchmark measured about 1.8 s wall time for a 4,903-line file on Windows with the CG-18 engine and seven rules (see the worker README), not re-measured with all 21 rules. The formal 1,000-line / 5 s target is verified by the test plan, not here.
+- Performance with all 21 rules has not been measured here; the worker README benchmark predates CG-19 and is not evidence for the current engine. The 1,000-line / 5 s target (NFR-001) is a test-plan item and is not verified in this document.
 
 ## Editing the diagrams
 
