@@ -1,6 +1,6 @@
 # System architecture
 
-Describes the integrated system on `main` after CG-19 (PR #36, all 21 rules registered). D-007 and D-033–D-050 govern. Diagrams are in [`diagrams/`](diagrams/): each `.mmd` file is the editable Mermaid source and the `.svg` next to it is its export. Detail per area: [API contract v1](API_CONTRACT.md), [analysis engine](ANALYSIS_ENGINE.md), [compiler analyzer](COMPILER_ANALYZER.md), [AST interface](AST_INTERFACE.md), [rule catalog](RULE_CATALOG.md), [api](../../backend/api/README.md), [worker](../../backend/analyzer-worker/README.md), [frontend](../../frontend/README.md).
+Describes the integrated system on `main` after CG-19 (PR #36, all 21 rules registered). D-007 and D-033–D-050 govern. Diagrams are in [`diagrams/`](diagrams/): each `.mmd` file is the editable Mermaid source and the `.svg` next to it is its export. Detail per area: [user guide](../user-guide/USER_GUIDE.md), [detailed design and UML views](../design/DESIGN_DOCUMENTATION.md), [API contract v1](API_CONTRACT.md), [analysis engine](ANALYSIS_ENGINE.md), [compiler analyzer](COMPILER_ANALYZER.md), [AST interface](AST_INTERFACE.md), [rule catalog](RULE_CATALOG.md), [api](../../backend/api/README.md), [worker](../../backend/analyzer-worker/README.md), [frontend](../../frontend/README.md).
 
 ## System
 

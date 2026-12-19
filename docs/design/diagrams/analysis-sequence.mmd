@@ -1,0 +1,59 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as React UI / AnalysisProvider
+    participant API as AnalysisController
+    participant Manager as WorkerManager
+    participant Launcher as WorkerLauncher
+    participant Worker as WorkerMain (child JVM)
+    participant Engine as AnalysisEngine
+    participant Compiler as CompilerAnalyzer
+    participant Parser as AstParser
+    participant Rules as RuleRegistry / 21 rules
+
+    User->>UI: Load, paste or edit one Java file
+    UI->>UI: Validate basename, UTF-8 bytes and line count
+    User->>UI: Analyze
+    UI->>UI: Freeze fileName + sourceCode snapshot
+    UI->>API: POST /api/v1/analyses (JSON)
+    API->>API: Cap body, strict parse, RequestValidator
+    alt invalid request or over limit
+        API-->>UI: 400 INVALID_REQUEST or 413 SOURCE_TOO_LARGE
+        UI-->>User: Clear error and no result
+    else another worker may be alive
+        API->>Manager: tryRun(WorkerRequest)
+        Manager-->>API: empty (permit unavailable)
+        API-->>UI: 429 ANALYZER_BUSY
+        UI-->>User: Retryable busy message
+    else accepted
+        API->>Manager: tryRun(WorkerRequest)
+        Manager->>Launcher: run(request), holding one permit
+        Launcher->>Worker: Start fixed java command with JSON on stdin
+        Worker->>Worker: Revalidate protocol and input
+        Worker->>Engine: analyze(analysisId, fileName, sourceCode)
+        Engine->>Compiler: analyze once (parse/analyze, never generate)
+        Compiler-->>Engine: diagnostics + limitations
+        Engine->>Parser: parse once
+        Parser-->>Engine: ParsedSource + limitations
+        Note over Compiler,Parser: Failure handling is independent. The current engine invokes these stages sequentially
+        loop frozen catalog order
+            Engine->>Rules: analyze(shared context)
+            Rules-->>Engine: findings or explicit skipped/failed status
+        end
+        Engine->>Engine: Deduplicate, sort, summarize and derive status
+        Engine-->>Worker: AnalysisResult
+        Worker-->>Launcher: WorkerResponse JSON on stdout and exit 0
+        Launcher-->>Manager: OK outcome and confirmed process exit
+        Manager-->>API: outcome and release permit
+        API-->>UI: 200 COMPLETE / PARTIAL / FAILED
+        alt input snapshot is still current
+            UI->>UI: Freeze and store result
+            UI-->>User: Editor markers, dashboard, report and exports
+        else user changed source or file name
+            UI->>UI: Discard stale response
+            UI-->>User: Analyze again message
+        end
+    end
+
+    Note over Launcher,Worker: 10 s deadline. Timeout kills worker and returns 504 with no partial result
+    Note over Worker,Engine: Source remains in memory. No bytecode generation or submitted-code execution

@@ -1,0 +1,108 @@
+classDiagram
+    direction LR
+
+    class AnalysisProvider {
+        +analyze()
+        +setFileName(String)
+        +setSourceCode(String)
+    }
+    class ApiClient {
+        +analyzeSource(AnalysisRequest) AnalyzeOutcome
+        +fetchRuleCatalog() RulesOutcome
+    }
+    class AnalysisController {
+        ~analyze(InputStream) ResponseEntity
+        ~rules() RuleCatalogResponse
+    }
+    class ApiConfig
+    class RequestValidator {
+        +validate(AnalysisRequest) Optional~ErrorResponse~
+    }
+    class WorkerManager {
+        ~tryRun(WorkerRequest) Optional~Outcome~
+    }
+    class Worker {
+        <<interface>>
+        +run(WorkerRequest) Outcome
+    }
+    class WorkerLauncher {
+        +run(WorkerRequest) Outcome
+    }
+    class WorkerMain {
+        +main(String[])
+    }
+    class AnalysisEngine {
+        +analyze(UUID, String, String) AnalysisResult
+    }
+    class CompilerAnalyzer {
+        +analyze(String, String) Output
+    }
+    class AstParser {
+        +parse(String) ParsedSource
+    }
+    class SharedAnalysisContext
+    class AnalysisContext {
+        <<interface>>
+        +fileName() String
+        +sourceCode() String
+        +diagnostics() List~CompilerDiagnostic~
+        +ast() ParsedSource
+    }
+    class RuleRegistry {
+        +standard() RuleRegistry
+        +catalog() RuleCatalogResponse
+    }
+    class AnalysisRule {
+        <<interface>>
+        +id() String
+        +category() Category
+        +analyze(AnalysisContext) List~Defect~
+    }
+    class DefectAggregator {
+        +aggregate(Collection~Defect~) List~Defect~
+    }
+    class SummaryGenerator {
+        +generate(...) AnalysisResult
+    }
+    class AnalysisRequest {
+        <<record>>
+        +fileName String
+        +sourceCode String
+    }
+    class WorkerRequest {
+        <<record>>
+        +protocolVersion int
+        +analysisId UUID
+        +fileName String
+        +sourceCode String
+    }
+    class AnalysisResult {
+        <<record>>
+        +status AnalysisStatus
+        +defects List~Defect~
+        +limitations List~Limitation~
+        +ruleStatuses List~RuleStatus~
+    }
+
+    AnalysisProvider --> ApiClient : calls
+    ApiClient --> AnalysisController : HTTP JSON
+    ApiClient ..> AnalysisRequest
+    AnalysisController ..> RequestValidator
+    AnalysisController --> WorkerManager
+    WorkerManager --> Worker
+    ApiConfig ..> WorkerLauncher : adapts run method to Worker
+    WorkerLauncher ..> WorkerMain : starts child JVM
+    WorkerMain --> AnalysisEngine
+    AnalysisEngine --> CompilerAnalyzer : once
+    AnalysisEngine --> AstParser : once
+    AnalysisEngine --> SharedAnalysisContext : creates
+    SharedAnalysisContext ..|> AnalysisContext
+    AnalysisEngine --> RuleRegistry
+    RuleRegistry o-- AnalysisRule : 21 implementations
+    AnalysisRule ..> AnalysisContext
+    AnalysisEngine --> DefectAggregator
+    AnalysisEngine --> SummaryGenerator
+    AnalysisController ..> AnalysisRequest
+    WorkerLauncher ..> WorkerRequest
+    SummaryGenerator ..> AnalysisResult
+    ApiClient ..> AnalysisResult

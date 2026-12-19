@@ -1,0 +1,42 @@
+flowchart TD
+    A([Open CodeGuard]) --> B[Paste, upload, edit or load synthetic sample]
+    B --> C{File name and source valid?}
+    C -- No --> D[Show client validation error and disable Analyze]
+    D --> B
+    C -- Yes --> E[Freeze current input snapshot]
+    E --> F[POST /api/v1/analyses]
+    F --> G{HTTP outcome}
+    G -- 400 / 413 --> H[Correct file name, content or size]
+    H --> B
+    G -- 429 --> I[Wait until the single worker is free, then retry]
+    I --> F
+    G -- 500 / 504 / network --> J[Show retryable error; restart API if unreachable]
+    J --> K{Retry?}
+    K -- Yes --> F
+    K -- No --> Z([Stop])
+    G -- 200 --> L{Input changed while request ran?}
+    L -- Yes --> M[Discard stale response]
+    M --> B
+    L -- No --> N[Store immutable current result]
+    N --> O{Analysis status}
+    O -- COMPLETE --> P[Show findings and 21 executed rule statuses]
+    O -- PARTIAL --> Q[Show findings plus limitations and skipped or failed rules]
+    O -- FAILED --> R[Show limitations; findings are not usable]
+    P --> S[Inspect editor markers and findings]
+    Q --> S
+    R --> T{Edit and reanalyze?}
+    S --> U[Filter dashboard; open details and suggested fix]
+    U --> V[Preview report]
+    V --> W{Export current result?}
+    W -- HTML --> X[Download escaped standalone HTML]
+    W -- JSON --> Y[Download contract-v1 JSON]
+    W -- No --> T
+    X --> T
+    Y --> T
+    T -- Yes --> B
+    T -- No --> Z
+
+    classDef error fill:#fee2e2,stroke:#b91c1c,color:#450a0a
+    classDef success fill:#dcfce7,stroke:#15803d,color:#052e16
+    class D,H,I,J,M,Q,R error
+    class N,P,S,U,V,X,Y success
