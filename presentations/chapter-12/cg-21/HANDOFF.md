@@ -50,11 +50,37 @@ SHA-256:
 - Summary DOCX: `5a79784a943acc0cab95ad6e953a400c6de5909b0fbc2a77f41840efdc6e05df`
 - Slides PPTX: `9dcd19de0dbe9fcbc7e0a507b9dd1e1399cb7cc242818af92084b276bfddfec6`
 
+## Consolidation (20 December 2026)
+
+Branch `docs/cg-21-chapter-12-consolidation` from `origin/main` at `68eea06`. Live Jira (read only, not changed): CG-21 In Progress; CG-31, CG-41 and CG-51 Done; their PRs #15/#42, #43 and #12 are merged.
+
+| File | Content |
+| --- | --- |
+| `CG-21_Chapter12_Consolidated_Summary.docx` / `.pdf` | Exactly four A4 pages (Word: 4 pages, 2,777 words), one page per part, Part A's styles; tables for the six cycle parameters, bins, three-cycle thresholds, productivity rates, FR-ATM example and the eight tool criteria; references [1] book, [2] IEEE 829-1983 |
+| `CG-21_Chapter12_Consolidated_Slides.pptx` | 19 slides on Part A's theme and layout: title, agenda with speaker allocation, A 3-6 (Amr), B 7-10 (Sayed), C 11-14 (George), D 15-18 (Abdallah), close with references. Notes on every slide: speaker, sources with pages, suggested time (about 34 min), handover lines at 2, 6, 10, 14, 18; fade transitions |
+
+How it was built: Part A slides kept; B and C content slides copied onto Part A's layout with their colours mapped by RGB (their themes order the accents differently); Part D's four slides rebuilt in Part A's style, because its deck uses another design and canvas. Part D content was re-checked against printed pp. 391-403 (rendered privately, not committed).
+
+Two defects in the Part C deck were found and fixed in the copy: PowerPoint refused to open it (doubled `<a:pPr>` in text paragraphs and an `adj` guide on diamond shapes; `validate.py` passes both). The same markup repair is applied to the original `cg-41` deck (21 elements removed; slide text identical before and after, now opens in PowerPoint).
+
+| Check | Result |
+| --- | --- |
+| Word page count / PDF export | 4 pages; PDF 4 pages, inspected |
+| PowerPoint open and export | 19 slides, every slide exported and inspected; title wrap and bin colours fixed |
+| `validate.py` DOCX and PPTX | PASS |
+| Privacy scan | No e-mail addresses, no media, empty author fields |
+
+SHA-256: summary DOCX `45f2d5ac467e2f1d00c32f3c58443e73c890c090353bbc06520ffabdcaad62f7`, PDF `7c312548caa12bacae2aed81abcc83f025c81d84da3b7fd669459c19480fab1d`, slides `5964f7def741daadf0f9b2b6ed16cd939ec4c0cc8aeea5ff61f60c8702700aba`.
+
+Second pass (20 Dec): Parts A-C re-checked against printed pp. 356, 364, 368, 370, 373-376, 380, 383, 385-386 and 390 (Tables 12.1, 12.3-12.6, 12.9, 12.11-12.12, Figure 12.2); two wording corrections (hardware entry criterion is the DVT plan with results, p. 368; "most" organizations build their own tools, p. 392). `humanizer` pass on the new prose and notes; one staged sentence rewritten. Timing checked: 8 + 7 + 7 + 8 + 4 = 34 min.
+
+Known limits: nobody has rehearsed the deck yet; the times assume about 34 minutes, so trim to fit the university slot.
+
 ## Pending
 
 - Owner read-through and rehearsal; optional peer source check by M3 (A-055a)
 - Required CI checks and merge by an authorized human
-- Consolidation into the four-page summary and chapter deck, once CG-41 is delivered
+- Team rehearsal of the 19-slide deck, then reviewer (M3) acceptance before Done
 - CG-21 stays open until consolidation is accepted
 
 ## AI-use disclosure

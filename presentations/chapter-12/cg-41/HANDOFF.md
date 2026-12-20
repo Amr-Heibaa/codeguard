@@ -47,6 +47,8 @@ Slides: 1 title, 2 how many test cases (test groups and function points), 3 from
 
 Not yet done: opening the files in Microsoft Word and PowerPoint (owner check before consolidation).
 
+Markup repair (CG-21, 20 Dec): PowerPoint could not open the deck (doubled `<a:pPr>` in text paragraphs, an `adj` guide on the milestone diamonds). Both were removed; slide text and notes are identical, and the deck now opens and exports in PowerPoint. New slides SHA-256: `f14073c8a6eafe5fd84e8b053e309ae9fb1b49c0db24149a684c644f754968ce`.
+
 SHA-256:
 
 - Summary DOCX: `ff149a69ff8be24a8d44e0c779a0fcc7354caafa5518eaa284d637777666b401`

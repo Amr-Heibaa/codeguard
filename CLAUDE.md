@@ -9,7 +9,8 @@ Invoke only when the trigger applies; read only the referenced files.
 | Any coding task (default) | `ponytail` (smallest complete change) |
 | Start a Jira CG task | Live Jira issue (user's Chrome, read-only) → AGENTS.md → `docs/planning/SPRINT_*.md` section for the key; verify blockers Done + merged |
 | Sync repo with Jira (docs only) | Jira read-only → `docs/planning/{BACKLOG.md,backlog.json,SPRINT_*.md}`, `docs/delivery/CHAPTER_12_PLAN.md`, PROJECT_STATUS; `python scripts/validate_baseline.py`; `docs/cg-<n>-…` branch |
-| Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; output `presentations/chapter-12/cg-<n>/` (one-page DOCX, 4–5 slide PPTX with notes, `HANDOFF.md`), match merged parts' style; never commit book PDFs, page images or copied text |
+| Chapter 12 (CG-21/31/41/51) | `docs/delivery/CHAPTER_12_PLAN.md`; output `presentations/chapter-12/cg-<n>/` (one-page DOCX, 4–5 slide PPTX with notes, `HANDOFF.md`), match merged parts' style; never commit book PDFs, page images or copied text. Consolidation (done, CG-21): `cg-21/CG-21_Chapter12_Consolidated_*` (4-page DOCX+PDF, 19 slides); edit those files, don't rebuild from parts |
+| Office render/QA on this machine | No LibreOffice: PowerPoint/Word COM (`Presentations.Open` → `SaveAs` 32 / `Slide.Export`; Word `ExportAsFixedFormat` 17, `ComputeStatistics(2)` = pages), PyMuPDF for page images; `validate.py` misses doubled `<a:pPr>` and `adj` on diamonds, which PowerPoint refuses, so always test-open in PowerPoint |
 | Read the private book PDF | `anthropic-skills:pdf`; text layer is only a watermark, so render assigned pages outside the repo and read them as images |
 | Build or edit a DOCX / PPTX deliverable | `anthropic-skills:docx` / `anthropic-skills:pptx`; run its `validate.py`, render in Office, inspect every page |
 | Polish report, slide or speaker-note prose | `humanizer` (embedded mode); then recheck facts, numbers and page citations against the source |
