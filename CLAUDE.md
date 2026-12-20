@@ -31,6 +31,7 @@ Invoke only when the trigger applies; read only the referenced files.
 | Contract/DTO/rule-ID work | `docs/architecture/API_CONTRACT.md` (v1 frozen) + `fixtures/`; Java `core/contract`, TS `frontend/src/types/contract.ts` change together; v1 changes need a decision change |
 | Before done/commit/PR | `superpowers:verification-before-completion`: `backend/./mvnw -B verify`, `frontend/npm run lint && npm test && npm run build` |
 | Review a change/PR | `ponytail-review` or `code-review`; security-sensitive (worker, input limits) `security-review` |
+| Final release / Moodle package (CG-22) | `docs/delivery/RELEASE_CHECKLIST.md` + `CG-22_RELEASE_EVIDENCE.md`; package outside repo from a verified `main` commit (`git archive`/`git show`, never rebuild artifacts), manifest with SHA-256; on Windows `scripts/system_test.py` can't launch bare `mvnw.cmd`: run `./mvnw -B verify` first, then `--skip-build --no-docs`; tag/release only a merged commit; receipts stay private |
 | Branch ready | `superpowers:finishing-a-development-branch` + CONTRIBUTING.md; CI green mandatory, human review optional (A-055a); no direct/force push; never merge autonomously |
 | Architecture questions or diagram/README edits (CG-20) | `graphify` if `graphify-out/` exists, else `docs/architecture/ARCHITECTURE.md`; diagrams = `docs/architecture/diagrams/*.mmd` (source) + `.svg` (export, regenerate with its "Editing the diagrams" command); describe only what is on `main` |
 

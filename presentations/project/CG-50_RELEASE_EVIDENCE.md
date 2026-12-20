@@ -29,6 +29,8 @@ The demo ran `main` at `bc78e8d`. `git diff 68eea06 bc78e8d -- backend frontend`
 
 ## Artifacts
 
+Superseded on 20 Dec by CG-22: the deck and MP4 lost their review-status wording; current hashes are in `docs/delivery/CG-22_RELEASE_EVIDENCE.md`.
+
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
 | `CG-50_CodeGuard_Project_Presentation.pptx` | 229,804 | `c28e628a133e7e5f9c23284833a3122007e243cc1f3d1b281def6329549cecc7` |
