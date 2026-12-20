@@ -1,0 +1,462 @@
+{
+  "environment": {
+    "commit": "a04933b6aa96118b741ea6ff40809a509383e2ee",
+    "branch": "test/cg-40-system-testing",
+    "workingTreeClean": true,
+    "os": "macOS 26.7.3",
+    "arch": "arm64",
+    "cpu": "Apple M3",
+    "cpuCount": 8,
+    "ram": "24 GiB",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+    "maven": "3.10.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "python": "3.14.2",
+    "startedAt": "2026-12-20T20:47:05+02:00"
+  },
+  "commands": [
+    {
+      "command": "cd backend && ./mvnw -B verify",
+      "exitCode": 0,
+      "seconds": 74.3,
+      "log": "/var/folders/80/zgz9g2_x6d973_py1mdg6zth0000gn/T/codeguard-system-test-izkpijtq/mvn-verify.log"
+    },
+    {
+      "command": "cd frontend && npm ci",
+      "exitCode": 0,
+      "seconds": 1.7,
+      "log": "/var/folders/80/zgz9g2_x6d973_py1mdg6zth0000gn/T/codeguard-system-test-izkpijtq/npm-ci.log"
+    },
+    {
+      "command": "cd frontend && npm run lint",
+      "exitCode": 0,
+      "seconds": 0.8,
+      "log": "/var/folders/80/zgz9g2_x6d973_py1mdg6zth0000gn/T/codeguard-system-test-izkpijtq/npm-lint.log"
+    },
+    {
+      "command": "cd frontend && npx vitest run --reporter=json",
+      "exitCode": 0,
+      "seconds": 4.7,
+      "log": "/var/folders/80/zgz9g2_x6d973_py1mdg6zth0000gn/T/codeguard-system-test-izkpijtq/vitest.log"
+    },
+    {
+      "command": "cd frontend && npm run build",
+      "exitCode": 0,
+      "seconds": 1.9,
+      "log": "/var/folders/80/zgz9g2_x6d973_py1mdg6zth0000gn/T/codeguard-system-test-izkpijtq/npm-build.log"
+    }
+  ],
+  "performance": {
+    "lines": 1000,
+    "bytes": 23451,
+    "serverStartupSeconds": 0.94,
+    "requestMs": [
+      519,
+      528,
+      538,
+      525,
+      523,
+      510
+    ],
+    "engineMs": [
+      335,
+      346,
+      338,
+      331,
+      331,
+      332
+    ],
+    "firstMs": 519,
+    "medianOfNextFiveMs": 525,
+    "maxMs": 538,
+    "targetMs": 5000
+  },
+  "ruleCount": 21,
+  "cases": {
+    "TC-001": {
+      "subject": "SYN-01",
+      "status": "PASS",
+      "actual": "syntax/MissingSemicolon.java: HTTP 200, PARTIAL, SYN-01@3/D; SYN-01 status EXECUTED; limitations AST_UNAVAILABLE,RULES_SKIPPED,SEMANTIC_ANALYSIS_SKIPPED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-002": {
+      "subject": "SYN-01",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no SYN-01 finding; SYN-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-003": {
+      "subject": "SYN-02",
+      "status": "PASS",
+      "actual": "syntax/UnclosedString.java: HTTP 200, PARTIAL, SYN-02@3/D; SYN-02 status EXECUTED; limitations AST_UNAVAILABLE,RULES_SKIPPED,SEMANTIC_ANALYSIS_SKIPPED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-004": {
+      "subject": "SYN-02",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no SYN-02 finding; SYN-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-005": {
+      "subject": "SYN-03",
+      "status": "PASS",
+      "actual": "syntax/InvalidDeclaration.java: HTTP 200, PARTIAL, SYN-03@2/D; SYN-03 status EXECUTED; limitations RULES_SKIPPED,SEMANTIC_ANALYSIS_SKIPPED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-006": {
+      "subject": "SYN-03",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no SYN-03 finding; SYN-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-007": {
+      "subject": "VAR-01",
+      "status": "PASS",
+      "actual": "variables/UnusedLocal.java: HTTP 200, COMPLETE, VAR-01@3/D; VAR-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-008": {
+      "subject": "VAR-01",
+      "status": "PASS",
+      "actual": "valid/CorrectedVariables.java: HTTP 200, COMPLETE, no VAR-01 finding; VAR-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-009": {
+      "subject": "VAR-02",
+      "status": "PASS",
+      "actual": "variables/UndefinedVariable.java: HTTP 200, PARTIAL, VAR-02@3/D; VAR-02 status EXECUTED; limitations FLOW_ANALYSIS_SKIPPED,RULES_SKIPPED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-010": {
+      "subject": "VAR-02",
+      "status": "PASS",
+      "actual": "valid/CorrectedVariables.java: HTTP 200, COMPLETE, no VAR-02 finding; VAR-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-011": {
+      "subject": "VAR-03",
+      "status": "PASS",
+      "actual": "variables/UninitializedVariable.java: HTTP 200, COMPLETE, VAR-03@7/D; VAR-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-012": {
+      "subject": "VAR-03",
+      "status": "PASS",
+      "actual": "valid/CorrectedVariables.java: HTTP 200, COMPLETE, no VAR-03 finding; VAR-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-013": {
+      "subject": "VAR-04",
+      "status": "PASS",
+      "actual": "variables/IncompatibleType.java: HTTP 200, PARTIAL, VAR-04@3/D; VAR-04 status EXECUTED; limitations FLOW_ANALYSIS_SKIPPED,RULES_SKIPPED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-014": {
+      "subject": "VAR-04",
+      "status": "PASS",
+      "actual": "valid/CorrectedVariables.java: HTTP 200, COMPLETE, no VAR-04 finding; VAR-04 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-015": {
+      "subject": "VAR-05",
+      "status": "PASS",
+      "actual": "variables/UnsafeConversion.java: HTTP 200, COMPLETE, VAR-05@3/P; VAR-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-016": {
+      "subject": "VAR-05",
+      "status": "PASS",
+      "actual": "valid/CorrectedVariables.java: HTTP 200, COMPLETE, no VAR-05 finding; VAR-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-017": {
+      "subject": "LOG-01",
+      "status": "PASS",
+      "actual": "logic/IncorrectCondition.java: HTTP 200, COMPLETE, LOG-01@3/P, LOG-01@6/D, LOG-01@9/P; LOG-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-018": {
+      "subject": "LOG-01",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-01 finding; LOG-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-019": {
+      "subject": "LOG-02",
+      "status": "PASS",
+      "actual": "logic/DeadCode.java: HTTP 200, COMPLETE, LOG-02@3/D, LOG-02@7/D; LOG-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-020": {
+      "subject": "LOG-02",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-02 finding; LOG-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-021": {
+      "subject": "LOG-03",
+      "status": "PASS",
+      "actual": "logic/EmptyBranch.java: HTTP 200, COMPLETE, LOG-03@3/D, LOG-03@8/D, LOG-03@14/D; LOG-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-022": {
+      "subject": "LOG-03",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-03 finding; LOG-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-023": {
+      "subject": "LOG-04",
+      "status": "PASS",
+      "actual": "logic/InfiniteLoop.java: HTTP 200, COMPLETE, LOG-04@4/D, LOG-04@11/P; LOG-04 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-024": {
+      "subject": "LOG-04",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-04 finding; LOG-04 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-025": {
+      "subject": "LOG-05",
+      "status": "PASS",
+      "actual": "logic/MissingReturn.java: HTTP 200, COMPLETE, LOG-05@2/D; LOG-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-026": {
+      "subject": "LOG-05",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-05 finding; LOG-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-027": {
+      "subject": "LOG-06",
+      "status": "PASS",
+      "actual": "logic/WrongLoopCondition.java: HTTP 200, COMPLETE, LOG-06@4/P, LOG-06@7/P; LOG-06 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-028": {
+      "subject": "LOG-06",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-06 finding; LOG-06 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-029": {
+      "subject": "LOG-07",
+      "status": "PASS",
+      "actual": "logic/DivisionByZero.java: HTTP 200, COMPLETE, LOG-07@5/D, LOG-07@6/D; LOG-07 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-030": {
+      "subject": "LOG-07",
+      "status": "PASS",
+      "actual": "valid/CorrectedLogic.java: HTTP 200, COMPLETE, no LOG-07 finding; LOG-07 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-031": {
+      "subject": "QUAL-01",
+      "status": "PASS",
+      "actual": "maintainability/DuplicateCode.java: HTTP 200, COMPLETE, QUAL-01@13/D; QUAL-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar; JUnit: PackagedApiIT#duplicateDocumentationAndNamingCasesRunThroughTheRealApi (1)"
+    },
+    "TC-032": {
+      "subject": "QUAL-01",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-01 finding; QUAL-01 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-033": {
+      "subject": "QUAL-02",
+      "status": "PASS",
+      "actual": "maintainability/MissingDocumentation.java: HTTP 200, COMPLETE, QUAL-02@2/D, QUAL-02@4/D; QUAL-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-034": {
+      "subject": "QUAL-02",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-02 finding; QUAL-02 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-035": {
+      "subject": "QUAL-03",
+      "status": "PASS",
+      "actual": "maintainability/PoorNaming.java: HTTP 200, COMPLETE, QUAL-03@1/D, QUAL-03@2/D, QUAL-03@4/D, QUAL-03@5/D; QUAL-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-036": {
+      "subject": "QUAL-03",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-03 finding; QUAL-03 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-037": {
+      "subject": "QUAL-04",
+      "status": "PASS",
+      "actual": "maintainability/DeepNesting.java: HTTP 200, COMPLETE, QUAL-04@7/D; QUAL-04 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-038": {
+      "subject": "QUAL-04",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-04 finding; QUAL-04 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-039": {
+      "subject": "QUAL-05",
+      "status": "PASS",
+      "actual": "maintainability/LongMethod.java: HTTP 200, COMPLETE, QUAL-05@2/D; QUAL-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-040": {
+      "subject": "QUAL-05",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-05 finding; QUAL-05 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-041": {
+      "subject": "QUAL-06",
+      "status": "PASS",
+      "actual": "maintainability/TooManyParameters.java: HTTP 200, COMPLETE, QUAL-06@2/D; QUAL-06 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-042": {
+      "subject": "QUAL-06",
+      "status": "PASS",
+      "actual": "valid/ValidExample.java: HTTP 200, COMPLETE, no QUAL-06 finding; QUAL-06 status EXECUTED",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-043": {
+      "subject": "Input flow",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: EditorPage.test.tsx (15 tests), source-input.test.ts (33 tests)"
+    },
+    "TC-044": {
+      "subject": "Input bounds",
+      "status": "PASS",
+      "actual": "131,072 bytes: HTTP 200; 131,073 bytes: HTTP 413 SOURCE_TOO_LARGE",
+      "evidence": "POST /api/v1/analyses on the packaged jar; Vitest: source-input.test.ts (33 tests)"
+    },
+    "TC-045": {
+      "subject": "Line limit",
+      "status": "PASS",
+      "actual": "LF 5,000 lines: HTTP 200, 5,001 lines: HTTP 413 SOURCE_TOO_LARGE; CRLF 5,000 lines: HTTP 200, 5,001 lines: HTTP 413 SOURCE_TOO_LARGE",
+      "evidence": "POST /api/v1/analyses on the packaged jar; Vitest: source-input.test.ts (33 tests)"
+    },
+    "TC-046": {
+      "subject": "File validation",
+      "status": "PASS",
+      "actual": "non-java name: HTTP 400 INVALID_REQUEST; path traversal: HTTP 400 INVALID_REQUEST; absolute path: HTTP 400 INVALID_REQUEST; empty source: HTTP 400 INVALID_REQUEST; malformed JSON: HTTP 400 INVALID_REQUEST; unknown field: HTTP 400 INVALID_REQUEST; missing field: HTTP 400 INVALID_REQUEST; number as source: HTTP 400 INVALID_REQUEST; no Evil.java written",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-047": {
+      "subject": "Parser failure",
+      "status": "PASS",
+      "actual": "syntax/MissingSemicolon.java: HTTP 200, PARTIAL, SYN-01@3/D; SYN-01 status EXECUTED; limitations AST_UNAVAILABLE,RULES_SKIPPED,SEMANTIC_ANALYSIS_SKIPPED; 18 rules SKIPPED with reasons; syntax/UnclosedString.java: HTTP 200, PARTIAL, SYN-02@3/D; SYN-02 status EXECUTED; limitations AST_UNAVAILABLE,RULES_SKIPPED,SEMANTIC_ANALYSIS_SKIPPED; 18 rules SKIPPED with reasons",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-048": {
+      "subject": "External type",
+      "status": "PASS",
+      "actual": "HTTP 200, PARTIAL, no VAR-02 finding; VAR-02 status EXECUTED; limitations FLOW_ANALYSIS_SKIPPED,RULES_SKIPPED,UNRESOLVED_CONTEXT",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-049": {
+      "subject": "Worker timeout",
+      "status": "PASS",
+      "actual": "automated real-process tests passed",
+      "evidence": "JUnit: RealWorkerRecoveryTest#stalledWorkerIs504WhileOthersGet429AndNextAnalysisWorks (1); WorkerLauncherTest#stallIsKilledAtTenSecondDeadline (1); AnalysisApiTest#timeoutIs504ThenNextAnalysisRuns (1)"
+    },
+    "TC-050": {
+      "subject": "Concurrent requests",
+      "status": "PASS",
+      "actual": "attempt 1: 4 simultaneous requests -> [(200, 'COMPLETE'), (429, 'ANALYZER_BUSY'), (429, 'ANALYZER_BUSY'), (429, 'ANALYZER_BUSY')]; next request HTTP 200",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-051": {
+      "subject": "No execution/persistence",
+      "status": "PASS",
+      "actual": "HTTP 200, COMPLETE, QUAL-02@4/D, QUAL-02@9/D; marker folder created: False; .class files: 0; source text in server log: no",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-052": {
+      "subject": "Dashboard",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: DashboardPage.test.tsx (16 tests), filters.test.ts (5 tests)"
+    },
+    "TC-053": {
+      "subject": "Details/navigation",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: DefectNavigation.test.tsx (5 tests), DefectDetails.test.tsx (4 tests), AnalysisStatusPanel.test.tsx (8 tests), markers.test.ts (3 tests)"
+    },
+    "TC-054": {
+      "subject": "Stale result",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: ReportsPage.test.tsx (17 tests), AnalysisProvider.test.tsx (7 tests)"
+    },
+    "TC-055": {
+      "subject": "Export parity",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: report.test.ts (26 tests), ReportsPage.test.tsx (17 tests)"
+    },
+    "TC-056": {
+      "subject": "Export escaping",
+      "status": "PASS",
+      "actual": "UI integration tests passed",
+      "evidence": "Vitest: report.test.ts (26 tests)"
+    },
+    "TC-057": {
+      "subject": "Duplicate tokens",
+      "status": "PASS",
+      "actual": "29 tokens: 0 QUAL-01 findings; 30 tokens: 1 QUAL-01 findings",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-058": {
+      "subject": "Method length",
+      "status": "PASS",
+      "actual": "50 lines: 0 QUAL-05 findings; 51 lines: 1 QUAL-05 findings",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-059": {
+      "subject": "Parameters",
+      "status": "PASS",
+      "actual": "5 parameters: 0 QUAL-06 findings; 6 parameters: 1 QUAL-06 findings",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-060": {
+      "subject": "Nesting",
+      "status": "PASS",
+      "actual": "depth 3: 0 QUAL-04 findings; depth 4: 1 QUAL-04 findings",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-061": {
+      "subject": "Shadowing",
+      "status": "PASS",
+      "actual": "VAR-01 at lines [8, 10] (expected 8: inner unused 'a', 10: write-only 'b'; not 4: the used 'a')",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-062": {
+      "subject": "Division semantics",
+      "status": "PASS",
+      "actual": "DivisionByZero.java: LOG-07 at [5, 6], none at line 7 (double); unknown divisor a / b: 0 LOG-07 findings",
+      "evidence": "POST /api/v1/analyses on the packaged jar"
+    },
+    "TC-063": {
+      "subject": "Performance/portability",
+      "status": "PASS",
+      "actual": "1,000 lines: first 519 ms, then median 525 ms, max 538 ms (target 5,000 ms; each request starts a worker JVM; engine time [346, 338, 331, 331, 332] ms); API startup 0.9 s",
+      "evidence": "POST /api/v1/analyses, 6 sequential requests"
+    },
+    "TC-064": {
+      "subject": "Rule architecture",
+      "status": "PASS",
+      "actual": "automated real-process tests passed",
+      "evidence": "JUnit: RuleRegistryTest (5); AnalysisEngineTest (18); SampleFixturesTest (1)"
+    }
+  }
+}
