@@ -1,0 +1,1 @@
+CodeGuard is a local Java 21 static-analysis application. It accepts one Java file, reports supported findings in four categories, and never executes submitted code. The browser, A P I and worker run on this computer. The application has no account, database, cloud service or runtime A I. The editor opens with no result before analysis.

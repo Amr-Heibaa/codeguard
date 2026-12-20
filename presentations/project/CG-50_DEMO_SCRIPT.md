@@ -1,8 +1,8 @@
 # CG-50 release-candidate demo script
 
-Status: review draft. Record only after M4 confirms live Jira shows CG-42 and CG-49 Done and their merged artifacts match the release candidate.
+Status: recorded 20 Dec 2026 as `CG-50_CodeGuard_Demo.mp4` (5:43) from `main` @ `bc78e8d`, after live Jira showed CG-42 and CG-49 Done. The spoken narration is in `recording/narration/`; it follows this script, with wording adjusted to the values on screen. Actual segment times are in `CG-50_RELEASE_EVIDENCE.md`.
 
-Target duration: 7–9 minutes. Use a 1920×1080 capture at a readable browser zoom. Record the running release candidate, not fixtures or mock UI. Use only synthetic repository samples.
+Target duration: 7–9 minutes (the recording runs 5:43). Use a 1920×1080 capture at a readable browser zoom. Record the running release candidate, not fixtures or mock UI. Use only synthetic repository samples.
 
 ## 1. Reproducible setup
 
@@ -182,16 +182,16 @@ Narration:
 
 ## 3. Recording acceptance checklist
 
-- [ ] Live Jira confirms CG-42 and CG-49 Done; both are merged into `main`.
-- [ ] Recording identifies the exact release commit or tag.
-- [ ] UI text is readable at normal playback size.
-- [ ] Upload, editing and invalid-name validation are visible.
-- [ ] Syntax, variable, logic and quality findings are demonstrated with real responses.
-- [ ] Dashboard filtering, finding details and source navigation are visible.
-- [ ] API-backed 21-rule catalog is visible.
-- [ ] A real `PARTIAL` result shows limitations and skipped rules.
-- [ ] Editing clears the result and disables export.
-- [ ] Current HTML and JSON files download, open and match the shown analysis.
-- [ ] Full MP4 plays from start to finish with audible, intelligible narration.
-- [ ] No mocks, private tabs, credentials, personal data or university-owned source material appear.
-- [ ] Final figures and claims match the merged evidence.
+- [x] Live Jira confirms CG-42 and CG-49 Done; both are merged into `main`.
+- [x] Recording identifies the exact release commit or tag.
+- [x] UI text is readable at normal playback size.
+- [x] Upload, editing and invalid-name validation are visible.
+- [x] Syntax, variable, logic and quality findings are demonstrated with real responses.
+- [x] Dashboard filtering, finding details and source navigation are visible.
+- [x] API-backed 21-rule catalog is visible.
+- [x] A real `PARTIAL` result shows limitations and skipped rules.
+- [x] Editing clears the result and disables export.
+- [x] Current HTML and JSON files download, open and match the shown analysis.
+- [x] Full MP4 plays from start to finish with audible, intelligible narration.
+- [x] No mocks, private tabs, credentials, personal data or university-owned source material appear.
+- [x] Final figures and claims match the merged evidence.
