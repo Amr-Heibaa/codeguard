@@ -9,7 +9,7 @@ Status: **package prepared and verified; Moodle upload, receipt, Jira and review
 | CG-20 | Done | PR #37 merged |
 | CG-21 | **In Progress** | PR #46 merged |
 | CG-32 | Done | PR #40 merged |
-| CG-50 | **To Do** | PR #45 merged |
+| CG-50 | **To Do** (re-read ~23:07 Cairo) | PR #45 merged |
 
 CG-21 and CG-50 are merged but not Done in Jira. CG-22 cannot be Done, and the GitHub release is not published, until their owners close them.
 
@@ -38,23 +38,31 @@ Security and resource gates (TC-044/045/046/050/051, limits 128 KiB / 5,000 line
 
 ## Submission package (outside the repository, private)
 
-Built with `git archive` / `git show` from the release commit; no artifact was rebuilt or edited.
+Folder `CodeGuard_Final_Submission` on the release manager's Desktop: `Submission 1 - Chapter 12`, `Submission 2 - Project`, and `Reference - Do Not Upload` (manifest and editable DOCX). The ZIPs are `git archive` of this PR's head; their SHA-256 hashes are in the private `MANIFEST.md` only, since the source ZIP contains this file.
 
-| File | Bytes | SHA-256 | Opened / checked |
+| Artifact | Bytes | SHA-256 | Opened / checked |
 |---|---:|---|---|
-| `1_CodeGuard_Source_Code.zip` | 2,239,255 | `1ef9c8d2631e76bd49a02a354328ea84affbe1187924d1300c77f0e61bde1efa` | ZIP test OK, 408 entries; whole tree except `presentations/` |
-| `2_CodeGuard_Project_Documentation.zip` | 1,875,005 | `9af9db510c2ea0d07a7538dbca8122bb25db01fe38b6214e029cd2abccfa5bb7` | ZIP test OK, 82 entries: README, SECURITY, spec, architecture + diagrams, design, guides, user guide, test plan/report, RTM, decisions, requirements |
-| `3_CodeGuard_Demo_Video.mp4` | 18,113,371 | `4a5901e81ec5096869eb60f311d39c849fe91662444e240edc60be56fe64903d` | full FFmpeg decode, no errors; 5:43, 1920×1080 H.264 + AAC |
-| `4_CodeGuard_Project_Presentation.pptx` | 229,804 | `c28e628a133e7e5f9c23284833a3122007e243cc1f3d1b281def6329549cecc7` | opened in PowerPoint, 12 slides |
-| `5_Chapter12_Four_Page_Summary.pdf` | 322,981 | `7c312548caa12bacae2aed81abcc83f025c81d84da3b7fd669459c19480fab1d` | 4 pages (PyMuPDF) |
-| `5_Chapter12_Four_Page_Summary.docx` | 18,652 | `45f2d5ac467e2f1d00c32f3c58443e73c890c090353bbc06520ffabdcaad62f7` | opened in Word, 4 pages |
-| `6_Chapter12_Presentation.pptx` | 99,483 | `5964f7def741daadf0f9b2b6ed16cd939ec4c0cc8aeea5ff61f60c8702700aba` | opened in PowerPoint, 19 slides |
+| Demo video (`presentations/project/CG-50_CodeGuard_Demo.mp4`) | 17,400,443 | `cf99ef352c38176be3a145ed2b0af5fefc21c3e4e958c90c5ee50f6957230013` | full FFmpeg decode, no errors; 5:43, 1920x1080 H.264 + AAC |
+| Project deck (`CG-50_CodeGuard_Project_Presentation.pptx`) | 229,637 | `ac3fd31be9045a145ba489a1ffea8da40d5803562825c692f7f2c9256f6a0df0` | opened in PowerPoint, 12 slides; slides 1 and 12 re-rendered |
+| Chapter 12 summary PDF (CG-21) | 322,981 | `7c312548caa12bacae2aed81abcc83f025c81d84da3b7fd669459c19480fab1d` | 4 pages |
+| Chapter 12 summary DOCX (CG-21, reference only) | 18,652 | `45f2d5ac467e2f1d00c32f3c58443e73c890c090353bbc06520ffabdcaad62f7` | opened in Word, 4 pages |
+| Chapter 12 deck (CG-21) | 99,483 | `5964f7def741daadf0f9b2b6ed16cd939ec4c0cc8aeea5ff61f60c8702700aba` | opened in PowerPoint, 19 slides |
 
-MP4 and project PPTX hashes equal those in `presentations/project/CG-50_RELEASE_EVIDENCE.md`.
+### CG-22 correction to CG-50 artifacts
 
-Known, left as is: the project deck (slides 1 and 12) and the video's closing slide still carry CG-50 review-status wording ("review draft", "Not Done until M2 replays and accepts it"). It is accurate and is CG-50's (M4) work; any change is the team's call.
+Obsolete review-status wording was removed; nothing else changed and nothing was re-recorded:
+- Deck slide 1: dropped "CG-50 review draft" and "[Live Jira and final MP4 verification remain open.]"; its note no longer says the draft is not accepted.
+- Deck slide 12: dropped "Not Done until M2 replays and accepts it."; its note now reads "Close with the release handoff checks."
+- Video: the static closing-slide image (5:23.5 to end) was replaced with the corrected slide 12 render; video re-encoded (H.264, CRF 18), audio copied unchanged, duration unchanged.
+These supersede the deck and MP4 hashes listed in `presentations/project/CG-50_RELEASE_EVIDENCE.md`. Removing the wording does not mean CG-50 is accepted: live Jira still shows CG-50 To Do.
 
-Official file-naming rules are in the private brief; filenames above are descriptive and may be renamed without changing content.
+### UI cases TC-043, TC-052–056
+
+The latest run on Windows recorded them as NOT RUN: the frontend suite passed (`npx vitest run`, exit 0) in the first pass, but the `--skip-build` rerun has no saved Vitest report to map to case IDs. Their case-level PASS evidence is the CG-40 run at `a04933b` (`docs/testing/TEST_EXECUTION_REPORT.md`), and the frontend code is unchanged since then (`git diff a04933b 04f0108 -- frontend` is empty). CI `frontend` on PR #47 also ran lint, tests and build green.
+
+## CI (PR #47)
+
+`validate-baseline`, `backend` and `frontend` passed on the first push. No reviewer approval yet.
 
 ## Remaining human actions
 
