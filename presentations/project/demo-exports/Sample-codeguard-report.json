@@ -1,0 +1,283 @@
+{
+  "analysisId": "5651c243-328a-48bd-9096-d30e69fdef01",
+  "fileName": "Sample.java",
+  "status": "COMPLETE",
+  "analyzedAt": "2026-12-20T20:25:27.485029800Z",
+  "durationMs": 711,
+  "summary": {
+    "totalDefects": 9,
+    "critical": 0,
+    "high": 1,
+    "medium": 2,
+    "low": 6,
+    "byCategory": {
+      "SYNTAX": 0,
+      "VARIABLE": 2,
+      "LOGIC": 2,
+      "QUALITY": 5
+    }
+  },
+  "defects": [
+    {
+      "id": "defect-1",
+      "ruleId": "QUAL-02",
+      "category": "QUALITY",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Missing Javadoc for public class 'Sample'",
+      "description": "Public class 'Sample' has no attached Javadoc comment.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 1,
+        "startColumn": 14,
+        "endLine": 1,
+        "endColumn": 20
+      },
+      "suggestedFix": "Add a Javadoc comment immediately before the public class declaration."
+    },
+    {
+      "id": "defect-2",
+      "ruleId": "QUAL-02",
+      "category": "QUALITY",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Missing Javadoc for public method 'average'",
+      "description": "Public method 'average' has no attached Javadoc comment.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 3,
+        "startColumn": 16,
+        "endLine": 3,
+        "endColumn": 23
+      },
+      "suggestedFix": "Add a Javadoc comment immediately before the public method declaration."
+    },
+    {
+      "id": "defect-3",
+      "ruleId": "VAR-01",
+      "category": "VARIABLE",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Unused variable 'unused'",
+      "description": "Local variable 'unused' is declared but never used.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 4,
+        "startColumn": 13,
+        "endLine": 4,
+        "endColumn": 19
+      },
+      "suggestedFix": "Remove the declaration of 'unused', or use it. Keep the initializer as a statement if it has side effects."
+    },
+    {
+      "id": "defect-4",
+      "ruleId": "LOG-03",
+      "category": "LOGIC",
+      "severity": "MEDIUM",
+      "confidence": "DEFINITE",
+      "title": "Empty 'if' branch",
+      "description": "This 'if' branch has no code, so nothing happens when it is taken.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 9,
+        "startColumn": 33,
+        "endLine": 10,
+        "endColumn": 10
+      },
+      "suggestedFix": "Add the missing logic, or remove the 'if'. Keep the condition's expression if it has side effects."
+    },
+    {
+      "id": "defect-5",
+      "ruleId": "QUAL-02",
+      "category": "QUALITY",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Missing Javadoc for public method 'ratio'",
+      "description": "Public method 'ratio' has no attached Javadoc comment.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 14,
+        "startColumn": 16,
+        "endLine": 14,
+        "endColumn": 21
+      },
+      "suggestedFix": "Add a Javadoc comment immediately before the public method declaration."
+    },
+    {
+      "id": "defect-6",
+      "ruleId": "VAR-01",
+      "category": "VARIABLE",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Unused variable 'lastResult'",
+      "description": "Local variable 'lastResult' is assigned but never read, so its value is never used.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 15,
+        "startColumn": 13,
+        "endLine": 15,
+        "endColumn": 23
+      },
+      "suggestedFix": "Remove 'lastResult' and its assignments, or read its value where it is needed. Keep any assigned expression that has side effects."
+    },
+    {
+      "id": "defect-7",
+      "ruleId": "LOG-07",
+      "category": "LOGIC",
+      "severity": "HIGH",
+      "confidence": "DEFINITE",
+      "title": "Division by zero",
+      "description": "The divisor '0' is always 0, so this integer division throws ArithmeticException whenever it runs.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 17,
+        "startColumn": 16,
+        "endLine": 17,
+        "endColumn": 21
+      },
+      "suggestedFix": "Use a nonzero divisor, or check the divisor before dividing and handle the zero case."
+    },
+    {
+      "id": "defect-8",
+      "ruleId": "QUAL-02",
+      "category": "QUALITY",
+      "severity": "LOW",
+      "confidence": "DEFINITE",
+      "title": "Missing Javadoc for public method 'describe'",
+      "description": "Public method 'describe' has no attached Javadoc comment.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 20,
+        "startColumn": 19,
+        "endLine": 20,
+        "endColumn": 27
+      },
+      "suggestedFix": "Add a Javadoc comment immediately before the public method declaration."
+    },
+    {
+      "id": "defect-9",
+      "ruleId": "QUAL-06",
+      "category": "QUALITY",
+      "severity": "MEDIUM",
+      "confidence": "DEFINITE",
+      "title": "Method 'describe' has too many parameters",
+      "description": "Method 'describe' declares 6 parameters; the limit is 5.",
+      "fileName": "Sample.java",
+      "location": {
+        "startLine": 20,
+        "startColumn": 19,
+        "endLine": 20,
+        "endColumn": 27
+      },
+      "suggestedFix": "Group related parameters into one object, or split the work into smaller methods."
+    }
+  ],
+  "limitations": [],
+  "ruleStatuses": [
+    {
+      "ruleId": "SYN-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "SYN-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "SYN-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "VAR-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-06",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "LOG-07",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-01",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-02",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-03",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-04",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-05",
+      "status": "EXECUTED",
+      "reason": null
+    },
+    {
+      "ruleId": "QUAL-06",
+      "status": "EXECUTED",
+      "reason": null
+    }
+  ]
+}

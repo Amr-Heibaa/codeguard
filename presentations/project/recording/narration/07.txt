@@ -1,0 +1,1 @@
+Now we edit the source while the partial result is visible. The result disappears at once, because the frontend binds every result to the exact file name and source that produced it. If an older request finished later, the browser would discard it. On the reports page, both downloads are disabled, so a stale report cannot appear current.

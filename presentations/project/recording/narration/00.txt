@@ -1,0 +1,1 @@
+This is the C G 50 release-candidate demonstration of CodeGuard. It was recorded on the twentieth of December 2026 from main commit b c 7 8 e 0 8, whose application code matches the candidate tested in C G 42. The narration is a synthetic Windows voice reading the reviewed demo script. Every screen that follows is the running application.

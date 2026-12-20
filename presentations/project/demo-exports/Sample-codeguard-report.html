@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>CodeGuard report — Sample.java</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;color:#172033;max-width:960px;margin:0 auto;padding:32px}h1,h2,h3{line-height:1.2}section{border:1px solid #ccd3df;border-radius:8px;margin:16px 0;padding:20px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}dt{color:#526070}dd{font-weight:600;margin:0}.counts div{border:1px solid #d8dee8;border-radius:6px;padding:10px}.counts dd{font-size:1.35rem}li{overflow-wrap:anywhere;padding:8px 0}.tags{word-spacing:.4rem}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d8dee8;padding:7px;text-align:left;overflow-wrap:anywhere}code{font-size:.85em}</style></head><body>
+<main><h1>CodeGuard analysis report</h1>
+<section><h2>Overview</h2><p><strong>COMPLETE</strong> Every rule ran. This is not a proof that the code is correct.</p><dl><div><dt>File</dt><dd>Sample.java</dd></div><div><dt>Analysis ID</dt><dd>5651c243-328a-48bd-9096-d30e69fdef01</dd></div><div><dt>Analyzed at</dt><dd>2026-12-20 20:25:27 UTC</dd></div><div><dt>Duration</dt><dd>711 ms</dd></div><div><dt>Rules run</dt><dd>21 of 21</dd></div></dl></section>
+
+<section><h2>Summary</h2><p>9 findings</p><dl class="counts"><div><dt>CRITICAL</dt><dd>0</dd></div><div><dt>HIGH</dt><dd>1</dd></div><div><dt>MEDIUM</dt><dd>2</dd></div><div><dt>LOW</dt><dd>6</dd></div></dl><dl class="counts"><div><dt>SYNTAX</dt><dd>0</dd></div><div><dt>VARIABLE</dt><dd>2</dd></div><div><dt>LOGIC</dt><dd>2</dd></div><div><dt>QUALITY</dt><dd>5</dd></div></dl></section>
+<section><h2>Findings</h2><ol><li>
+<p class="tags"><strong>LOW</strong> DEFINITE QUALITY <code>QUAL-02</code> Line 1, column 14</p>
+<h3>Missing Javadoc for public class &#39;Sample&#39;</h3><p>Public class &#39;Sample&#39; has no attached Javadoc comment.</p>
+<p><strong>Suggested fix:</strong> Add a Javadoc comment immediately before the public class declaration.</p>
+</li><li>
+<p class="tags"><strong>LOW</strong> DEFINITE QUALITY <code>QUAL-02</code> Line 3, column 16</p>
+<h3>Missing Javadoc for public method &#39;average&#39;</h3><p>Public method &#39;average&#39; has no attached Javadoc comment.</p>
+<p><strong>Suggested fix:</strong> Add a Javadoc comment immediately before the public method declaration.</p>
+</li><li>
+<p class="tags"><strong>LOW</strong> DEFINITE VARIABLE <code>VAR-01</code> Line 4, column 13</p>
+<h3>Unused variable &#39;unused&#39;</h3><p>Local variable &#39;unused&#39; is declared but never used.</p>
+<p><strong>Suggested fix:</strong> Remove the declaration of &#39;unused&#39;, or use it. Keep the initializer as a statement if it has side effects.</p>
+</li><li>
+<p class="tags"><strong>MEDIUM</strong> DEFINITE LOGIC <code>LOG-03</code> Line 9, column 33, to line 10</p>
+<h3>Empty &#39;if&#39; branch</h3><p>This &#39;if&#39; branch has no code, so nothing happens when it is taken.</p>
+<p><strong>Suggested fix:</strong> Add the missing logic, or remove the &#39;if&#39;. Keep the condition&#39;s expression if it has side effects.</p>
+</li><li>
+<p class="tags"><strong>LOW</strong> DEFINITE QUALITY <code>QUAL-02</code> Line 14, column 16</p>
+<h3>Missing Javadoc for public method &#39;ratio&#39;</h3><p>Public method &#39;ratio&#39; has no attached Javadoc comment.</p>
+<p><strong>Suggested fix:</strong> Add a Javadoc comment immediately before the public method declaration.</p>
+</li><li>
+<p class="tags"><strong>LOW</strong> DEFINITE VARIABLE <code>VAR-01</code> Line 15, column 13</p>
+<h3>Unused variable &#39;lastResult&#39;</h3><p>Local variable &#39;lastResult&#39; is assigned but never read, so its value is never used.</p>
+<p><strong>Suggested fix:</strong> Remove &#39;lastResult&#39; and its assignments, or read its value where it is needed. Keep any assigned expression that has side effects.</p>
+</li><li>
+<p class="tags"><strong>HIGH</strong> DEFINITE LOGIC <code>LOG-07</code> Line 17, column 16</p>
+<h3>Division by zero</h3><p>The divisor &#39;0&#39; is always 0, so this integer division throws ArithmeticException whenever it runs.</p>
+<p><strong>Suggested fix:</strong> Use a nonzero divisor, or check the divisor before dividing and handle the zero case.</p>
+</li><li>
+<p class="tags"><strong>LOW</strong> DEFINITE QUALITY <code>QUAL-02</code> Line 20, column 19</p>
+<h3>Missing Javadoc for public method &#39;describe&#39;</h3><p>Public method &#39;describe&#39; has no attached Javadoc comment.</p>
+<p><strong>Suggested fix:</strong> Add a Javadoc comment immediately before the public method declaration.</p>
+</li><li>
+<p class="tags"><strong>MEDIUM</strong> DEFINITE QUALITY <code>QUAL-06</code> Line 20, column 19</p>
+<h3>Method &#39;describe&#39; has too many parameters</h3><p>Method &#39;describe&#39; declares 6 parameters; the limit is 5.</p>
+<p><strong>Suggested fix:</strong> Group related parameters into one object, or split the work into smaller methods.</p>
+</li></ol></section>
+<section><h2>Rule status</h2><table><thead><tr><th>Rule</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td>SYN-01</td><td>EXECUTED</td><td>—</td></tr><tr><td>SYN-02</td><td>EXECUTED</td><td>—</td></tr><tr><td>SYN-03</td><td>EXECUTED</td><td>—</td></tr><tr><td>VAR-01</td><td>EXECUTED</td><td>—</td></tr><tr><td>VAR-02</td><td>EXECUTED</td><td>—</td></tr><tr><td>VAR-03</td><td>EXECUTED</td><td>—</td></tr><tr><td>VAR-04</td><td>EXECUTED</td><td>—</td></tr><tr><td>VAR-05</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-01</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-02</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-03</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-04</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-05</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-06</td><td>EXECUTED</td><td>—</td></tr><tr><td>LOG-07</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-01</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-02</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-03</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-04</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-05</td><td>EXECUTED</td><td>—</td></tr><tr><td>QUAL-06</td><td>EXECUTED</td><td>—</td></tr></tbody></table></section>
+</main></body></html>
