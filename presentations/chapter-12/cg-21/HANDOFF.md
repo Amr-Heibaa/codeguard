@@ -50,11 +50,35 @@ SHA-256:
 - Summary DOCX: `5a79784a943acc0cab95ad6e953a400c6de5909b0fbc2a77f41840efdc6e05df`
 - Slides PPTX: `9dcd19de0dbe9fcbc7e0a507b9dd1e1399cb7cc242818af92084b276bfddfec6`
 
+## Consolidation (20 December 2026)
+
+Branch `docs/cg-21-chapter-12-consolidation` from `origin/main` at `68eea06`. Live Jira (read only, not changed): CG-21 In Progress; CG-31, CG-41 and CG-51 Done; their PRs #15/#42, #43 and #12 are merged.
+
+| File | Content |
+| --- | --- |
+| `CG-21_Chapter12_Consolidated_Summary.docx` / `.pdf` | Exactly four A4 pages (Word: 4 pages, 2,774 words), one page per part, Part A's styles; tables for the six cycle parameters, bins, three-cycle thresholds, productivity rates, FR-ATM example and the eight tool criteria; references [1] book, [2] IEEE 829-1983 |
+| `CG-21_Chapter12_Consolidated_Slides.pptx` | 19 slides on Part A's theme and layout: title, agenda with speaker allocation, A 3-6 (Amr), B 7-10 (Sayed), C 11-14 (George), D 15-18 (Abdallah), close with references. Notes on every slide: speaker, sources with pages, suggested time (about 34 min), handover lines at 2, 6, 10, 14, 18; fade transitions |
+
+How it was built: Part A slides kept; B and C content slides copied onto Part A's layout with their colours mapped by RGB (their themes order the accents differently); Part D's four slides rebuilt in Part A's style, because its deck uses another design and canvas. Part D content was re-checked against printed pp. 391-403 (rendered privately, not committed).
+
+Two defects in the Part C deck were found and fixed in the copy: PowerPoint refused to open it (doubled `<a:pPr>` in text paragraphs and an `adj` guide on diamond shapes; `validate.py` passes both). The original `cg-41` file is unchanged.
+
+| Check | Result |
+| --- | --- |
+| Word page count / PDF export | 4 pages; PDF 4 pages, inspected |
+| PowerPoint open and export | 19 slides, every slide exported and inspected; title wrap and bin colours fixed |
+| `validate.py` DOCX and PPTX | PASS |
+| Privacy scan | No e-mail addresses, no media, empty author fields |
+
+SHA-256: summary DOCX `11e9f3357724f3dc7577dcd97a42be7e474c89b342ce96f53ef1e0754681c939`, PDF `c612f7a593643d5480cd40827f680dcdc1738185521eb532012c2e5847fdf461`, slides `dd8b2584ee2082e2e4c6c736b5b73a500de32e7b543dfc5e7ad22383fa006b57`.
+
+Known limits: the prose was not run through `humanizer`; nobody has rehearsed the deck yet; the times assume about 34 minutes, so trim to fit the university slot.
+
 ## Pending
 
 - Owner read-through and rehearsal; optional peer source check by M3 (A-055a)
 - Required CI checks and merge by an authorized human
-- Consolidation into the four-page summary and chapter deck, once CG-41 is delivered
+- Team rehearsal of the 19-slide deck, then reviewer (M3) acceptance before Done
 - CG-21 stays open until consolidation is accepted
 
 ## AI-use disclosure
