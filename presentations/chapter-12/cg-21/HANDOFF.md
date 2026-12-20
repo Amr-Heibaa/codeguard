@@ -56,12 +56,12 @@ Branch `docs/cg-21-chapter-12-consolidation` from `origin/main` at `68eea06`. Li
 
 | File | Content |
 | --- | --- |
-| `CG-21_Chapter12_Consolidated_Summary.docx` / `.pdf` | Exactly four A4 pages (Word: 4 pages, 2,774 words), one page per part, Part A's styles; tables for the six cycle parameters, bins, three-cycle thresholds, productivity rates, FR-ATM example and the eight tool criteria; references [1] book, [2] IEEE 829-1983 |
+| `CG-21_Chapter12_Consolidated_Summary.docx` / `.pdf` | Exactly four A4 pages (Word: 4 pages, 2,777 words), one page per part, Part A's styles; tables for the six cycle parameters, bins, three-cycle thresholds, productivity rates, FR-ATM example and the eight tool criteria; references [1] book, [2] IEEE 829-1983 |
 | `CG-21_Chapter12_Consolidated_Slides.pptx` | 19 slides on Part A's theme and layout: title, agenda with speaker allocation, A 3-6 (Amr), B 7-10 (Sayed), C 11-14 (George), D 15-18 (Abdallah), close with references. Notes on every slide: speaker, sources with pages, suggested time (about 34 min), handover lines at 2, 6, 10, 14, 18; fade transitions |
 
 How it was built: Part A slides kept; B and C content slides copied onto Part A's layout with their colours mapped by RGB (their themes order the accents differently); Part D's four slides rebuilt in Part A's style, because its deck uses another design and canvas. Part D content was re-checked against printed pp. 391-403 (rendered privately, not committed).
 
-Two defects in the Part C deck were found and fixed in the copy: PowerPoint refused to open it (doubled `<a:pPr>` in text paragraphs and an `adj` guide on diamond shapes; `validate.py` passes both). The original `cg-41` file is unchanged.
+Two defects in the Part C deck were found and fixed in the copy: PowerPoint refused to open it (doubled `<a:pPr>` in text paragraphs and an `adj` guide on diamond shapes; `validate.py` passes both). The same markup repair is applied to the original `cg-41` deck (21 elements removed; slide text identical before and after, now opens in PowerPoint).
 
 | Check | Result |
 | --- | --- |
@@ -70,9 +70,11 @@ Two defects in the Part C deck were found and fixed in the copy: PowerPoint refu
 | `validate.py` DOCX and PPTX | PASS |
 | Privacy scan | No e-mail addresses, no media, empty author fields |
 
-SHA-256: summary DOCX `11e9f3357724f3dc7577dcd97a42be7e474c89b342ce96f53ef1e0754681c939`, PDF `c612f7a593643d5480cd40827f680dcdc1738185521eb532012c2e5847fdf461`, slides `dd8b2584ee2082e2e4c6c736b5b73a500de32e7b543dfc5e7ad22383fa006b57`.
+SHA-256: summary DOCX `45f2d5ac467e2f1d00c32f3c58443e73c890c090353bbc06520ffabdcaad62f7`, PDF `7c312548caa12bacae2aed81abcc83f025c81d84da3b7fd669459c19480fab1d`, slides `5964f7def741daadf0f9b2b6ed16cd939ec4c0cc8aeea5ff61f60c8702700aba`.
 
-Known limits: the prose was not run through `humanizer`; nobody has rehearsed the deck yet; the times assume about 34 minutes, so trim to fit the university slot.
+Second pass (20 Dec): Parts A-C re-checked against printed pp. 356, 364, 368, 370, 373-376, 380, 383, 385-386 and 390 (Tables 12.1, 12.3-12.6, 12.9, 12.11-12.12, Figure 12.2); two wording corrections (hardware entry criterion is the DVT plan with results, p. 368; "most" organizations build their own tools, p. 392). `humanizer` pass on the new prose and notes; one staged sentence rewritten. Timing checked: 8 + 7 + 7 + 8 + 4 = 34 min.
+
+Known limits: nobody has rehearsed the deck yet; the times assume about 34 minutes, so trim to fit the university slot.
 
 ## Pending
 
